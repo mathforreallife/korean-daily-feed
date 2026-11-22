@@ -1,6 +1,11 @@
 import { expect, test } from '@playwright/test';
+import { signedIn } from './fixtures';
 
 test.describe('app shell', () => {
+  test.beforeEach(async ({ page }) => {
+    await signedIn(page);
+  });
+
   test('home renders with Korean heading', async ({ page }) => {
     await page.goto('./');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('오늘의 한국어');

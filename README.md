@@ -41,3 +41,13 @@ cp .env.example .env.local # then fill in the values (from step 2 on)
 
 ## Secrets
 Keys live only in `.env.local` (ignored by git) or in the scheduled task's environment. The Gemini key is entered in the app's Settings page. Never commit keys.
+
+## Supabase setup (once)
+1. Create a free project at supabase.com (region: West EU, Paris or Ireland). Save the database password.
+2. Fill in `.env.local`:
+   - **Project Settings → API Keys**: the project URL, the `anon` (publishable) key and the `service_role` (secret) key
+   - **Connect → Session pooler**: the connection string, with your database password filled in
+3. **Authentication → Users → Add user → Create new user**: your email and a password, with "Auto Confirm User" ticked.
+4. **Authentication → Sign In / Providers**: turn off "Allow new users to sign up".
+5. Run `npm run db:migrate`, then `npm run db:check`, which should end with "All good".
+6. For the live site, add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` as repository **variables** (Settings → Secrets and variables → Actions → Variables) and re-run the deploy.

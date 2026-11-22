@@ -30,6 +30,12 @@ export default defineConfig({
     command: `npm run build && npx vite preview --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}/`,
     reuseExistingServer: false,
+    // A fake Supabase that tests mock with page.route (see tests/e2e/fixtures.ts).
+    // Real env vars take priority over .env.local in Vite, so this never hits the real project.
+    env: {
+      VITE_SUPABASE_URL: 'http://127.0.0.1:54321',
+      VITE_SUPABASE_ANON_KEY: 'test-anon-key',
+    },
     timeout: 120_000,
   },
 });

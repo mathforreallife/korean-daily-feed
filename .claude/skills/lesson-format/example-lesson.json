@@ -82,7 +82,7 @@
           "hands_free": false,
           "word": { "id": "w0032", "ko": "선생님", "en": "teacher" },
           "sentence": { "ko": "선생님이에요?", "en": "Are you a teacher?" },
-          "tip": "선생님 is also how you politely address a teacher, instead of saying “you”.",
+          "tip": "선생님 is also how you politely address a teacher, instead of saying “you”. Asking someone about themselves, 선생님이세요? is even more polite.",
           "formal_tip": "Formal way: 선생님입니까?"
         },
         {
@@ -155,7 +155,7 @@
           "direction": "ko_to_en",
           "prompt": "선생님이에요?",
           "answer_tiles": ["Are", "you", "a", "teacher"],
-          "distractor_tiles": ["Is", "teachers", "an"],
+          "distractor_tiles": ["Is", "your", "an"],
           "answer_text": "Are you a teacher?"
         },
         {
@@ -211,7 +211,7 @@
           "hands_free": false,
           "prompt_ko": "선생님이에요?",
           "prompt_en": "Are you a teacher? Say no, you are an office worker.",
-          "expected_ko": ["아니요, 회사원이에요.", "아니요, 저는 회사원이에요."],
+          "expected_ko": ["아니요, 회사원이에요.", "아니요, 저는 회사원이에요.", "아뇨, 회사원이에요.", "아뇨, 저는 회사원이에요."],
           "model_answer_ko": "아니요, 저는 회사원이에요."
         },
         {

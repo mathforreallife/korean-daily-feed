@@ -120,6 +120,7 @@ The player adds the three flag buttons (**Already know**, **Too easy**, **Practi
   - dropped subjects: Korean often drops 저는, so "I am a student." would also accept just 학생이에요. Make every answer tile carry meaning from the prompt (here 저도 carries "too").
   - particle swaps (저는/저도/제가) and English word-order freedom
   - English articles: if the prompt allows "a" or "the", don't offer the other one as a distractor.
+  - plurals: Korean rarely marks them, so 선생님 can be "teacher" or "teachers". Don't offer a plural English tile that makes another valid reading.
 
 ### `choose_form`: pick the right ending or particle
 ```jsonc

@@ -183,6 +183,50 @@ a {
   color: var(--text);
 }
 
+.button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* Forms */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.field input {
+  min-height: var(--tap);
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  font-weight: 400;
+}
+
+.field input:focus {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.form-error {
+  margin: 0;
+  color: var(--bad);
+}
+
+.login {
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+}
+
 /* Bottom tab bar */
 
 .tabbar {
