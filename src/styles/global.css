@@ -1,0 +1,218 @@
+/* Base styles. Safari/iPhone rules from PLAN.md §5:
+   - 100dvh and safe-area insets
+   - inputs at least 16px (stops Safari zooming in)
+   - tap targets at least 44px */
+
+:root {
+  --bg: #ffffff;
+  --surface: #f4f5f8;
+  --text: #16181d;
+  --muted: #5d6472;
+  --border: #d9dce3;
+  --accent: #2f5bd3;
+  --accent-text: #ffffff;
+  --good: #1f8a4c;
+  --bad: #c2372b;
+  --radius: 12px;
+  --tap: 44px;
+  --tabbar-h: 56px;
+
+  --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-ko: 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', system-ui, sans-serif;
+
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14161a;
+    --surface: #1f232a;
+    --text: #eceef2;
+    --muted: #a0a7b4;
+    --border: #343a45;
+    --accent: #7c9cff;
+    --accent-text: #0d1020;
+    --good: #4cc47f;
+    --bad: #ff7a6e;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 17px;
+  line-height: 1.5;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
+}
+
+[lang='ko'],
+.ko {
+  font-family: var(--font-ko);
+  word-break: keep-all;
+}
+
+input,
+textarea,
+select,
+button {
+  font: inherit;
+  font-size: max(16px, 1em);
+  color: inherit;
+}
+
+h1 {
+  font-size: 1.6rem;
+  line-height: 1.25;
+  margin: 0 0 0.5rem;
+}
+
+a {
+  color: var(--accent);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* Layout */
+
+.app {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-main {
+  flex: 1;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right))
+    calc(var(--tabbar-h) + 24px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+}
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Buttons and links */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap);
+  min-width: var(--tap);
+  padding: 10px 18px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+/* Tap feedback (the iOS grey tap highlight is turned off on body). */
+.button:active,
+.tab:active,
+.link-list a:active {
+  background: var(--border);
+}
+
+.button.primary:active {
+  background: var(--accent);
+  filter: brightness(0.88);
+}
+
+.button:focus-visible,
+.tab:focus-visible,
+.link-list a:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.button-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.link-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--border);
+}
+
+.link-list li {
+  border-bottom: 1px solid var(--border);
+}
+
+.link-list a {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 8px 4px;
+  text-decoration: none;
+  color: var(--text);
+}
+
+/* Bottom tab bar */
+
+.tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  min-height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap);
+  padding: 4px 2px;
+  font-size: 0.78rem;
+  text-align: center;
+  line-height: 1.2;
+  color: var(--muted);
+  text-decoration: none;
+  touch-action: manipulation;
+}
+
+.tab.active {
+  color: var(--accent);
+  font-weight: 700;
+}
