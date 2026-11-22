@@ -1,0 +1,1027 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Korean Daily Feed lesson",
+  "description": "One ~10-minute lesson. Format and rules: .claude/skills/lesson-format/SKILL.md. Rule checks a schema cannot express live in validate.ts.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "for_date",
+    "kind",
+    "unit_id",
+    "title",
+    "summary",
+    "new_word_ids",
+    "review_refs",
+    "grammar_ids",
+    "sections"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "id": {
+      "description": "\"<for_date>-<kind>\", optionally with \"-2\" etc.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}-(daily|catch_up|sample)(-[0-9]+)?$"
+    },
+    "for_date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "kind": {
+      "enum": [
+        "daily",
+        "catch_up",
+        "sample"
+      ]
+    },
+    "unit_id": {
+      "type": "string",
+      "pattern": "^u[0-9]{2}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "new_word_ids": {
+      "type": "array",
+      "maxItems": 3,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/newWordId"
+      }
+    },
+    "review_refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/ref"
+      }
+    },
+    "grammar_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/grammarId"
+      }
+    },
+    "sections": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 5,
+      "items": {
+        "$ref": "#/$defs/section"
+      }
+    }
+  },
+  "$defs": {
+    "ref": {
+      "description": "word:w0000 | grammar:g000 | jamo:j00 | myword:<uuid>",
+      "type": "string",
+      "pattern": "^(word:w[0-9]{4}|grammar:g[0-9]{3}|jamo:j[0-9]{2}|myword:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    },
+    "newWordId": {
+      "description": "A word-bank id (w0000) or myword:<uuid>.",
+      "type": "string",
+      "pattern": "^(w[0-9]{4}|myword:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    },
+    "grammarId": {
+      "type": "string",
+      "pattern": "^g[0-9]{3}$"
+    },
+    "exerciseId": {
+      "type": "string",
+      "pattern": "^e[0-9]{2,}$"
+    },
+    "formalTip": {
+      "type": "string",
+      "pattern": "^Formal way: \\S"
+    },
+    "koEn": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ko",
+        "en"
+      ],
+      "properties": {
+        "ko": {
+          "type": "string",
+          "minLength": 1
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "section": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "title",
+        "minutes",
+        "exercises"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^s[0-9]+$"
+        },
+        "kind": {
+          "enum": [
+            "placement",
+            "review",
+            "new_words",
+            "practice",
+            "speaking"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minutes": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 12
+        },
+        "exercises": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/exercise"
+          }
+        }
+      }
+    },
+    "exercise": {
+      "description": "One exercise; the fields depend on \"type\".",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "new_word",
+            "listen_choose",
+            "tile_build",
+            "choose_form",
+            "match_pairs",
+            "translate_type",
+            "speak_repeat",
+            "speak_respond",
+            "listen_repeat_chain"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "new_word"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/new_word"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "listen_choose"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/listen_choose"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "tile_build"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/tile_build"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "choose_form"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/choose_form"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "match_pairs"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/match_pairs"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "translate_type"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/translate_type"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "speak_repeat"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/speak_repeat"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "speak_respond"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/speak_respond"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "listen_repeat_chain"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/listen_repeat_chain"
+          }
+        }
+      ]
+    },
+    "new_word": {
+      "description": "Introduce a word inside a sentence.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "skill",
+        "refs",
+        "est_seconds",
+        "hands_free",
+        "word",
+        "sentence"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/exerciseId"
+        },
+        "type": {
+          "const": "new_word"
+        },
+        "skill": {
+          "enum": [
+            "reading",
+            "listening"
+          ]
+        },
+        "refs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/ref"
+          }
+        },
+        "est_seconds": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 120
+        },
+        "hands_free": {
+          "const": false
+        },
+        "placement": {
+          "type": "boolean"
+        },
+        "instruction": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tip": {
+          "type": "string",
+          "minLength": 1
+        },
+        "formal_tip": {
+          "$ref": "#/$defs/formalTip"
+        },
+        "word": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "ko",
+            "en"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/newWordId"
+            },
+            "ko": {
+              "type": "string",
+              "minLength": 1
+            },
+            "en": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "sentence": {
+          "$ref": "#/$defs/koEn"
+        }
+      }
+    },
+    "listen_choose": {
+      "description": "Hear Korean, pick the meaning.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "skill",
+        "refs",
+        "est_seconds",
+        "hands_free",
+        "audio_ko",
+        "options",
+        "answer"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/exerciseId"
+        },
+        "type": {
+          "const": "listen_choose"
+        },
+        "skill": {
+          "enum": [
+            "listening"
+          ]
+        },
+        "refs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/ref"
+          }
+        },
+        "est_seconds": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 120
+        },
+        "hands_free": {
+          "const": false
+        },
+        "placement": {
+          "type": "boolean"
+        },
+        "instruction": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tip": {
+          "type": "string",
+          "minLength": 1
+        },
+        "formal_tip": {
+          "$ref": "#/$defs/formalTip"
+        },
+        "audio_ko": {
+          "type": "string",
+          "minLength": 1
+        },
+        "options": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/koEn"
+          }
+        },
+        "answer": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        }
+      }
+    },
+    "tile_build": {
+      "description": "Build a sentence from tiles.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "skill",
+        "refs",
+        "est_seconds",
+        "hands_free",
+        "direction",
+        "prompt",
+        "answer_tiles",
+        "distractor_tiles",
+        "answer_text"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/exerciseId"
+        },
+        "type": {
+          "const": "tile_build"
+        },
+        "skill": {
+          "enum": [
+            "reading",
+            "grammar"
+          ]
+        },
+        "refs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/ref"
+          }
+        },
+        "est_seconds": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 120
+        },
+        "hands_free": {
+          "const": false
+        },
+        "placement": {
+          "type": "boolean"
+        },
+        "instruction": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tip": {
+          "type": "string",
+          "minLength": 1
+        },
+        "formal_tip": {
+          "$ref": "#/$defs/formalTip"
+        },
+        "direction": {
+          "enum": [
+            "en_to_ko",
+            "ko_to_en"
+          ]
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "answer_tiles": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 7,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "distractor_tiles": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 4,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "answer_text": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "choose_form": {
+      "description": "Pick the right ending or particle for the ___ blank.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "skill",
+        "refs",
+        "est_seconds",
+        "hands_free",
+        "sentence_ko",
+        "sentence_en",
+        "options",
+        "answer"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/exerciseId"
+        },
+        "type": {
+          "const": "choose_form"
+        },
+        "skill": {
+          "enum": [
+            "grammar",
+            "reading"
+          ]
+        },
+        "refs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/ref"
+          }
+        },
+        "est_seconds": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 120
+        },
+        "hands_free": {
+          "const": false
+        },
+        "placement": {
+          "type": "boolean"
+        },
+        "instruction": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tip": {
+          "type": "string",
+          "minLength": 1
+        },
+        "formal_tip": {
+          "$ref": "#/$defs/formalTip"
+        },
+        "sentence_ko": {
+          "type": "string",
+          "pattern": "___"
+        },
+        "sentence_en": {
+          "type": "string",
+          "minLength": 1
+        },
+        "options": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 4,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "answer": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "explanation": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "match_pairs": {
+      "description": "Match Korean and English.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "skill",
+        "refs",
+        "est_seconds",
+        "hands_free",
+        "pairs"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/exerciseId"
+        },
+        "type": {
+          "const": "match_pairs"
+        },
+        "skill": {
+          "enum": [
+            "reading"
+          ]
+        },
+        "refs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/ref"
+          }
+        },
+        "est_seconds": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 120
+        },
+        "hands_free": {
+          "const": false
+        },
+        "placement": {
+          "type": "boolean"
+        },
+        "instruction": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tip": {
+          "type": "string",
+          "minLength": 1
+        },
+        "formal_tip": {
+          "$ref": "#/$defs/formalTip"
+        },
+        "pairs": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 5,
+          "items": {
+            "$ref": "#/$defs/koEn"
+          }
+        }
+      }
+    },
+    "translate_type": {
+      "description": "Type the Korean (writing).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "skill",
+        "refs",
+        "est_seconds",
+        "hands_free",
+        "prompt_en",
+        "answer_ko"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/exerciseId"
+        },
+        "type": {
+          "const": "translate_type"
+        },
+        "skill": {
+          "enum": [
+            "writing"
+          ]
+        },
+        "refs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/ref"
+          }
+        },
+        "est_seconds": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 120
+        },
+        "hands_free": {
+          "const": false
+        },
+        "placement": {
+          "type": "boolean"
+        },
+        "instruction": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tip": {
+          "type": "string",
+          "minLength": 1
+        },
+        "formal_tip": {
+          "$ref": "#/$defs/formalTip"
+        },
+        "prompt_en": {
+          "type": "string",
+          "minLength": 1
+        },
+        "answer_ko": {
+          "type": "string",
+          "minLength": 1
+        },
+        "accepted_ko": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "hint": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "speak_repeat": {
+      "description": "Hear it, say it (hands-free).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "skill",
+        "refs",
+        "est_seconds",
+        "hands_free",
+        "ko",
+        "en"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/exerciseId"
+        },
+        "type": {
+          "const": "speak_repeat"
+        },
+        "skill": {
+          "enum": [
+            "speaking"
+          ]
+        },
+        "refs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/ref"
+          }
+        },
+        "est_seconds": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 120
+        },
+        "hands_free": {
+          "const": true
+        },
+        "placement": {
+          "type": "boolean"
+        },
+        "instruction": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tip": {
+          "type": "string",
+          "minLength": 1
+        },
+        "formal_tip": {
+          "$ref": "#/$defs/formalTip"
+        },
+        "ko": {
+          "type": "string",
+          "minLength": 1
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "speak_respond": {
+      "description": "Answer aloud.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "skill",
+        "refs",
+        "est_seconds",
+        "hands_free",
+        "prompt_ko",
+        "prompt_en",
+        "expected_ko",
+        "model_answer_ko"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/exerciseId"
+        },
+        "type": {
+          "const": "speak_respond"
+        },
+        "skill": {
+          "enum": [
+            "speaking"
+          ]
+        },
+        "refs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/ref"
+          }
+        },
+        "est_seconds": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 120
+        },
+        "hands_free": {
+          "const": false
+        },
+        "placement": {
+          "type": "boolean"
+        },
+        "instruction": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tip": {
+          "type": "string",
+          "minLength": 1
+        },
+        "formal_tip": {
+          "$ref": "#/$defs/formalTip"
+        },
+        "prompt_ko": {
+          "type": "string",
+          "minLength": 1
+        },
+        "prompt_en": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expected_ko": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "model_answer_ko": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "listen_repeat_chain": {
+      "description": "Hands-free run: hear, repeat, hear again.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "skill",
+        "refs",
+        "est_seconds",
+        "hands_free",
+        "steps"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/exerciseId"
+        },
+        "type": {
+          "const": "listen_repeat_chain"
+        },
+        "skill": {
+          "enum": [
+            "speaking",
+            "listening"
+          ]
+        },
+        "refs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/ref"
+          }
+        },
+        "est_seconds": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 120
+        },
+        "hands_free": {
+          "const": true
+        },
+        "placement": {
+          "type": "boolean"
+        },
+        "instruction": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tip": {
+          "type": "string",
+          "minLength": 1
+        },
+        "formal_tip": {
+          "$ref": "#/$defs/formalTip"
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 6,
+          "items": {
+            "$ref": "#/$defs/koEn"
+          }
+        },
+        "pause_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        }
+      }
+    }
+  }
+}

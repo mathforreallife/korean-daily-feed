@@ -195,7 +195,7 @@ The browser uses the anon key and her login. The generator uses the service-role
 
 ## 13. Build steps (stop for her OK at each ✅ checkpoint)
 1. [x] **Scaffold:** Vite + React + TS, linting, Vitest, Playwright (WebKit iPhone and Chromium desktop), folder structure, `.env.example`, `.gitignore` (no keys). ✅ Runs locally.
-2. **Supabase:** guide her through creating the free project. Then migrations, RLS, email+password login and the env setup. ✅ He can log in on iPhone Safari and on PC.
+2. [x] **Supabase:** guide her through creating the free project. Then migrations, RLS, email+password login and the env setup. ✅ He can log in on iPhone Safari and on PC.
 3. **Curriculum and data** (`curriculum-planner` agent):
    - research the sources in §7.1
    - write `curriculum.json`, `grammar.json`, `words.json` (needs her free KRDict key) and `hangul.json`

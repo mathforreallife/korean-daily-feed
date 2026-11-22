@@ -1,0 +1,325 @@
+{
+  "version": 1,
+  "letters": [
+    {
+      "id": "j01",
+      "letter": "ㄱ",
+      "name": "기역",
+      "type": "basic_consonant",
+      "sound": "Like the g in “go”, but softer. At the end of a syllable, like the k in “book” (not released).",
+      "say": "기역"
+    },
+    {
+      "id": "j02",
+      "letter": "ㄴ",
+      "name": "니은",
+      "type": "basic_consonant",
+      "sound": "Like the n in “no”.",
+      "say": "니은"
+    },
+    {
+      "id": "j03",
+      "letter": "ㄷ",
+      "name": "디귿",
+      "type": "basic_consonant",
+      "sound": "Like the d in “do”, but softer. At the end of a syllable, like an unreleased t.",
+      "say": "디귿"
+    },
+    {
+      "id": "j04",
+      "letter": "ㄹ",
+      "name": "리을",
+      "type": "basic_consonant",
+      "sound": "Between vowels, a quick tap like the tt in American “butter”. At the end of a syllable, like the l in “hill”.",
+      "say": "리을"
+    },
+    {
+      "id": "j05",
+      "letter": "ㅁ",
+      "name": "미음",
+      "type": "basic_consonant",
+      "sound": "Like the m in “me”.",
+      "say": "미음"
+    },
+    {
+      "id": "j06",
+      "letter": "ㅂ",
+      "name": "비읍",
+      "type": "basic_consonant",
+      "sound": "Like the b in “boy”, but softer. At the end of a syllable, like an unreleased p.",
+      "say": "비읍"
+    },
+    {
+      "id": "j07",
+      "letter": "ㅅ",
+      "name": "시옷",
+      "type": "basic_consonant",
+      "sound": "Like the s in “see”. Before ㅣ, like the sh in “she”. At the end of a syllable, like an unreleased t.",
+      "say": "시옷"
+    },
+    {
+      "id": "j08",
+      "letter": "ㅇ",
+      "name": "이응",
+      "type": "basic_consonant",
+      "sound": "Silent at the start of a syllable. At the end, like the ng in “sing”.",
+      "say": "이응"
+    },
+    {
+      "id": "j09",
+      "letter": "ㅈ",
+      "name": "지읒",
+      "type": "basic_consonant",
+      "sound": "Like the j in “jam”, but softer. At the end of a syllable, like an unreleased t.",
+      "say": "지읒"
+    },
+    {
+      "id": "j10",
+      "letter": "ㅊ",
+      "name": "치읓",
+      "type": "basic_consonant",
+      "sound": "Like the ch in “church”, with a strong puff of air.",
+      "say": "치읓"
+    },
+    {
+      "id": "j11",
+      "letter": "ㅋ",
+      "name": "키읔",
+      "type": "basic_consonant",
+      "sound": "Like the k in “kite”, with a strong puff of air.",
+      "say": "키읔"
+    },
+    {
+      "id": "j12",
+      "letter": "ㅌ",
+      "name": "티읕",
+      "type": "basic_consonant",
+      "sound": "Like the t in “top”, with a strong puff of air.",
+      "say": "티읕"
+    },
+    {
+      "id": "j13",
+      "letter": "ㅍ",
+      "name": "피읖",
+      "type": "basic_consonant",
+      "sound": "Like the p in “pie”, with a strong puff of air.",
+      "say": "피읖"
+    },
+    {
+      "id": "j14",
+      "letter": "ㅎ",
+      "name": "히읗",
+      "type": "basic_consonant",
+      "sound": "Like the h in “hat”. Often soft or silent between vowels.",
+      "say": "히읗"
+    },
+    {
+      "id": "j15",
+      "letter": "ㄲ",
+      "name": "쌍기역",
+      "type": "double_consonant",
+      "sound": "A tense k with no puff of air, like the k in “sky”.",
+      "say": "쌍기역"
+    },
+    {
+      "id": "j16",
+      "letter": "ㄸ",
+      "name": "쌍디귿",
+      "type": "double_consonant",
+      "sound": "A tense t with no puff of air, like the t in “stop”.",
+      "say": "쌍디귿"
+    },
+    {
+      "id": "j17",
+      "letter": "ㅃ",
+      "name": "쌍비읍",
+      "type": "double_consonant",
+      "sound": "A tense p with no puff of air, like the p in “spy”.",
+      "say": "쌍비읍"
+    },
+    {
+      "id": "j18",
+      "letter": "ㅆ",
+      "name": "쌍시옷",
+      "type": "double_consonant",
+      "sound": "A tense, sharp s, like the s in “sea” said with force.",
+      "say": "쌍시옷"
+    },
+    {
+      "id": "j19",
+      "letter": "ㅉ",
+      "name": "쌍지읒",
+      "type": "double_consonant",
+      "sound": "A tense j-like sound with no puff of air, like the tch in “hot chip” said quickly.",
+      "say": "쌍지읒"
+    },
+    {
+      "id": "j20",
+      "letter": "ㅏ",
+      "name": "아",
+      "type": "basic_vowel",
+      "sound": "Like the a in “father”.",
+      "say": "아"
+    },
+    {
+      "id": "j21",
+      "letter": "ㅑ",
+      "name": "야",
+      "type": "basic_vowel",
+      "sound": "Like the ya in “yard”.",
+      "say": "야"
+    },
+    {
+      "id": "j22",
+      "letter": "ㅓ",
+      "name": "어",
+      "type": "basic_vowel",
+      "sound": "Like the u in “up”, with the mouth open a little wider.",
+      "say": "어"
+    },
+    {
+      "id": "j23",
+      "letter": "ㅕ",
+      "name": "여",
+      "type": "basic_vowel",
+      "sound": "Like the you in “young”.",
+      "say": "여"
+    },
+    {
+      "id": "j24",
+      "letter": "ㅗ",
+      "name": "오",
+      "type": "basic_vowel",
+      "sound": "Like the o in “go”, with rounded lips and no glide at the end.",
+      "say": "오"
+    },
+    {
+      "id": "j25",
+      "letter": "ㅛ",
+      "name": "요",
+      "type": "basic_vowel",
+      "sound": "Like the yo in “yoga”.",
+      "say": "요"
+    },
+    {
+      "id": "j26",
+      "letter": "ㅜ",
+      "name": "우",
+      "type": "basic_vowel",
+      "sound": "Like the oo in “moon”.",
+      "say": "우"
+    },
+    {
+      "id": "j27",
+      "letter": "ㅠ",
+      "name": "유",
+      "type": "basic_vowel",
+      "sound": "Like the word “you”.",
+      "say": "유"
+    },
+    {
+      "id": "j28",
+      "letter": "ㅡ",
+      "name": "으",
+      "type": "basic_vowel",
+      "sound": "Like the oo in “good”, but with the lips spread flat, not rounded.",
+      "say": "으"
+    },
+    {
+      "id": "j29",
+      "letter": "ㅣ",
+      "name": "이",
+      "type": "basic_vowel",
+      "sound": "Like the ee in “see”.",
+      "say": "이"
+    },
+    {
+      "id": "j30",
+      "letter": "ㅐ",
+      "name": "애",
+      "type": "compound_vowel",
+      "sound": "Like the e in “bed”. Today it sounds the same as ㅔ.",
+      "say": "애"
+    },
+    {
+      "id": "j31",
+      "letter": "ㅒ",
+      "name": "얘",
+      "type": "compound_vowel",
+      "sound": "Like the ye in “yes”. Today it sounds the same as ㅖ.",
+      "say": "얘"
+    },
+    {
+      "id": "j32",
+      "letter": "ㅔ",
+      "name": "에",
+      "type": "compound_vowel",
+      "sound": "Like the e in “bed”.",
+      "say": "에"
+    },
+    {
+      "id": "j33",
+      "letter": "ㅖ",
+      "name": "예",
+      "type": "compound_vowel",
+      "sound": "Like the ye in “yes”. After most consonants it sounds like ㅔ.",
+      "say": "예"
+    },
+    {
+      "id": "j34",
+      "letter": "ㅘ",
+      "name": "와",
+      "type": "compound_vowel",
+      "sound": "Like the wa in “wand”.",
+      "say": "와"
+    },
+    {
+      "id": "j35",
+      "letter": "ㅙ",
+      "name": "왜",
+      "type": "compound_vowel",
+      "sound": "Like the we in “wet”.",
+      "say": "왜"
+    },
+    {
+      "id": "j36",
+      "letter": "ㅚ",
+      "name": "외",
+      "type": "compound_vowel",
+      "sound": "Today usually like the we in “wet”.",
+      "say": "외"
+    },
+    {
+      "id": "j37",
+      "letter": "ㅝ",
+      "name": "워",
+      "type": "compound_vowel",
+      "sound": "Like the wo in “won”.",
+      "say": "워"
+    },
+    {
+      "id": "j38",
+      "letter": "ㅞ",
+      "name": "웨",
+      "type": "compound_vowel",
+      "sound": "Like the we in “wet”.",
+      "say": "웨"
+    },
+    {
+      "id": "j39",
+      "letter": "ㅟ",
+      "name": "위",
+      "type": "compound_vowel",
+      "sound": "Like the wee in “week”, said quickly.",
+      "say": "위"
+    },
+    {
+      "id": "j40",
+      "letter": "ㅢ",
+      "name": "의",
+      "type": "compound_vowel",
+      "sound": "ㅡ gliding into ㅣ. After a consonant it sounds like ㅣ, and as the particle 의 it often sounds like 에.",
+      "say": "의"
+    }
+  ]
+}
