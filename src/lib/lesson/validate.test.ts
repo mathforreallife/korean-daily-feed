@@ -52,9 +52,9 @@ function bank(): Map<string, { hangul: string; english: string }> {
     ['w0005', { hangul: '감사합니다', english: 'thank you' }],
     ['w0008', { hangul: '안녕하세요', english: 'hello' }],
     ['w0010', { hangul: '안녕히 계세요', english: 'goodbye' }],
-    ['w0031', { hangul: '학생', english: 'student' }],
-    ['w0032', { hangul: '선생님', english: 'teacher' }],
-    ['w0033', { hangul: '회사원', english: 'office worker' }],
+    ['w0050', { hangul: '학생', english: 'student' }],
+    ['w0013', { hangul: '선생님', english: 'teacher' }],
+    ['w0014', { hangul: '회사원', english: 'office worker' }],
   ]);
 }
 
@@ -87,12 +87,12 @@ const cases: Case[] = [
   // New words
   ['more than 3 new words', (l) => { l.new_word_ids.push('w0034'); }, /new_word_ids: 4 new words \(at most 3\)/],
   ['new-word count differs from the target', () => {}, /3 new words, but the context asks for exactly 2/, { newWordTarget: 2 }],
-  ['duplicate new word id', (l) => { l.new_word_ids = ['w0031', 'w0031', 'w0032']; }, /"w0031" is listed twice/],
+  ['duplicate new word id', (l) => { l.new_word_ids = ['w0050', 'w0050', 'w0013']; }, /"w0050" is listed twice/],
   ['bad new word id', (l) => { l.new_word_ids[0] = 'x31'; }, /new_word_ids\[0\]: "x31" must be/],
-  ['new word not in the word bank', () => {}, /new_word_ids\[2\]: word:w0033 is not in the word bank/, { words: new Map([...bank()].filter(([id]) => id !== 'w0033')) }],
+  ['new word not in the word bank', () => {}, /new_word_ids\[2\]: word:w0014 is not in the word bank/, { words: new Map([...bank()].filter(([id]) => id !== 'w0014')) }],
   ['new word ko differs from the bank', (l) => { ex<NewWordExercise>(l, 'e04').word.ko = '학생님'; ex<NewWordExercise>(l, 'e04').sentence.ko = '저는 학생님이에요.'; }, /word\.ko "학생님" does not match the word bank's "학생"/, { words: bank() }],
-  ['new word used too little', (l) => { for (const e of l.sections.flatMap((s) => s.exercises)) if (e.id !== 'e05') e.refs = e.refs.filter((r) => r !== 'word:w0032'); }, /new word w0032: used in 1 exercises, 1 types, 1 skills/],
-  ['new word used in only one skill', (l) => { for (const e of l.sections.flatMap((s) => s.exercises)) if (!['e04', 'e09', 'e11'].includes(e.id)) e.refs = e.refs.filter((r) => r !== 'word:w0031'); }, /new word w0031: used in 3 exercises, 3 types, 1 skills/],
+  ['new word used too little', (l) => { for (const e of l.sections.flatMap((s) => s.exercises)) if (e.id !== 'e05') e.refs = e.refs.filter((r) => r !== 'word:w0013'); }, /new word w0013: used in 1 exercises, 1 types, 1 skills/],
+  ['new word used in only one skill', (l) => { for (const e of l.sections.flatMap((s) => s.exercises)) if (!['e04', 'e09', 'e11'].includes(e.id)) e.refs = e.refs.filter((r) => r !== 'word:w0050'); }, /new word w0050: used in 3 exercises, 3 types, 1 skills/],
   // Refs
   ['bad ref format', (l) => { ex(l, 'e01').refs[0] = 'word:31'; }, /e01 \(match_pairs\) refs\[0\]: "word:31" is not a valid ref/],
   ['myword ref without a uuid', (l) => { ex(l, 'e01').refs[0] = 'myword:abc'; }, /"myword:abc" must be myword:<uuid>/],
@@ -126,7 +126,7 @@ const cases: Case[] = [
   // new_word
   ['sentence does not contain the word', (l) => { ex<NewWordExercise>(l, 'e04').sentence.ko = '저는 선생님이에요.'; }, /sentence\.ko "저는 선생님이에요\." does not contain word\.ko "학생"/],
   ['new_word id not in new_word_ids', (l) => { ex<NewWordExercise>(l, 'e04').word.id = 'w0040'; }, /word\.id "w0040" is not in new_word_ids/],
-  ['new_word refs miss the word', (l) => { ex(l, 'e04').refs = ['grammar:g003']; }, /e04 \(new_word\): refs must include word:w0031/],
+  ['new_word refs miss the word', (l) => { ex(l, 'e04').refs = ['grammar:g003']; }, /e04 \(new_word\): refs must include word:w0050/],
   ['Latin letters in word.ko', (l) => { ex<NewWordExercise>(l, 'e04').word.ko = 'haksaeng'; }, /word\.ko: "haksaeng" is not clean Korean/],
   ['romanization in sentence.en', (l) => { ex<NewWordExercise>(l, 'e04').sentence.en = 'I am a haksaeng.'; }, /sentence\.en: romanization/],
   // listen_choose
@@ -228,10 +228,10 @@ describe('validateLessonRules: warnings and allowed variations', () => {
   it('warns when a new word has no new_word exercise', () => {
     const w = warningsOf((l) => {
       section(l, 's2').exercises = section(l, 's2').exercises.filter((e) => e.id !== 'e06');
-      ex(l, 'e07').refs.push('word:w0033');
+      ex(l, 'e07').refs.push('word:w0014');
       ex(l, 'e01').est_seconds = 65;
     });
-    expect(w).toEqual(['new word w0033: has no new_word exercise introducing it']);
+    expect(w).toEqual(['new word w0014: has no new_word exercise introducing it']);
   });
 
   it('allows English contractions on ko_to_en tiles', () => {
@@ -256,7 +256,7 @@ describe('validateLessonRules: warnings and allowed variations', () => {
         const id = `myword:${UUID}`;
         l.new_word_ids[2] = id;
         for (const e of l.sections.flatMap((s) => s.exercises)) {
-          e.refs = e.refs.map((r) => (r === 'word:w0033' ? id : r));
+          e.refs = e.refs.map((r) => (r === 'word:w0014' ? id : r));
         }
         ex<NewWordExercise>(l, 'e06').word.id = id;
       },
@@ -287,7 +287,7 @@ describe('helpers', () => {
   });
 
   it('refForNewWord maps word ids to word refs and keeps myword refs', () => {
-    expect(refForNewWord('w0031')).toBe('word:w0031');
+    expect(refForNewWord('w0050')).toBe('word:w0050');
     expect(refForNewWord(`myword:${UUID}`)).toBe(`myword:${UUID}`);
   });
 });

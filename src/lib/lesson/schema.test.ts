@@ -63,7 +63,7 @@ describe('lesson.schema.json', () => {
 
   it('checks counts, ranges and types', () => {
     const l = copy();
-    l.new_word_ids = ['w0031', 'w0032', 'w0033', 'w0034'];
+    l.new_word_ids = ['w0050', 'w0013', 'w0014', 'w0034'];
     exercise(l, 0, 0).est_seconds = 12.5;
     exercise(l, 1, 3).options = [{ ko: '학생이에요.', en: 'x' }];
     exercise(l, 3, 2).steps = 'none';

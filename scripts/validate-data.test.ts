@@ -107,12 +107,21 @@ describe('validateCourseData', () => {
   it('catches duplicate Hangul, bad ranks and bad ids', () => {
     const d = fixture();
     d.words.words[1]!.hangul = '학생';
+    d.words.words[1]!.english = 'student';
     d.words.words[2]!.importance_rank = 7;
     d.curriculum.units[1]!.id = 'u05';
     const { errors } = validateCourseData(d);
     expect(errors.some((e) => e.includes('duplicates w0001'))).toBe(true);
     expect(errors.some((e) => e.includes('importance_rank 7'))).toBe(true);
     expect(errors.some((e) => e.includes('id should be u02'))).toBe(true);
+  });
+
+  it('allows homonyms with different meanings, with a warning', () => {
+    const d = fixture();
+    d.words.words[1]!.hangul = '학생';
+    const r = validateCourseData(d);
+    expect(r.errors).toEqual([]);
+    expect(r.warnings.some((w) => w.includes('homonym of w0001'))).toBe(true);
   });
 
   it('checks the Hangul chart has all 40 letters', () => {

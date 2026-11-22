@@ -311,14 +311,14 @@ describe('dates, ids and refs', () => {
   });
 
   it.each([
-    ['Word:w0031'],
-    ['word:w0031 '],
+    ['Word:w0050'],
+    ['word:w0050 '],
     ['word:w031'],
     ['grammar:g0003'],
     ['grammar:003'],
     ['jamo:j1'],
     ['jamo:j001'],
-    ['w0031'],
+    ['w0050'],
     ['myword:0b6c1f9e-3c1a-4d2e-9f00'],
     ['myword:0b6c1f9e3c1a4d2e9f00123456789abc'],
     ['word:w٠٠٣١'], // Arabic-Indic digits
@@ -401,36 +401,36 @@ describe('speaking and practice requirements', () => {
 
 describe('new words: coverage boundaries and targets', () => {
   it('passes with exactly 3 exercises, 3 types, 2 skills', () => {
-    // w0032: e05 new_word (reading), e10 tile_build (reading), e14 speak_respond (speaking).
-    expect(errorsOf((l) => keepRefOnly(l, 'word:w0032', ['e05', 'e10', 'e14']))).toEqual([]);
+    // w0013: e05 new_word (reading), e10 tile_build (reading), e14 speak_respond (speaking).
+    expect(errorsOf((l) => keepRefOnly(l, 'word:w0013', ['e05', 'e10', 'e14']))).toEqual([]);
   });
 
   it('fails with 3 exercises but only 2 types', () => {
     const errors = errorsOf((l) => {
-      keepRefOnly(l, 'word:w0032', ['e05', 'e10', 'e14']);
-      ex(l, 'e14').refs = ex(l, 'e14').refs.filter((r) => r !== 'word:w0032');
-      ex(l, 'e09').refs.push('word:w0032');
+      keepRefOnly(l, 'word:w0013', ['e05', 'e10', 'e14']);
+      ex(l, 'e14').refs = ex(l, 'e14').refs.filter((r) => r !== 'word:w0013');
+      ex(l, 'e09').refs.push('word:w0013');
     });
-    expect(errors).toEqual([expect.stringMatching(/new word w0032: used in 3 exercises, 2 types, 1 skills/)]);
+    expect(errors).toEqual([expect.stringMatching(/new word w0013: used in 3 exercises, 2 types, 1 skills/)]);
   });
 
   it('fails with 3 types but only 1 skill', () => {
-    expect(errorsOf((l) => keepRefOnly(l, 'word:w0032', ['e05', 'e10', 'e11']))).toEqual([
-      expect.stringMatching(/new word w0032: used in 3 exercises, 3 types, 1 skills/),
+    expect(errorsOf((l) => keepRefOnly(l, 'word:w0013', ['e05', 'e10', 'e11']))).toEqual([
+      expect.stringMatching(/new word w0013: used in 3 exercises, 3 types, 1 skills/),
     ]);
   });
 
   it('fails with 2 exercises even when they cover 2 types and 2 skills', () => {
-    expect(errorsOf((l) => keepRefOnly(l, 'word:w0032', ['e05', 'e14']))).toEqual([
-      expect.stringMatching(/new word w0032: used in 2 exercises, 2 types, 2 skills/),
+    expect(errorsOf((l) => keepRefOnly(l, 'word:w0013', ['e05', 'e14']))).toEqual([
+      expect.stringMatching(/new word w0013: used in 2 exercises, 2 types, 2 skills/),
     ]);
   });
 
   it('does not count review_refs or the word appearing only in text', () => {
     expect(errorsOf((l) => {
-      keepRefOnly(l, 'word:w0032', ['e05', 'e10']);
-      l.review_refs.push('word:w0032');
-    })).toEqual([expect.stringMatching(/new word w0032: used in 2 exercises/)]);
+      keepRefOnly(l, 'word:w0013', ['e05', 'e10']);
+      l.review_refs.push('word:w0013');
+    })).toEqual([expect.stringMatching(/new word w0013: used in 2 exercises/)]);
   });
 
   /** A review-only lesson: the three new words become review items. */
@@ -460,16 +460,16 @@ describe('new words: coverage boundaries and targets', () => {
   });
 
   it('rejects a new_word exercise for a word that is not new', () => {
-    expect(errorsOf((l) => { l.new_word_ids = ['w0031', 'w0032']; keepRefOnly(l, 'word:w0033', []); ex(l, 'e06').refs.push('word:w0033'); })).toEqual(
-      expect.arrayContaining([expect.stringMatching(/e06 \(new_word\): word\.id "w0033" is not in new_word_ids/)]),
+    expect(errorsOf((l) => { l.new_word_ids = ['w0050', 'w0013']; keepRefOnly(l, 'word:w0014', []); ex(l, 'e06').refs.push('word:w0014'); })).toEqual(
+      expect.arrayContaining([expect.stringMatching(/e06 \(new_word\): word\.id "w0014" is not in new_word_ids/)]),
     );
   });
 
   it('matches the word bank exactly (word.ko vs hangul)', () => {
     const words = new Map([
-      ['w0031', { hangul: '학생', english: 'student' }],
-      ['w0032', { hangul: '선생님', english: 'teacher' }],
-      ['w0033', { hangul: '회사 원', english: 'office worker' }],
+      ['w0050', { hangul: '학생', english: 'student' }],
+      ['w0013', { hangul: '선생님', english: 'teacher' }],
+      ['w0014', { hangul: '회사 원', english: 'office worker' }],
     ]);
     expect(errorsOf(() => {}, { words })).toEqual(
       expect.arrayContaining([expect.stringMatching(/e06 \(new_word\): word\.ko "회사원" does not match the word bank's "회사 원"/)]),
@@ -481,7 +481,7 @@ describe('new words: coverage boundaries and targets', () => {
     const r = rules(
       (l) => {
         l.new_word_ids[2] = `myword:${upper}`;
-        for (const e of all(l)) e.refs = e.refs.map((x) => (x === 'word:w0033' ? `myword:${UUID}` : x));
+        for (const e of all(l)) e.refs = e.refs.map((x) => (x === 'word:w0014' ? `myword:${UUID}` : x));
         ex<NewWordExercise>(l, 'e06').word.id = `myword:${upper}`;
       },
       { myWordIds: new Set([UUID]) },
@@ -493,7 +493,7 @@ describe('new words: coverage boundaries and targets', () => {
     expect(errorsOf(
       (l) => {
         l.new_word_ids[2] = `myword:${UUID}`;
-        for (const e of all(l)) e.refs = e.refs.map((x) => (x === 'word:w0033' ? `myword:${UUID}` : x));
+        for (const e of all(l)) e.refs = e.refs.map((x) => (x === 'word:w0014' ? `myword:${UUID}` : x));
         ex<NewWordExercise>(l, 'e06').word.id = `myword:${UUID}`;
       },
       { myWordIds: new Set() },
@@ -707,7 +707,7 @@ describe('robustness', () => {
       { ...base, sections: null },
       { ...base, sections: [null] },
       { ...base, sections: [{ id: 's1', exercises: [null, 1, 'x'] }] },
-      { ...base, new_word_ids: 'w0031' },
+      { ...base, new_word_ids: 'w0050' },
     ];
     for (const j of junk) expect(() => validateLesson(j)).not.toThrow();
     for (const j of junk) expect(validateLesson(j).errors.length).toBeGreaterThan(0);

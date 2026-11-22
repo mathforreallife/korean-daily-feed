@@ -43,9 +43,9 @@ const exampleWords = [
   { id: 'w0005', hangul: '감사합니다', english: 'thank you' },
   { id: 'w0008', hangul: '안녕하세요', english: 'hello' },
   { id: 'w0010', hangul: '안녕히 계세요', english: 'goodbye' },
-  { id: 'w0031', hangul: '학생', english: 'student' },
-  { id: 'w0032', hangul: '선생님', english: 'teacher' },
-  { id: 'w0033', hangul: '회사원', english: 'office worker' },
+  { id: 'w0050', hangul: '학생', english: 'student' },
+  { id: 'w0013', hangul: '선생님', english: 'teacher' },
+  { id: 'w0014', hangul: '회사원', english: 'office worker' },
 ];
 
 /** The example with its third new word replaced by a "My words" word. */
@@ -53,7 +53,7 @@ function withMyWord(uuidInLesson: string) {
   const l = structuredClone(example);
   const id = `myword:${uuidInLesson}`;
   l.new_word_ids[2] = id;
-  for (const s of l.sections) for (const e of s.exercises) e.refs = e.refs.map((r: string) => (r === 'word:w0033' ? id : r));
+  for (const s of l.sections) for (const e of s.exercises) e.refs = e.refs.map((r: string) => (r === 'word:w0014' ? id : r));
   l.sections[1].exercises[2].word.id = id;
   return l;
 }
@@ -156,15 +156,15 @@ describe('data banks', () => {
   });
 
   it('once a word bank exists, the placeholder ids are checked', () => {
-    const dir = bankDir({ 'words.json': { words: exampleWords.filter((w) => w.id !== 'w0033') } });
+    const dir = bankDir({ 'words.json': { words: exampleWords.filter((w) => w.id !== 'w0014') } });
     const { code, out } = runCli([examplePath], dir);
     expect(code).toBe(1);
-    expect(out).toMatch(/new_word_ids\[2\]: word:w0033 is not in the word bank/);
-    expect(out).toMatch(/e06 \(new_word\) refs\[0\]: word:w0033 is not in the word bank/);
+    expect(out).toMatch(/new_word_ids\[2\]: word:w0014 is not in the word bank/);
+    expect(out).toMatch(/e06 \(new_word\) refs\[0\]: word:w0014 is not in the word bank/);
   });
 
   it('reports a new word whose Hangul differs from the bank', () => {
-    const words = exampleWords.map((w) => (w.id === 'w0031' ? { ...w, hangul: '대학생' } : w));
+    const words = exampleWords.map((w) => (w.id === 'w0050' ? { ...w, hangul: '대학생' } : w));
     const { code, out } = runCli([examplePath], bankDir({ 'words.json': { words } }));
     expect(code).toBe(1);
     expect(out).toMatch(/e04 \(new_word\): word\.ko "학생" does not match the word bank's "대학생"/);

@@ -1,0 +1,2769 @@
+{
+  "version": 1,
+  "grammar": [
+    {
+      "id": "g001",
+      "pattern": "N 주세요",
+      "meaning": "Please give me N (fixed request chunk, used in cafés and shops)",
+      "form_rules": [
+        "Put the noun first and 주세요 last: 물 주세요. Korean puts the verb at the end.",
+        "To order two things, join them with (이)랑 first: 빵이랑 커피 주세요.",
+        "No particle is needed when ordering. 을/를 can be added (물을 주세요), but dropping it sounds more natural.",
+        "Numbers and counters go after the noun (taught in u06): 커피 두 잔 주세요.",
+        "Treat 주세요 as a fixed chunk for now and don't conjugate it. 줘요 sounds like 'gives' or a blunt request, so stick to 주세요."
+      ],
+      "example": {
+        "ko": "빵이랑 커피 주세요.",
+        "en": "Bread and a coffee, please."
+      },
+      "politeness_notes": "주세요 is the everyday polite request and works with staff, strangers and older people. Formal way: 주십시오 (announcements and very formal requests, rarely used when ordering).",
+      "common_mistakes": [
+        {
+          "wrong": "주세요 커피",
+          "right": "커피 주세요",
+          "why": "The verb always comes last in Korean."
+        },
+        {
+          "wrong": "커피 줘요",
+          "right": "커피 주세요",
+          "why": "줘요 sounds like a statement ('gives') or a blunt request. 주세요 is the polite way to ask."
+        },
+        {
+          "wrong": "물이 주세요",
+          "right": "물 주세요",
+          "why": "이/가 marks a subject, and the thing you want is not the subject. Use no particle, or 을/를."
+        }
+      ]
+    },
+    {
+      "id": "g002",
+      "pattern": "N이에요/예요",
+      "meaning": "It is N / I am N (이에요 after a consonant, 예요 after a vowel); ✗학생예요, ✗의사이에요, ✗학생이예요. Formal way: N입니다",
+      "form_rules": [
+        "If the noun ends in a consonant (it has a final consonant at the bottom of the last syllable), add 이에요: 학생이에요, 사람이에요, 핸드폰이에요.",
+        "If the noun ends in a vowel, add 예요: 의사예요, 커피예요, 차예요.",
+        "Write it attached to the noun with no space.",
+        "예요 is usually pronounced like 에요, but the spelling stays 예요.",
+        "For a question, keep the same form and raise your voice at the end: 회사원이에요?",
+        "Exception: 아니다 gives 아니에요, never 아니예요 (see u03).",
+        "Preview: with describing words, the thing takes 이 after a consonant and 가 after a vowel: 가방이 커요, 커피가 비싸요. Full explanation in u07."
+      ],
+      "example": {
+        "ko": "네, 제 핸드폰이에요.",
+        "en": "Yes, it's my phone."
+      },
+      "politeness_notes": "이에요/예요 is the everyday polite form for strangers, colleagues and staff. Formal way: N입니다 (학생입니다, 의사입니다), used in news, presentations and formal self-introductions; the question is N입니까?",
+      "common_mistakes": [
+        {
+          "wrong": "학생예요",
+          "right": "학생이에요",
+          "why": "학생 ends in the consonant ㅇ, so it takes 이에요."
+        },
+        {
+          "wrong": "의사이에요",
+          "right": "의사예요",
+          "why": "의사 ends in a vowel, so it takes 예요."
+        },
+        {
+          "wrong": "학생이예요",
+          "right": "학생이에요",
+          "why": "A common spelling mix-up. The ending is 이에요 or 예요, never 이예요."
+        },
+        {
+          "wrong": "저는 회사원.",
+          "right": "저는 회사원이에요.",
+          "why": "A Korean sentence needs the copula; the noun alone isn't a full polite sentence."
+        }
+      ]
+    },
+    {
+      "id": "g003",
+      "pattern": "저는 … / 제 + N",
+      "meaning": "I (as the topic) … / my N (humble 저 becomes 제 before a noun); ✗저 이름 → 제 이름",
+      "form_rules": [
+        "저 = I/me in polite speech. To say 'as for me' at the start of a sentence, use 저 + 는 → 저는.",
+        "'My' is 제 before a noun, written with a space: 제 이름, 제 가방, 제 커피.",
+        "Never use 저 directly before a noun to mean 'my', and never use 제 with 는.",
+        "With the subject marker, 저 + 가 also becomes 제가 (taught in u07).",
+        "Casual speech uses 나 / 내 instead (later, with 반말)."
+      ],
+      "example": {
+        "ko": "저는 회사원이에요. 제 가방이에요.",
+        "en": "I'm an office worker. It's my bag."
+      },
+      "politeness_notes": "저/제 are humble and correct in both polite and formal speech. Formal way: 저는 회사원입니다. 제 이름은 … 입니다. Casual (later): 나는 / 내.",
+      "common_mistakes": [
+        {
+          "wrong": "저 이름",
+          "right": "제 이름",
+          "why": "Before a noun, 'my' is 제, not 저."
+        },
+        {
+          "wrong": "제는 회사원이에요.",
+          "right": "저는 회사원이에요.",
+          "why": "The topic marker 는 attaches to 저, not to 제."
+        },
+        {
+          "wrong": "나는 회사원이에요.",
+          "right": "저는 회사원이에요.",
+          "why": "To a stranger, 나 is too casual. In polite speech, talk about yourself with the humble 저."
+        }
+      ]
+    },
+    {
+      "id": "g004",
+      "pattern": "N(이)랑 N",
+      "meaning": "N and N / with N (이랑 after a consonant, 랑 after a vowel); ✗빵랑 → 빵이랑",
+      "form_rules": [
+        "After a consonant, use 이랑: 빵이랑, 물이랑, 김밥이랑.",
+        "After a vowel, use 랑: 커피랑, 차랑, 만두랑, 김치랑.",
+        "Attach it to the FIRST noun with no space: 커피랑 물.",
+        "It also means 'with' a person: 친구랑 (with a friend), used later.",
+        "하고 is a neutral alternative that works after any noun: 커피하고 물."
+      ],
+      "example": {
+        "ko": "물이랑 김치 주세요.",
+        "en": "Water and kimchi, please."
+      },
+      "politeness_notes": "(이)랑 is friendly and spoken, and fine in 요 speech. 하고 is neutral and works everywhere. Formal way: N와/과 N in writing and formal speech (커피와 빵, 물과 커피).",
+      "common_mistakes": [
+        {
+          "wrong": "빵랑 커피",
+          "right": "빵이랑 커피",
+          "why": "빵 ends in a consonant, so it needs 이랑."
+        },
+        {
+          "wrong": "커피이랑 빵",
+          "right": "커피랑 빵",
+          "why": "커피 ends in a vowel, so it takes just 랑."
+        },
+        {
+          "wrong": "커피 랑 물",
+          "right": "커피랑 물",
+          "why": "Particles attach to the noun without a space."
+        }
+      ]
+    },
+    {
+      "id": "g005",
+      "pattern": "Rising tone = question (괜찮아요? / 괜찮아요.)",
+      "meaning": "The same 요 sentence becomes a yes/no question by raising the voice at the end",
+      "form_rules": [
+        "A 요 sentence has the same form for a statement and a yes/no question. Only the intonation changes.",
+        "Statement: the voice falls on the last syllable → 괜찮아요.",
+        "Yes/no question: the voice rises on the last syllable → 괜찮아요?",
+        "In writing, add a question mark.",
+        "Answer with 네 or 아니요 and repeat the sentence with falling tone: 네, 괜찮아요.",
+        "A question with a question word (뭐, 누구) is already marked by that word, so its tone matters less."
+      ],
+      "example": {
+        "ko": "커피 괜찮아요? 네, 괜찮아요.",
+        "en": "Is coffee okay? Yes, it's fine."
+      },
+      "politeness_notes": "This works for every 요 sentence. Formal way: the formal style has its own question ending, 괜찮습니다 (statement) vs 괜찮습니까? (question).",
+      "common_mistakes": [
+        {
+          "wrong": "괜찮아요까?",
+          "right": "괜찮아요?",
+          "why": "까 belongs only to the formal 습니까/입니까. A 요 question is just 요 with a rising tone."
+        },
+        {
+          "wrong": "괜찮아요.",
+          "right": "괜찮아요?",
+          "why": "When you ask, the tone must rise at the end (written ?). With a falling tone, the listener hears a statement, not a question."
+        },
+        {
+          "wrong": "네, 괜찮아요?",
+          "right": "네, 괜찮아요.",
+          "why": "As an answer, let the tone fall. If your answer rises, it turns back into a question."
+        }
+      ]
+    },
+    {
+      "id": "g006",
+      "pattern": "안녕히 가세요 / 안녕히 계세요",
+      "meaning": "Goodbye to someone who leaves / goodbye when I leave and they stay (fixed chunks; the -(으)세요 rule comes in u21)",
+      "form_rules": [
+        "안녕히 가세요 ('go in peace'): say it to the person who is leaving.",
+        "안녕히 계세요 ('stay in peace'): say it when YOU are leaving and the other person stays, for example when walking out of a shop or café.",
+        "If you both walk away in different directions, you both say 안녕히 가세요.",
+        "Learn both as fixed chunks. 가세요 and 계세요 come from the -(으)세요 ending, explained in u21.",
+        "안녕하세요 means hello only, never goodbye."
+      ],
+      "example": {
+        "ko": "안녕히 계세요. — 네, 안녕히 가세요.",
+        "en": "Goodbye (I'm leaving). — Yes, goodbye (take care going)."
+      },
+      "politeness_notes": "Both are polite enough for anyone, including older people and staff. Formal way: 안녕히 가십시오 / 안녕히 계십시오 (announcements and very formal settings). With friends in 요 speech, 또 봐요 or 잘 가요 is common, and 반말 (later) has 잘 가 / 잘 있어.",
+      "common_mistakes": [
+        {
+          "wrong": "안녕히 가세요",
+          "right": "안녕히 계세요",
+          "why": "Said by you while leaving a café: you are leaving and the staff stay, so you wish them a good stay."
+        },
+        {
+          "wrong": "안녕히 가요",
+          "right": "안녕히 가세요",
+          "why": "This set phrase uses the honorific 가세요. 안녕히 가요 sounds wrong."
+        },
+        {
+          "wrong": "안녕하세요",
+          "right": "안녕히 계세요",
+          "why": "As a goodbye, 안녕하세요 is wrong: it is only a greeting, and it looks and sounds very similar. Leaving: 안녕히 계세요; seeing someone off: 안녕히 가세요."
+        }
+      ]
+    },
+    {
+      "id": "g007",
+      "pattern": "N은/는 (topic)",
+      "meaning": "As for N … (은 after a consonant, 는 after a vowel); N은요? = and N? / what about N?; ✗저은, ✗선생님는",
+      "form_rules": [
+        "After a consonant, use 은: 이름은, 선생님은, 사람은.",
+        "After a vowel, use 는: 저는, 친구는, 의사는.",
+        "Attach it to the noun with no space.",
+        "It marks the topic, what the sentence is about: 저는 회사원이에요 = 'As for me, I'm an office worker.'",
+        "Turn a question back with N은요? / N는요? = 'And N? / What about N?': 민수 씨는요? 선생님은요?",
+        "It is different from the subject marker 이/가 (u07). 은/는 introduces a topic or a contrast."
+      ],
+      "example": {
+        "ko": "저는 회사원이에요. 민수 씨는요?",
+        "en": "I'm an office worker. What about you, 민수?"
+      },
+      "politeness_notes": "Particles don't change with politeness; only the ending does. Formal way: 저는 회사원입니다.",
+      "common_mistakes": [
+        {
+          "wrong": "저은",
+          "right": "저는",
+          "why": "저 ends in a vowel, so it takes 는."
+        },
+        {
+          "wrong": "선생님는",
+          "right": "선생님은",
+          "why": "선생님 ends in the consonant ㅁ, so it takes 은."
+        },
+        {
+          "wrong": "이름는 뭐예요?",
+          "right": "이름은 뭐예요? / 이름이 뭐예요?",
+          "why": "이름 ends in a consonant. Use 은, or more often the subject marker 이."
+        },
+        {
+          "wrong": "민수 씨요?",
+          "right": "민수 씨는요?",
+          "why": "To mean 'and you?', keep the topic marker before 요."
+        }
+      ]
+    },
+    {
+      "id": "g008",
+      "pattern": "N이/가 아니에요",
+      "meaning": "It is not N / I am not N; ✗아니예요, ✗학생 안이에요",
+      "form_rules": [
+        "After a consonant: N이 아니에요 → 학생이 아니에요, 사람이 아니에요.",
+        "After a vowel: N가 아니에요 → 의사가 아니에요, 커피가 아니에요.",
+        "Write a space between the particle and 아니에요.",
+        "The spelling is always 아니에요, never 아니예요. It comes from 아니다, not from a noun + 예요.",
+        "In speech, 이/가 is often dropped: 학생 아니에요.",
+        "A typical answer: 아니요, 학생이 아니에요. 회사원이에요."
+      ],
+      "example": {
+        "ko": "아니요, 저는 학생이 아니에요.",
+        "en": "No, I'm not a student."
+      },
+      "politeness_notes": "Formal way: N이/가 아닙니다 (question: N이/가 아닙니까?).",
+      "common_mistakes": [
+        {
+          "wrong": "학생이 아니예요",
+          "right": "학생이 아니에요",
+          "why": "아니다 + 요 is always spelled 아니에요."
+        },
+        {
+          "wrong": "학생 안이에요",
+          "right": "학생이 아니에요",
+          "why": "안 negates verbs and adjectives. To say a noun is not something, use 이/가 아니에요."
+        },
+        {
+          "wrong": "의사이 아니에요",
+          "right": "의사가 아니에요",
+          "why": "의사 ends in a vowel, so it takes 가."
+        },
+        {
+          "wrong": "학생이 아니요",
+          "right": "학생이 아니에요",
+          "why": "아니요 is just 'no'. 'Is not' needs 아니에요."
+        }
+      ]
+    },
+    {
+      "id": "g009",
+      "pattern": "이름이 뭐예요? / 뭐예요?",
+      "meaning": "What is your name? / What is it? (question-word chunk)",
+      "form_rules": [
+        "뭐 = what. 뭐 ends in a vowel, so 'what is it?' is 뭐예요?",
+        "To ask 'what is N?', use N이/가 뭐예요? → 이름이 뭐예요? 전화번호가 뭐예요?",
+        "The question word sits where the answer will go: 이름이 뭐예요? → 제 이름은 지수예요.",
+        "Answer with N이에요/예요, chosen by the last sound of the answer.",
+        "To ask someone older or more senior, use the respectful 성함이 어떻게 되세요? (later)."
+      ],
+      "example": {
+        "ko": "친구 이름이 뭐예요?",
+        "en": "What's your friend's name?"
+      },
+      "politeness_notes": "뭐예요? is everyday polite. Formal way: 이름이 무엇입니까? Asking an older person, people prefer 성함이 어떻게 되세요?",
+      "common_mistakes": [
+        {
+          "wrong": "뭐이에요?",
+          "right": "뭐예요?",
+          "why": "뭐 ends in a vowel, so it takes 예요."
+        },
+        {
+          "wrong": "뭐 이름이에요?",
+          "right": "이름이 뭐예요?",
+          "why": "The question word goes where the answer goes, just before the copula."
+        },
+        {
+          "wrong": "이름이 뭐요?",
+          "right": "이름이 뭐예요?",
+          "why": "뭐요? on its own reacts with 'What?'. To ask what something is, use the copula: 뭐예요?"
+        }
+      ]
+    },
+    {
+      "id": "g010",
+      "pattern": "N도",
+      "meaning": "also, too; 저도요 = me too",
+      "form_rules": [
+        "Attach 도 straight onto the noun, with no consonant/vowel change: 저도, 친구도, 커피도.",
+        "도 REPLACES 은/는 (and later 이/가 and 을/를): 저는 → 저도, 제가 → 저도, 커피를 → 커피도.",
+        "Other particles stay, and 도 goes after them (later): 주말에도, 회사에서도, 친구하고도.",
+        "As a short reply: 저도요 (me too)."
+      ],
+      "example": {
+        "ko": "저는 학생이에요. 제 친구도 학생이에요.",
+        "en": "I'm a student. My friend is a student too."
+      },
+      "politeness_notes": "저도요 is the polite 요 reply. Casual (later): 나도. Formal way: 저도 그렇습니다.",
+      "common_mistakes": [
+        {
+          "wrong": "저는도 학생이에요.",
+          "right": "저도 학생이에요.",
+          "why": "도 replaces 는. It doesn't stack on it."
+        },
+        {
+          "wrong": "저도는 회사원이에요.",
+          "right": "저도 회사원이에요.",
+          "why": "Don't add 는 after 도 either; 도 alone is enough."
+        },
+        {
+          "wrong": "커피를도 마셔요.",
+          "right": "커피도 마셔요.",
+          "why": "도 also replaces the object marker 을/를 (later)."
+        },
+        {
+          "wrong": "주말도에 일해요.",
+          "right": "주말에도 일해요.",
+          "why": "With 에 or 에서, 도 comes after the particle (later)."
+        }
+      ]
+    },
+    {
+      "id": "g011",
+      "pattern": "이거 / 그거 / 저거",
+      "meaning": "this (thing) / that (near you, or just mentioned) / that (over there); 이게 = 이거 + 가. BOTH OK: 이거/이것",
+      "form_rules": [
+        "이거 = this thing, near me (the speaker).",
+        "그거 = that thing near you (the listener), or something just mentioned.",
+        "저거 = that thing over there, away from both of us.",
+        "They are spoken short forms of 이것 / 그것 / 저것. Both are correct; the 것 forms sound more written.",
+        "With the subject marker: 이거 + 가 → 이게, 그게, 저게 (이게 뭐예요?).",
+        "With the topic marker in speech: 이건, 그건, 저건.",
+        "They end in a vowel, so they take 예요: 이거예요, 저거예요?"
+      ],
+      "example": {
+        "ko": "이게 뭐예요? 그거 김치예요.",
+        "en": "What's this? That's kimchi."
+      },
+      "politeness_notes": "These words don't change with politeness. Formal way: 이것은 무엇입니까? (written and formal speech prefer 이것, 그것, 저것).",
+      "common_mistakes": [
+        {
+          "wrong": "이거가 뭐예요?",
+          "right": "이게 뭐예요?",
+          "why": "이거 + 가 contracts to 이게."
+        },
+        {
+          "wrong": "이거 가방",
+          "right": "이 가방",
+          "why": "Before a noun, use 이/그/저 + N, not 이거."
+        },
+        {
+          "wrong": "저거 뭐예요?",
+          "right": "그거 뭐예요?",
+          "why": "About the thing in the listener's hand: something near the listener is 그거. 저거 is far from both of you."
+        },
+        {
+          "wrong": "이거이에요",
+          "right": "이거예요",
+          "why": "이거 ends in a vowel, so it takes 예요."
+        }
+      ]
+    },
+    {
+      "id": "g012",
+      "pattern": "이 / 그 / 저 + N",
+      "meaning": "this N / that N (near you) / that N (over there); ✗이거 가방 → 이 가방",
+      "form_rules": [
+        "이 + N: this N near me → 이 가방, 이 시계.",
+        "그 + N: that N near you, or the N we just talked about → 그 책, 그 사람.",
+        "저 + N: that N over there → 저 사람, 저 우산.",
+        "A noun must follow, with a space. They can't stand alone; for 'this one' use 이거/그거/저거.",
+        "Don't confuse them with 이 'two' or 저 'I'. The following noun shows which one is meant.",
+        "For people, the respectful forms are 이분 / 그분 / 저분 (written as one word)."
+      ],
+      "example": {
+        "ko": "저 사람 누구예요?",
+        "en": "Who is that person over there?"
+      },
+      "politeness_notes": "These words don't change with politeness, but for people, 이분/저분 is more respectful than 이 사람/저 사람. Formal way: 저분은 누구십니까?",
+      "common_mistakes": [
+        {
+          "wrong": "이거 가방 얼마예요?",
+          "right": "이 가방 얼마예요?",
+          "why": "Before a noun, use 이, not 이거."
+        },
+        {
+          "wrong": "이가방",
+          "right": "이 가방",
+          "why": "이/그/저 are separate words and need a space before the noun."
+        },
+        {
+          "wrong": "그 뭐예요?",
+          "right": "그거 뭐예요?",
+          "why": "그 can't stand alone. Without a noun, use 그거."
+        }
+      ]
+    },
+    {
+      "id": "g013",
+      "pattern": "누구 거예요? / 제 거예요",
+      "meaning": "Whose is it? / It's mine (거 = thing, one: N 거 = N's one); 제 거 아니에요 = it's not mine",
+      "form_rules": [
+        "거 = thing / one (spoken form of 것). N + 거 = N's one: 제 거 (mine), 친구 거 (my friend's), 민수 씨 거 (민수's).",
+        "Ask 'whose?' with 누구 거: 누구 거예요?",
+        "거 ends in a vowel: 거 + 예요 → 거예요.",
+        "Negative: 제 거 아니에요 (full form: 제 거가 아니에요).",
+        "'Whose N?' = 누구 N이에요/예요? → 누구 가방이에요?",
+        "In speech, no 의 is needed: 친구 거예요 sounds more natural than 친구의 거예요."
+      ],
+      "example": {
+        "ko": "이 가방 누구 거예요? 제 거예요.",
+        "en": "Whose bag is this? It's mine."
+      },
+      "politeness_notes": "Formal way: 누구의 것입니까? / 제 것입니다 (것 replaces 거 in formal and written style).",
+      "common_mistakes": [
+        {
+          "wrong": "제 거이에요",
+          "right": "제 거예요",
+          "why": "거 ends in a vowel, so it takes 예요."
+        },
+        {
+          "wrong": "저 거예요",
+          "right": "제 거예요",
+          "why": "To say 'it's mine': 'mine' is 제 거. 저 거 means 'that one over there'."
+        },
+        {
+          "wrong": "제 거에요",
+          "right": "제 거예요",
+          "why": "A very common spelling slip. 거 + copula is spelled 거예요."
+        }
+      ]
+    },
+    {
+      "id": "g014",
+      "pattern": "Sino-Korean numbers 일 … 십, 백, 천, 만",
+      "meaning": "Number system for money, phone numbers, minutes and dates; 만 원 not ✗일만 원, 천 원 not ✗일천 원",
+      "form_rules": [
+        "Digits: 일 1, 이 2, 삼 3, 사 4, 오 5, 육 6, 칠 7, 팔 8, 구 9, 십 10.",
+        "Build bigger numbers from left to right: 이십 20, 삼십오 35, 구십구 99.",
+        "Bigger units: 백 100, 천 1,000, 만 10,000.",
+        "Drop 일 before 십, 백, 천 and 만: 십, 백, 천, 만 (not 일십, 일백, 일천, 일만).",
+        "Korean groups big numbers by 만 (10,000), not by thousands: 20,000 = 이만, 15,000 = 만 오천, 99,999 = 구만 구천구백구십구.",
+        "Sound changes happen in speech: 십육 is said [심뉵] and 백만 is said [뱅만]. Listen and copy them."
+      ],
+      "example": {
+        "ko": "이 우산 만 오천 원이에요.",
+        "en": "This umbrella is 15,000 won."
+      },
+      "politeness_notes": "Numbers don't change with politeness. Formal way: 만 오천 원입니다.",
+      "common_mistakes": [
+        {
+          "wrong": "일만 원",
+          "right": "만 원",
+          "why": "Drop 일 before 만, 천, 백 and 십."
+        },
+        {
+          "wrong": "십천 원",
+          "right": "만 원",
+          "why": "For 10,000: Korean has its own unit for ten thousand, so it is 만, never 'ten thousands'."
+        },
+        {
+          "wrong": "일천 원",
+          "right": "천 원",
+          "why": "1,000 is simply 천."
+        },
+        {
+          "wrong": "다섯천 원",
+          "right": "오천 원",
+          "why": "Money always uses Sino-Korean numbers."
+        }
+      ]
+    },
+    {
+      "id": "g015",
+      "pattern": "N 원이에요 / 얼마예요?",
+      "meaning": "It's N won / How much is it?",
+      "form_rules": [
+        "For a price, add Sino-Korean number + 원 + 이에요: 오천 원이에요. 원 ends in a consonant, so it always takes 이에요.",
+        "Write a space between the number and 원: 삼천 원 (with digits: 3,000원).",
+        "To ask the price, use (N) 얼마예요? → 이거 얼마예요? 커피 얼마예요?",
+        "얼마 ends in a vowel, so it takes 예요.",
+        "Prices are always Sino-Korean numbers."
+      ],
+      "example": {
+        "ko": "커피 얼마예요? 사천오백 원이에요.",
+        "en": "How much is the coffee? It's 4,500 won."
+      },
+      "politeness_notes": "Formal way: 얼마입니까? / 오천 원입니다. Shop staff often use the formal style.",
+      "common_mistakes": [
+        {
+          "wrong": "오천 원예요",
+          "right": "오천 원이에요",
+          "why": "원 ends in a consonant, so it takes 이에요."
+        },
+        {
+          "wrong": "얼마이에요?",
+          "right": "얼마예요?",
+          "why": "얼마 ends in a vowel, so it takes 예요."
+        },
+        {
+          "wrong": "얼마 원이에요?",
+          "right": "얼마예요?",
+          "why": "얼마 already means 'how much (money)', so don't add 원."
+        }
+      ]
+    },
+    {
+      "id": "g016",
+      "pattern": "전화번호: digits one by one, 0 = 공",
+      "meaning": "Phone numbers are read digit by digit; 0 is read 공 (공일공 …)",
+      "form_rules": [
+        "Read a phone number one digit at a time with Sino-Korean numbers: 1234 = 일이삼사.",
+        "Say 0 as 공: 010 = 공일공.",
+        "The dash is a short pause. Many people say 에 there (written 의): 공일공에 일이삼사.",
+        "Ask with 전화번호가 뭐예요? or 전화번호가 몇 번이에요? (a chunk) and answer with 제 전화번호는 … 이에요/예요.",
+        "Choose the ending by the sound of the last digit: …팔 → 팔이에요, …사 → 사예요, …오 → 오예요."
+      ],
+      "example": {
+        "ko": "제 전화번호는 공일공 삼칠이구 팔사육일이에요.",
+        "en": "My phone number is 010-3729-8461."
+      },
+      "politeness_notes": "Formal way: 제 전화번호는 … 입니다. A common respectful way to ask: 전화번호가 어떻게 되세요?",
+      "common_mistakes": [
+        {
+          "wrong": "천이백삼십사",
+          "right": "일이삼사",
+          "why": "For 1234 in a phone number: read digit by digit, not as one big number."
+        },
+        {
+          "wrong": "하나 둘 셋",
+          "right": "일 이 삼",
+          "why": "Phone numbers use Sino-Korean digits, never native numbers."
+        },
+        {
+          "wrong": "…오육칠팔예요",
+          "right": "…오육칠팔이에요",
+          "why": "팔 ends in a consonant, so it takes 이에요."
+        }
+      ]
+    },
+    {
+      "id": "g017",
+      "pattern": "Native numbers + counter (한/두/세/네 + 개, 잔, 살; 명 in u07)",
+      "meaning": "하나→한, 둘→두, 셋→세, 넷→네 before a counter; ✗하나 개 → 한 개, ✗둘 잔 → 두 잔, ✗이 살 → 두 살",
+      "form_rules": [
+        "Native numbers: 하나 1, 둘 2, 셋 3, 넷 4, 다섯 5, 여섯 6, 일곱 7, 여덟 8, 아홉 9, 열 10.",
+        "Before a counter, four of them shorten: 하나→한, 둘→두, 셋→세, 넷→네 (in u07, 스물→스무 too). 다섯 to 열 don't change: 다섯 개, 열 잔.",
+        "For 11 and up, only the last part shortens: 열한 개, 열두 살.",
+        "Word order is noun + number + counter: 커피 두 잔, 빵 한 개, 만두 세 개.",
+        "Write a space between the number and the counter (두 잔); with digits, attach them (2잔).",
+        "Counters: 개 for things, 잔 for cups and glasses, 살 for age (and 명 for people in u07). These counters take native numbers, not Sino-Korean ones."
+      ],
+      "example": {
+        "ko": "물 두 잔이랑 빵 한 개 주세요.",
+        "en": "Two glasses of water and one bread roll, please."
+      },
+      "politeness_notes": "Counters don't change with politeness. Formal way: 커피 두 잔입니다. (Staff ask 몇 분이세요? about your group; you'll answer with 명 in u07.)",
+      "common_mistakes": [
+        {
+          "wrong": "하나 개",
+          "right": "한 개",
+          "why": "하나 becomes 한 before a counter."
+        },
+        {
+          "wrong": "둘 잔",
+          "right": "두 잔",
+          "why": "둘 becomes 두 before a counter."
+        },
+        {
+          "wrong": "이 살",
+          "right": "두 살",
+          "why": "Ages are counted with native numbers, not Sino-Korean ones."
+        },
+        {
+          "wrong": "두 잔 커피 주세요",
+          "right": "커피 두 잔 주세요",
+          "why": "The noun comes first, then the number and counter."
+        }
+      ]
+    },
+    {
+      "id": "g018",
+      "pattern": "몇 + counter?",
+      "meaning": "How many …? (몇 개, 몇 명, 몇 살, 몇 잔)",
+      "form_rules": [
+        "몇 + counter = how many: 몇 개, 몇 잔, 몇 살 (몇 명 in u07).",
+        "Put it where the number would go: 커피 몇 잔? → 커피 두 잔.",
+        "With the copula: 몇 살이에요? 몇 개예요? 몇 잔이에요? (개 ends in a vowel.)",
+        "Pronunciation: 몇 명 is said [면명] and 몇 살 is said [멷쌀].",
+        "For prices, use 얼마, not 몇."
+      ],
+      "example": {
+        "ko": "몇 살이에요? 일곱 살이에요.",
+        "en": "How old are you? I'm seven."
+      },
+      "politeness_notes": "Asking an adult 몇 살이에요? can sound blunt. The respectful version is 나이가 어떻게 되세요? Formal way: 몇 명입니까?",
+      "common_mistakes": [
+        {
+          "wrong": "얼마 개예요?",
+          "right": "몇 개예요?",
+          "why": "얼마 asks about price or amount. To ask a count with a counter, use 몇."
+        },
+        {
+          "wrong": "몇 살예요?",
+          "right": "몇 살이에요?",
+          "why": "살 ends in a consonant, so it takes 이에요."
+        },
+        {
+          "wrong": "뭐 명이에요?",
+          "right": "몇 명이에요?",
+          "why": "뭐 means 'what (thing)'. Questions about numbers use 몇."
+        }
+      ]
+    },
+    {
+      "id": "g019",
+      "pattern": "N이/가 있어요 / 없어요",
+      "meaning": "I have N / there is N; I don't have N / there isn't N; ✗커피를 있어요. Formal way: 있습니다 / 없습니다",
+      "form_rules": [
+        "After a consonant: N이 있어요/없어요 → 동생이 있어요, 돈이 없어요.",
+        "After a vowel: N가 있어요/없어요 → 커피가 있어요, 누나가 없어요.",
+        "있어요 = I have / there is. 없어요 = I don't have / there isn't. 없어요 is its own word, so don't use 안 with 있어요.",
+        "The number + counter goes after the noun and particle: 동생이 한 명 있어요.",
+        "Never use 을/를 with 있어요/없어요.",
+        "In questions, the particle is often dropped: 핸드폰 있어요? 돈 있어요?",
+        "Spelling vs sound: 있어요 is said [이써요] and 없어요 is said [업써요]."
+      ],
+      "example": {
+        "ko": "저는 동생이 두 명 있어요.",
+        "en": "I have two younger siblings."
+      },
+      "politeness_notes": "Formal way: 있습니다 / 없습니다 (questions: 있습니까? / 없습니까?). When a respected person is somewhere, 계세요 replaces 있어요 (부모님이 계세요). That comes later.",
+      "common_mistakes": [
+        {
+          "wrong": "커피를 있어요",
+          "right": "커피가 있어요",
+          "why": "있다/없다 take the subject marker 이/가, not the object marker."
+        },
+        {
+          "wrong": "돈이 안 있어요",
+          "right": "돈이 없어요",
+          "why": "The negative of 있어요 is the separate word 없어요."
+        },
+        {
+          "wrong": "돈가 있어요",
+          "right": "돈이 있어요",
+          "why": "돈 ends in a consonant, so it takes 이."
+        },
+        {
+          "wrong": "이써요",
+          "right": "있어요",
+          "why": "Spell it the dictionary way. The ㅆ moves over only in pronunciation."
+        }
+      ]
+    },
+    {
+      "id": "g020",
+      "pattern": "이/가 (subject marker)",
+      "meaning": "Marks the subject (이 after a consonant, 가 after a vowel); 저 + 가 → 제가 (✗저가), 누구 + 가 → 누가 (✗누구가)",
+      "form_rules": [
+        "After a consonant: 이 → 동생이, 가방이, 선생님이.",
+        "After a vowel: 가 → 누나가, 친구가, 아빠가.",
+        "Special contractions: 저 + 가 → 제가, 누구 + 가 → 누가, and in casual speech 나 + 가 → 내가.",
+        "Use 이/가 with 있어요/없어요, for new information, and to answer a 누가 question: 누가 학생이에요? → 제가 학생이에요.",
+        "Use 은/는 for the topic or a contrast. 저는 학생이에요 = 'about me: I'm a student'. 제가 학생이에요 = 'I'm the one who is the student'."
+      ],
+      "example": {
+        "ko": "누가 회사원이에요? 제가 회사원이에요.",
+        "en": "Who's the office worker? I am."
+      },
+      "politeness_notes": "Particles don't change with politeness. Formal way: 제가 회사원입니다. In very formal speech, 께서 replaces 이/가 for respected people (부모님께서). That comes later.",
+      "common_mistakes": [
+        {
+          "wrong": "저가",
+          "right": "제가",
+          "why": "저 + 가 always contracts to 제가."
+        },
+        {
+          "wrong": "누구가",
+          "right": "누가",
+          "why": "누구 + 가 always contracts to 누가."
+        },
+        {
+          "wrong": "가방가 커요",
+          "right": "가방이 커요",
+          "why": "가방 ends in a consonant, so it takes 이."
+        },
+        {
+          "wrong": "누가 학생이에요? — 저는 학생이에요.",
+          "right": "누가 학생이에요? — 제가 학생이에요.",
+          "why": "The answer to a 누가 question takes 이/가, because it names who."
+        }
+      ]
+    },
+    {
+      "id": "g021",
+      "pattern": "N에 있어요",
+      "meaning": "N is at/in a place: 에 marks where something or someone is",
+      "form_rules": [
+        "Place noun + 에 + 있어요 = is at/in the place: 집에 있어요, 역에 있어요",
+        "에 never changes: the same after a consonant or a vowel (집에, 여기에)",
+        "The thing that exists comes first with 이/가 or 은/는: 핸드폰이 집에 있어요, 화장실은 저기에 있어요",
+        "Negative: N에 없어요 (is not there)",
+        "Question: same form with a rising tone: 어디에 있어요?",
+        "In speech 에 is often dropped after 여기/거기/저기/어디: 여기 있어요, 어디 있어요? (both correct)",
+        "Use 에 (never 에서) with 있다/없다"
+      ],
+      "example": {
+        "ko": "제 핸드폰이 집에 있어요.",
+        "en": "My phone is at home."
+      },
+      "politeness_notes": "Everyday 요 form is right with strangers: 화장실 어디에 있어요? Formal way: 집에 있습니다 / 어디에 있습니까? For people you respect, 있어요 becomes 계세요 (엄마는 집에 계세요), taught later.",
+      "common_mistakes": [
+        {
+          "wrong": "화장실이 어디에서 있어요?",
+          "right": "화장실이 어디에 있어요?",
+          "why": "에서 marks where an action happens; existence with 있다 takes 에."
+        },
+        {
+          "wrong": "엄마는 집에서 있어요.",
+          "right": "엄마는 집에 있어요.",
+          "why": "있어요 (to be somewhere) always takes 에, not 에서."
+        },
+        {
+          "wrong": "편의점이 역에 이에요.",
+          "right": "편의점이 역에 있어요.",
+          "why": "이에요/예요 links two nouns (A is B); for location use 있어요."
+        }
+      ]
+    },
+    {
+      "id": "g022",
+      "pattern": "N + 앞/뒤/옆/위/아래/안/밖 + 에",
+      "meaning": "in front of / behind / next to / on, above / under / inside / outside N",
+      "form_rules": [
+        "Order is the reverse of English: reference noun first, then position word, then 에: 역 앞에 = in front of the station (lit. station-front-at)",
+        "Position words: 앞 front, 뒤 back, 옆 side, 위 top, 아래 bottom, 안 inside, 밖 outside",
+        "Nothing goes between the noun and the position word: 컴퓨터 위에 (no particle, written with a space)",
+        "Finish with 있어요 / 없어요: 우산이 문 옆에 있어요",
+        "Question: N 어디에 있어요? → 역 앞에 있어요"
+      ],
+      "example": {
+        "ko": "편의점은 집 뒤에 있어요.",
+        "en": "The convenience store is behind my house."
+      },
+      "politeness_notes": "Formal way: 역 앞에 있습니다. With strangers, start with 저기요 and use the 요 form: 저기요, 화장실 어디에 있어요?",
+      "common_mistakes": [
+        {
+          "wrong": "책이 위에 컴퓨터 있어요.",
+          "right": "책이 컴퓨터 위에 있어요.",
+          "why": "The reference noun comes before the position word (English order puts 'on' first)."
+        },
+        {
+          "wrong": "화장실이 역 안에서 있어요.",
+          "right": "화장실이 역 안에 있어요.",
+          "why": "With 있어요 the place takes 에, not 에서."
+        },
+        {
+          "wrong": "편의점이 앞에 역 있어요.",
+          "right": "편의점이 역 앞에 있어요.",
+          "why": "Say 'station front at': 역 앞에, never 앞에 역."
+        }
+      ]
+    },
+    {
+      "id": "g023",
+      "pattern": "-아요/어요 (present polite)",
+      "meaning": "Present-tense polite ending for verbs: I do / I am doing / I will do (near future)",
+      "form_rules": [
+        "Drop 다 to get the stem: 먹다 → 먹, 가다 → 가, 알다 → 알",
+        "Last vowel of the stem is ㅏ or ㅗ → add 아요: 알다 → 알아요, 좋다 → 좋아요",
+        "Any other last vowel → add 어요: 먹다 → 먹어요, 읽다 → 읽어요, 있다 → 있어요",
+        "Stem ends in ㅏ with no final consonant → 아 merges: 가다 → 가요, 자다 → 자요, 만나다 → 만나요, 사다 → 사요 (never 가아요)",
+        "Stem ends in ㅗ → ㅗ + 아 = ㅘ: 오다 → 와요 (must contract), 보다 → 봐요 (보아요 is also correct)",
+        "Stem ends in ㅣ → ㅣ + 어 = ㅕ: 마시다 → 마셔요, 기다리다 → 기다려요",
+        "Stem ends in ㅜ → ㅜ + 어 = ㅝ: 주다 → 줘요; stems ending in ㅓ/ㅐ/ㅔ just add 요: 서다 → 서요, 보내다 → 보내요",
+        "Same form for statements, questions (rising tone) and suggestions: 가요. / 가요?",
+        "Irregular stems come later: ㅡ drop and 르 (u10), ㄷ (u17), ㅂ (u18); 몰라요 is a fixed chunk for now"
+      ],
+      "example": {
+        "ko": "저는 오늘 친구 만나요.",
+        "en": "I'm meeting a friend today."
+      },
+      "politeness_notes": "The 요 form is the safe everyday polite form. Formal way: stem + ㅂ니다 after a vowel (갑니다, 마십니다), + 습니다 after a consonant (먹습니다); questions ㅂ니까/습니까. Casual 반말 (drop 요: 가, 먹어) comes later.",
+      "common_mistakes": [
+        {
+          "wrong": "저는 지금 먹아요.",
+          "right": "저는 지금 먹어요.",
+          "why": "The last vowel of 먹 is ㅓ, not ㅏ/ㅗ, so it takes 어요."
+        },
+        {
+          "wrong": "내일 한국에 가아요.",
+          "right": "내일 한국에 가요.",
+          "why": "A stem ending in ㅏ merges with 아: 가 + 아요 = 가요."
+        },
+        {
+          "wrong": "커피 마시요.",
+          "right": "커피 마셔요.",
+          "why": "ㅣ + 어요 contracts to ㅕ요: 마시 + 어요 = 마셔요."
+        },
+        {
+          "wrong": "친구가 오아요.",
+          "right": "친구가 와요.",
+          "why": "오 + 아요 must contract to 와요."
+        }
+      ]
+    },
+    {
+      "id": "g024",
+      "pattern": "하다 → 해요",
+      "meaning": "Every verb that ends in 하다 becomes 해요 in the present polite form",
+      "form_rules": [
+        "하다 → 해요 (하 + 여요 contracts to 해요)",
+        "Every 하다 verb follows it: 일하다 → 일해요, 공부하다 → 공부해요, 운동하다 → 운동해요, 피곤하다 → 피곤해요",
+        "Never 하요 or 하아요",
+        "뭐 해요? = What are you doing? / What do you do?",
+        "Many are noun + 하다: 공부하다 can also be split as 공부(를) 해요"
+      ],
+      "example": {
+        "ko": "동생은 지금 공부해요.",
+        "en": "My younger sibling is studying now."
+      },
+      "politeness_notes": "Formal way: 합니다 (공부합니다, 일합니다), question 합니까? Casual 반말: 해 (뭐 해?), later.",
+      "common_mistakes": [
+        {
+          "wrong": "지금 뭐 하요?",
+          "right": "지금 뭐 해요?",
+          "why": "하다 always becomes 해요, never 하요."
+        },
+        {
+          "wrong": "저는 한국어 공부하어요.",
+          "right": "저는 한국어 공부해요.",
+          "why": "하 + 어요 is always contracted to 해요."
+        },
+        {
+          "wrong": "엄마는 회사에서 일하아요.",
+          "right": "엄마는 회사에서 일해요.",
+          "why": "All 하다 verbs end in 해요."
+        }
+      ]
+    },
+    {
+      "id": "g025",
+      "pattern": "Descriptive verbs in 요 form",
+      "meaning": "Korean adjectives are verbs: they take -아요/어요 directly and need no 'to be'",
+      "form_rules": [
+        "Adjectives conjugate like action verbs: 좋다 → 좋아요, 많다 → 많아요, 작다 → 작아요, 싸다 → 싸요",
+        "있다/없다 adjectives take 어요: 맛있다 → 맛있어요, 재미있다 → 재미있어요",
+        "하다 adjectives → 해요: 피곤하다 → 피곤해요",
+        "Never add 이에요/예요: that links nouns only",
+        "The thing described takes 이/가 or 은/는, often dropped in speech: 커피가 맛있어요 / 이 커피 맛있어요",
+        "Make it stronger or softer with an adverb in front: 너무 비싸요, 진짜 좋아요, 조금 바빠요"
+      ],
+      "example": {
+        "ko": "이 커피 진짜 맛있어요.",
+        "en": "This coffee is really tasty."
+      },
+      "politeness_notes": "Formal way: 좋습니다, 피곤합니다, 비쌉니다. To ask about a respected person's state you will later use 피곤하세요?",
+      "common_mistakes": [
+        {
+          "wrong": "이 옷 좋다예요.",
+          "right": "이 옷 좋아요.",
+          "why": "Adjectives conjugate themselves; 예요 is only for nouns."
+        },
+        {
+          "wrong": "저는 피곤이에요.",
+          "right": "저는 피곤해요.",
+          "why": "피곤하다 is a 하다 adjective, so it becomes 피곤해요."
+        },
+        {
+          "wrong": "시계가 너무 비싸이에요.",
+          "right": "시계가 너무 비싸요.",
+          "why": "No copula after an adjective: 비싸다 → 비싸요."
+        },
+        {
+          "wrong": "한국어 공부 재미있아요.",
+          "right": "한국어 공부 재미있어요.",
+          "why": "The last vowel of 있 is ㅣ, so it takes 어요."
+        }
+      ]
+    },
+    {
+      "id": "g026",
+      "pattern": "ㅡ drop and 르: 바쁘다 → 바빠요, 모르다 → 몰라요",
+      "meaning": "Stems ending in ㅡ drop the ㅡ; stems ending in 르 drop ㅡ and double the ㄹ",
+      "form_rules": [
+        "Stem ends in ㅡ with no final consonant: drop ㅡ, then choose by the vowel of the syllable before it: ㅏ/ㅗ → 아요, anything else → 어요",
+        "바쁘다 → 바빠요, 아프다 → 아파요, 배고프다 → 배고파요 (the syllable before has ㅏ or ㅗ)",
+        "One-syllable ㅡ stems take 어요: 크다 → 커요 (later also 쓰다 → 써요)",
+        "Stem ends in 르: drop ㅡ, add ㄹ to the syllable before, then 라요 (after ㅏ/ㅗ) or 러요 (others): 모르다 → 몰라요, 배부르다 → 배불러요, 빠르다 → 빨라요",
+        "A few 르 verbs only drop ㅡ (따르다 → 따라요); you will meet them much later",
+        "These changes happen only before 아/어: formal 바쁩니다, 모릅니다 keep the stem"
+      ],
+      "example": {
+        "ko": "배고파요? 저는 배불러요.",
+        "en": "Are you hungry? I'm full."
+      },
+      "politeness_notes": "Formal way: 바쁩니다, 아픕니다, 모릅니다 (no change before ㅂ니다). Casual 반말 just drops 요: 바빠, 몰라 (later).",
+      "common_mistakes": [
+        {
+          "wrong": "저 오늘 바쁘어요.",
+          "right": "저 오늘 바빠요.",
+          "why": "ㅡ drops before 아/어; the syllable before has ㅏ, so 아요: 바빠요."
+        },
+        {
+          "wrong": "그거 모르어요.",
+          "right": "그거 몰라요.",
+          "why": "르 stems drop ㅡ and double ㄹ: 모르 → 몰라요."
+        },
+        {
+          "wrong": "아니요, 배부러요.",
+          "right": "아니요, 배불러요.",
+          "why": "르 adds an extra ㄹ to the syllable before: 부 → 불러요."
+        },
+        {
+          "wrong": "동생이 아퍼요.",
+          "right": "동생이 아파요.",
+          "why": "The vowel before ㅡ is ㅏ, so the ending is 아요; 아퍼요 is a nonstandard spelling."
+        }
+      ]
+    },
+    {
+      "id": "g027",
+      "pattern": "N 어때요?",
+      "meaning": "How is N? / What do you think of N? / How about N?",
+      "form_rules": [
+        "N (+ 이/가 or 은/는, often dropped) + 어때요?: 이 옷 어때요? 한국 음식은 어때요?",
+        "어때요 comes from the irregular 어떻다; learn it as a fixed chunk",
+        "Answer with an adjective in 요 form: 좋아요, 맛있어요, 조금 비싸요",
+        "Also a suggestion: 내일 어때요? = How about tomorrow?",
+        "Do not confuse with 어떻게 (how, by what means), taught in u14"
+      ],
+      "example": {
+        "ko": "이 시계 어때요? 조금 비싸요.",
+        "en": "How is this watch? It's a bit expensive."
+      },
+      "politeness_notes": "Formal way: 어떻습니까? Asking about a respected person's state: 어떠세요? (요즘 어떠세요?), later.",
+      "common_mistakes": [
+        {
+          "wrong": "이 커피 어때예요?",
+          "right": "이 커피 어때요?",
+          "why": "어때요 is already a complete 요 form; no 예요."
+        },
+        {
+          "wrong": "이 옷을 어때요?",
+          "right": "이 옷 어때요? / 이 옷은 어때요?",
+          "why": "어때요 is descriptive, so the noun takes no object marker."
+        },
+        {
+          "wrong": "한국 음식 어떻게요?",
+          "right": "한국 음식 어때요?",
+          "why": "어떻게 means 'how (by what means)'; to ask for an opinion use 어때요."
+        }
+      ]
+    },
+    {
+      "id": "g028",
+      "pattern": "Adjective + noun: A-(으)ㄴ N, 있다/없다 → -는 (큰 가방, 좋은 사람, 맛있는 음식, 재미있는 영화)",
+      "meaning": "To put an adjective in front of a noun (a big bag), change its ending to -(으)ㄴ, or -는 for 있다/없다 words",
+      "form_rules": [
+        "Stem ends in a vowel → + ㄴ: 크다 → 큰 가방, 싸다 → 싼 옷, 비싸다 → 비싼 시계, 바쁘다 → 바쁜 사람.",
+        "Stem ends in a consonant → + 은: 좋다 → 좋은 사람, 작다 → 작은 가방, 많다 → 많은 사람.",
+        "있다/없다 words → + 는: 맛있는 음식, 재미있는 영화, 맛없는 빵.",
+        "하다 adjectives → 한: 피곤한 사람, 따뜻한 커피.",
+        "ㅂ adjectives change (rule in u18): learn 매운 음식 and 뜨거운 커피 as set phrases for now.",
+        "The adjective + noun then works like any noun: 큰 가방이 있어요, 좋은 사람이에요."
+      ],
+      "example": {
+        "ko": "제 친구는 좋은 사람이에요.",
+        "en": "My friend is a good person."
+      },
+      "politeness_notes": "The -(으)ㄴ form is the same in every style; only the end of the sentence changes. Formal way: 좋은 사람입니다.",
+      "common_mistakes": [
+        {
+          "wrong": "좋는 사람이에요.",
+          "right": "좋은 사람이에요.",
+          "why": "Adjectives take -(으)ㄴ; -는 is only for 있다/없다 words."
+        },
+        {
+          "wrong": "맛있은 음식이에요.",
+          "right": "맛있는 음식이에요.",
+          "why": "있다/없다 words take -는."
+        },
+        {
+          "wrong": "비싸은 시계예요.",
+          "right": "비싼 시계예요.",
+          "why": "A vowel stem takes ㄴ only: 비싸 + ㄴ = 비싼."
+        },
+        {
+          "wrong": "피곤은 사람이에요.",
+          "right": "피곤한 사람이에요.",
+          "why": "하다 adjectives become 한: 피곤하다 → 피곤한."
+        }
+      ]
+    },
+    {
+      "id": "g029",
+      "pattern": "N을/를 (object marker)",
+      "meaning": "Marks the object of a verb: the thing you eat, drink, see, buy, like",
+      "form_rules": [
+        "Noun ends in a consonant (has 받침) → 을: 밥을, 음식을, 술을, 과일을, 음악을",
+        "Noun ends in a vowel (no 받침) → 를: 커피를, 우유를, 영화를",
+        "Look only at the last letter: 저녁 ends in ㄱ → 저녁을; 영화 ends in a vowel → 영화를",
+        "Order: subject (은/는) – object (을/를) – verb: 저는 우유를 마셔요",
+        "In everyday speech 을/를 is often dropped: 커피 마셔요 (also correct)",
+        "Spoken short form after a vowel: 를 → ㄹ (뭐를 → 뭘); recognise only"
+      ],
+      "example": {
+        "ko": "동생은 지금 영화를 봐요.",
+        "en": "My younger sibling is watching a movie now."
+      },
+      "politeness_notes": "The particle is the same in every politeness level. Formal way: 우유를 마십니다.",
+      "common_mistakes": [
+        {
+          "wrong": "저는 책를 읽어요.",
+          "right": "저는 책을 읽어요.",
+          "why": "책 ends in a consonant, so it takes 을."
+        },
+        {
+          "wrong": "아침에 커피을 마셔요.",
+          "right": "아침에 커피를 마셔요.",
+          "why": "커피 ends in a vowel, so it takes 를."
+        },
+        {
+          "wrong": "아빠는 술를 싫어해요.",
+          "right": "아빠는 술을 싫어해요.",
+          "why": "술 ends in ㄹ, a consonant, so it takes 을."
+        }
+      ]
+    },
+    {
+      "id": "g030",
+      "pattern": "N을/를 좋아해요 vs N이/가 좋아요",
+      "meaning": "Both say 'I like N': 좋아하다 is an action verb (object 을/를), 좋다 is an adjective (subject 이/가)",
+      "form_rules": [
+        "좋아하다 / 싫어하다 are action verbs: the thing liked takes 을/를: 커피를 좋아해요, 우유를 싫어해요",
+        "좋다 / 싫다 are adjectives: the thing takes 이/가 (or 은/는): 커피가 좋아요, 술이 싫어요",
+        "Keep the pairs: 을/를 + 좋아해요, 이/가 + 좋아요; never cross them",
+        "For other people's likes, prefer 좋아해요: 동생은 음악을 좋아해요",
+        "좋아요 alone also means 'good' or 'OK!'"
+      ],
+      "example": {
+        "ko": "저는 음악이 좋아요. 동생은 영화를 좋아해요.",
+        "en": "I like music. My younger sibling likes movies."
+      },
+      "politeness_notes": "Formal way: 좋아합니다 / 좋습니다. Asking a respected person: 뭐 좋아하세요? (later).",
+      "common_mistakes": [
+        {
+          "wrong": "저는 커피를 좋아요.",
+          "right": "저는 커피를 좋아해요. / 저는 커피가 좋아요.",
+          "why": "좋다 is an adjective and cannot take an object; use 좋아해요 with 을/를."
+        },
+        {
+          "wrong": "저는 과일이 좋아해요.",
+          "right": "저는 과일을 좋아해요.",
+          "why": "좋아하다 is an action verb, so its object takes 을/를."
+        },
+        {
+          "wrong": "동생은 우유가 싫어해요.",
+          "right": "동생은 우유를 싫어해요.",
+          "why": "싫어하다 takes an object with 을/를; 이/가 goes with 싫다."
+        }
+      ]
+    },
+    {
+      "id": "g031",
+      "pattern": "무슨 N?",
+      "meaning": "What kind of N? / What N?",
+      "form_rules": [
+        "무슨 always comes right before a noun: 무슨 음식, 무슨 영화, 무슨 음악",
+        "무슨 never stands alone; for 'what?' on its own use 뭐: 뭐 좋아해요?",
+        "Fixed phrases: 무슨 요일이에요? (what day is it?), 무슨 일이에요? (what's the matter?)",
+        "Compare 어느 + N = which one (from a known set): 어느 나라 사람이에요?"
+      ],
+      "example": {
+        "ko": "무슨 음악 좋아해요?",
+        "en": "What kind of music do you like?"
+      },
+      "politeness_notes": "Formal way: 무슨 음식을 좋아하십니까? (very formal). The 요 form is fine with strangers and colleagues.",
+      "common_mistakes": [
+        {
+          "wrong": "뭐 음식 좋아해요?",
+          "right": "무슨 음식 좋아해요?",
+          "why": "뭐 cannot come before a noun; use 무슨 + noun."
+        },
+        {
+          "wrong": "무슨 좋아해요?",
+          "right": "뭐 좋아해요?",
+          "why": "무슨 needs a noun after it; alone, 'what' is 뭐."
+        }
+      ]
+    },
+    {
+      "id": "g032",
+      "pattern": "안 + V / A (short negation): 안 먹어요, 안 비싸요, N 안 해요 (공부 안 해요)",
+      "meaning": "not, don't, doesn't: put 안 in front of the verb or adjective",
+      "form_rules": [
+        "Put 안 directly before the verb or adjective: 안 가요, 안 먹어요, 안 비싸요, 안 바빠요.",
+        "Noun + 하다 action verbs: 안 goes between the noun and 해요: 공부 안 해요, 일 안 해요, 말 안 해요.",
+        "Don't split one-word verbs or 하다 adjectives: 안 좋아해요, 안 싫어해요, 안 피곤해요.",
+        "Some words have their own opposite instead of 안: 있다 → 없어요, 알다 → 몰라요, 재미있다 → 재미없어요.",
+        "Questions use the same form with a rising tone: 고기 안 먹어요? (Don't you eat meat?)"
+      ],
+      "example": {
+        "ko": "저는 고기를 안 먹어요.",
+        "en": "I don't eat meat."
+      },
+      "politeness_notes": "Same 안 in every style. Casual (later): 안 먹어. Formal way: 안 먹습니다 (written: 먹지 않습니다).",
+      "common_mistakes": [
+        {
+          "wrong": "안 공부해요.",
+          "right": "공부 안 해요.",
+          "why": "With a noun + 하다 action verb, 안 goes right before 해요."
+        },
+        {
+          "wrong": "고기를 좋아 안 해요.",
+          "right": "고기를 안 좋아해요.",
+          "why": "좋아하다 is one verb, so 안 goes in front of the whole word."
+        },
+        {
+          "wrong": "안 알아요.",
+          "right": "몰라요.",
+          "why": "Korean uses 모르다 instead of 안 알다."
+        },
+        {
+          "wrong": "시간이 안 있어요.",
+          "right": "시간이 없어요.",
+          "why": "The negative of 있다 is 없다."
+        },
+        {
+          "wrong": "저는 안 고기를 먹어요.",
+          "right": "저는 고기를 안 먹어요.",
+          "why": "안 goes right before the verb, not before the object."
+        }
+      ]
+    },
+    {
+      "id": "g033",
+      "pattern": "N에 가요/와요",
+      "meaning": "go to / come to N: 에 marks the destination",
+      "form_rules": [
+        "Destination + 에 + 가다/오다: 회사에 가요, 집에 와요",
+        "에 is the same after a consonant or a vowel",
+        "Question: 어디에 가요? (spoken often 어디 가요?)",
+        "BOTH OK: 학교에 가요 / 학교를 가요 (를 is colloquial); never treat either as wrong",
+        "Toward a place with (으)로 is also correct: 역으로 가요 (u14)",
+        "집에 가요 = go home"
+      ],
+      "example": {
+        "ko": "저는 내일 병원에 가요.",
+        "en": "I'm going to the hospital tomorrow."
+      },
+      "politeness_notes": "Formal way: 회사에 갑니다. For people you respect: 가세요 (부모님은 한국에 가세요), later.",
+      "common_mistakes": [
+        {
+          "wrong": "오늘 카페가 가요.",
+          "right": "오늘 카페에 가요.",
+          "why": "The destination takes 에; 이/가 would make the café the one going."
+        },
+        {
+          "wrong": "오늘 회사에서 가요.",
+          "right": "오늘 회사에 가요.",
+          "why": "에서 with 가다 means 'from'; the destination takes 에."
+        },
+        {
+          "wrong": "내일 학교에 가아요.",
+          "right": "내일 학교에 가요.",
+          "why": "가 + 아요 merges to 가요."
+        }
+      ]
+    },
+    {
+      "id": "g034",
+      "pattern": "N에서 + action verb",
+      "meaning": "do something at N: 에서 marks where an action happens",
+      "form_rules": [
+        "Place + 에서 + action verb: 카페에서 공부해요, 식당에서 먹어요, 회사에서 일해요",
+        "에서 is the same after a consonant or a vowel",
+        "Use 에 (not 에서) with 있다/없다 and with 가다/오다 (destination)",
+        "BOTH OK: 서울에 살아요 / 서울에서 살아요; never test this pair",
+        "Spoken short forms: 여기서, 거기서, 저기서, 어디서",
+        "에서 with 오다 also means 'from' (한국에서 와요), taught later"
+      ],
+      "example": {
+        "ko": "오늘은 집에서 쉬어요.",
+        "en": "Today I'm resting at home."
+      },
+      "politeness_notes": "Formal way: 카페에서 공부합니다. The particle does not change with politeness.",
+      "common_mistakes": [
+        {
+          "wrong": "카페에 공부해요.",
+          "right": "카페에서 공부해요.",
+          "why": "Studying is an action, so the place takes 에서."
+        },
+        {
+          "wrong": "동생은 학교에서 있어요.",
+          "right": "동생은 학교에 있어요.",
+          "why": "있다 shows location, so the place takes 에."
+        },
+        {
+          "wrong": "식당에 밥을 먹어요.",
+          "right": "식당에서 밥을 먹어요.",
+          "why": "Eating happens at the place, so use 에서."
+        }
+      ]
+    },
+    {
+      "id": "g035",
+      "pattern": "N하고 / N(이)랑 같이",
+      "meaning": "(together) with N",
+      "form_rules": [
+        "Person + 하고: the same after a consonant or a vowel: 친구하고, 동생하고",
+        "Person + 이랑 after a consonant, 랑 after a vowel: 동생이랑, 친구랑, 엄마랑",
+        "Add 같이 for 'together': 친구하고 같이 가요; 같이 alone also works: 같이 가요!",
+        "혼자 = alone: 혼자 가요 (no 하고 needed)",
+        "하고 and (이)랑 also join nouns: 우유하고 빵 (spoken 'and')",
+        "Ask 'with whom?': 누구하고 가요?"
+      ],
+      "example": {
+        "ko": "동생하고 같이 영화 봐요.",
+        "en": "I'm watching a movie with my younger sibling."
+      },
+      "politeness_notes": "하고 and (이)랑 are spoken forms; 하고 is safe everywhere. Formal way: 와/과 in writing and speeches (친구와 같이 갑니다).",
+      "common_mistakes": [
+        {
+          "wrong": "친구이랑 같이 가요.",
+          "right": "친구랑 같이 가요.",
+          "why": "친구 ends in a vowel, so it takes 랑."
+        },
+        {
+          "wrong": "동생랑 운동해요.",
+          "right": "동생이랑 운동해요.",
+          "why": "동생 ends in a consonant, so it takes 이랑."
+        },
+        {
+          "wrong": "엄마를 같이 가요.",
+          "right": "엄마하고 같이 가요.",
+          "why": "'With' a person is 하고 or (이)랑, not the object marker."
+        }
+      ]
+    },
+    {
+      "id": "g036",
+      "pattern": "Native hours + Sino-Korean minutes: 한 시 삼십 분 / 한 시 반",
+      "meaning": "Telling the time: hours with native numbers, minutes with Sino-Korean numbers",
+      "form_rules": [
+        "Hours use native numbers in their short forms: 한 시, 두 시, 세 시, 네 시, 다섯 시 … 열한 시, 열두 시",
+        "Minutes use Sino-Korean numbers: 오 분, 십 분, 삼십 분, 사십오 분",
+        "Half past: 반 replaces 삼십 분: 두 시 반 (두 시 삼십 분 is also correct)",
+        "Ask: 지금 몇 시예요? Answer with 이에요/예요: 세 시예요, 네 시 반이에요",
+        "Add 오전 / 오후 in front: 오전 열 시, 오후 세 시",
+        "Length of time uses native numbers + 시간: 한 시간, 두 시간"
+      ],
+      "example": {
+        "ko": "지금 몇 시예요? 네 시 반이에요.",
+        "en": "What time is it now? It's half past four."
+      },
+      "politeness_notes": "Formal way: 세 시입니다 / 지금 몇 시입니까?",
+      "common_mistakes": [
+        {
+          "wrong": "지금 일 시예요.",
+          "right": "지금 한 시예요.",
+          "why": "Hours use native numbers: 하나 → 한 시."
+        },
+        {
+          "wrong": "하나 시 삼십 분이에요.",
+          "right": "한 시 삼십 분이에요.",
+          "why": "Native numbers shorten before a counter: 하나 → 한, 둘 → 두, 셋 → 세, 넷 → 네."
+        },
+        {
+          "wrong": "두 시 세 분이에요.",
+          "right": "두 시 삼 분이에요.",
+          "why": "Minutes use Sino-Korean numbers."
+        },
+        {
+          "wrong": "십이 시예요.",
+          "right": "열두 시예요.",
+          "why": "Hours use native numbers: 열두 시."
+        }
+      ]
+    },
+    {
+      "id": "g037",
+      "pattern": "Time + 에 (세 시에, 토요일에)",
+      "meaning": "at/on a time: 에 marks when something happens",
+      "form_rules": [
+        "Clock times, days, dates, 주말, 오전/오후, 밤 + 에: 세 시에, 토요일에, 주말에, 밤에",
+        "Never use 에 with 오늘, 내일, 지금 (and 어제, 매일 later): 내일 가요",
+        "언제 normally takes no 에: 언제 가요?",
+        "아침/점심/저녁 + 에 = in the morning / at lunchtime / in the evening: 저녁에 운동해요",
+        "When several time words stack, 에 goes only on the last: 토요일 오전에",
+        "Add 는 for contrast: 주말에는 쉬어요"
+      ],
+      "example": {
+        "ko": "일요일에 같이 영화 봐요.",
+        "en": "Let's watch a movie together on Sunday."
+      },
+      "politeness_notes": "Formal way: 세 시에 만납니다. The particle does not change with politeness.",
+      "common_mistakes": [
+        {
+          "wrong": "내일에 친구를 만나요.",
+          "right": "내일 친구를 만나요.",
+          "why": "오늘, 내일 and 지금 never take 에."
+        },
+        {
+          "wrong": "토요일에서 만나요.",
+          "right": "토요일에 만나요.",
+          "why": "Time takes 에; 에서 is for places of action."
+        },
+        {
+          "wrong": "언제에 와요?",
+          "right": "언제 와요?",
+          "why": "언제 is used without 에."
+        }
+      ]
+    },
+    {
+      "id": "g038",
+      "pattern": "N년 N월 N일 (유월, 시월)",
+      "meaning": "Dates: year, month and day with Sino-Korean numbers",
+      "form_rules": [
+        "Year, month and day all use Sino-Korean numbers: 이천이십육 년 십일월 이십이 일",
+        "Months: number + 월: 일월, 이월 … 십이월",
+        "Two months change spelling: 육월 → 유월, 십월 → 시월",
+        "Days: number + 일: 일 일, 이 일 … 삼십일 일",
+        "Order goes from big to small: year, month, day, weekday: 유월 십오 일 토요일",
+        "Ask the date: 몇 월 며칠이에요? (며칠, never 몇 일); ask the weekday: 무슨 요일이에요?"
+      ],
+      "example": {
+        "ko": "내일은 유월 십오 일 토요일이에요.",
+        "en": "Tomorrow is Saturday, June 15th."
+      },
+      "politeness_notes": "Formal way: 십일월 이십이 일입니다 / 오늘은 며칠입니까?",
+      "common_mistakes": [
+        {
+          "wrong": "오늘은 육월 오 일이에요.",
+          "right": "오늘은 유월 오 일이에요.",
+          "why": "June drops the ㄱ: 유월."
+        },
+        {
+          "wrong": "제 생일은 십월이에요.",
+          "right": "제 생일은 시월이에요.",
+          "why": "October drops the ㅂ: 시월."
+        },
+        {
+          "wrong": "오늘 몇 일이에요?",
+          "right": "오늘 며칠이에요?",
+          "why": "The standard word for 'what date' is 며칠."
+        },
+        {
+          "wrong": "열한 월이에요.",
+          "right": "십일월이에요.",
+          "why": "Months use Sino-Korean numbers."
+        }
+      ]
+    },
+    {
+      "id": "g039",
+      "pattern": "N(으)로",
+      "meaning": "by N (means of transport) / toward N (direction)",
+      "form_rules": [
+        "Noun ends in a vowel → 로: 버스로, 택시로, 차로",
+        "Noun ends in ㄹ → 로 (not 으로): 지하철로, 길로",
+        "Noun ends in any other consonant → 으로: 오른쪽으로, 왼쪽으로, 역으로",
+        "Means: 버스로 가요 = go by bus",
+        "Direction: 오른쪽으로 가요 = go to the right; 역으로 가요 = head to the station (역에 가요 is also correct)",
+        "On foot: 걸어서 가요 (a chunk for now; 걷다 comes in u17)"
+      ],
+      "example": {
+        "ko": "저는 지하철로 회사에 가요.",
+        "en": "I go to work by subway."
+      },
+      "politeness_notes": "Formal way: 버스로 갑니다. To a taxi driver: 역으로 가 주세요 (please go to the station).",
+      "common_mistakes": [
+        {
+          "wrong": "지하철으로 가요.",
+          "right": "지하철로 가요.",
+          "why": "Nouns ending in ㄹ take 로, not 으로."
+        },
+        {
+          "wrong": "버스으로 가요.",
+          "right": "버스로 가요.",
+          "why": "버스 ends in a vowel, so it takes 로."
+        },
+        {
+          "wrong": "오른쪽로 가요.",
+          "right": "오른쪽으로 가요.",
+          "why": "오른쪽 ends in ㄱ, so it takes 으로."
+        },
+        {
+          "wrong": "택시를 가요.",
+          "right": "택시로 가요. / 택시를 타요.",
+          "why": "'By taxi' is 택시로; 를 goes with 타다 (to take/ride)."
+        }
+      ]
+    },
+    {
+      "id": "g040",
+      "pattern": "N에서 N까지",
+      "meaning": "from place N to place N",
+      "form_rules": [
+        "Start + 에서, end + 까지: 집에서 회사까지",
+        "까지 is the same after a consonant or a vowel",
+        "Spoken short form: 여기서 역까지",
+        "얼마나 걸려요? = how long does it take? Answer: time + 걸려요: 십 분 걸려요, 한 시간 걸려요",
+        "Either half can stand alone: 역까지 어떻게 가요?",
+        "For time ranges you will use 부터 … 까지 (later)"
+      ],
+      "example": {
+        "ko": "집에서 역까지 얼마나 걸려요?",
+        "en": "How long does it take from home to the station?"
+      },
+      "politeness_notes": "Formal way: 얼마나 걸립니까? With a stranger the 요 form is right: 저기요, 역까지 어떻게 가요?",
+      "common_mistakes": [
+        {
+          "wrong": "집에 회사까지 삼십 분 걸려요.",
+          "right": "집에서 회사까지 삼십 분 걸려요.",
+          "why": "The starting point takes 에서; 에 marks a destination."
+        },
+        {
+          "wrong": "역까지 얼마 걸려요?",
+          "right": "역까지 얼마나 걸려요?",
+          "why": "얼마 asks about price; 얼마나 asks how long/how much."
+        },
+        {
+          "wrong": "집에서 학교까지 십 분 걸어요.",
+          "right": "집에서 학교까지 십 분 걸려요.",
+          "why": "걸려요 (걸리다) = it takes time; 걸어요 (걷다) = I walk (걷다 comes in u17)."
+        }
+      ]
+    },
+    {
+      "id": "g041",
+      "pattern": "N부터 N까지",
+      "meaning": "from (time) N until (time) N; 까지 alone can also mean 'by' a time",
+      "form_rules": [
+        "Attach 부터 to the start time and 까지 to the end time, straight onto the noun: 아홉 시부터, 여섯 시까지.",
+        "No consonant/vowel change: 월요일부터, 오후까지.",
+        "부터 and 까지 replace time 에: 아홉 시부터 (not 아홉 시에부터).",
+        "Either half can stand alone: 내일부터 (from tomorrow), 다섯 시까지 (until / by five).",
+        "For a starting PLACE use 에서 … 까지 (집에서 회사까지), already known."
+      ],
+      "example": {
+        "ko": "저는 월요일부터 금요일까지 회사에 가요.",
+        "en": "I go to the office from Monday to Friday."
+      },
+      "politeness_notes": "The particles never change with politeness; only the verb does. Formal way: 아홉 시부터 여섯 시까지 일합니다.",
+      "common_mistakes": [
+        {
+          "wrong": "아홉 시에부터 여섯 시에까지 일해요",
+          "right": "아홉 시부터 여섯 시까지 일해요",
+          "why": "부터 and 까지 take the place of 에; don't stack them on top of it."
+        },
+        {
+          "wrong": "집부터 회사까지 버스로 가요",
+          "right": "집에서 회사까지 버스로 가요",
+          "why": "For a starting place, 에서 is the natural choice. Use 부터 for a starting time."
+        },
+        {
+          "wrong": "여섯 시까지부터 일해요",
+          "right": "여섯 시까지 일해요",
+          "why": "Each time takes one particle: 부터 for the start, 까지 for the end."
+        }
+      ]
+    },
+    {
+      "id": "g042",
+      "pattern": "-았/었/했어요 (past polite)",
+      "meaning": "did / was: past tense in the polite 요 form",
+      "form_rules": [
+        "Last stem vowel ㅏ or ㅗ → 았어요: 받다 → 받았어요, 놀다 → 놀았어요.",
+        "Any other vowel → 었어요: 먹다 → 먹었어요, 찍다 → 찍었어요, 있다 → 있었어요.",
+        "하다 → 했어요: 전화하다 → 전화했어요, 피곤하다 → 피곤했어요.",
+        "Vowel stems contract: 가다 → 갔어요, 오다 → 왔어요, 주다 → 줬어요, 배우다 → 배웠어요, 마시다 → 마셨어요, 끝나다 → 끝났어요. 보다 → 봤어요 (보았어요 is also correct).",
+        "ㅡ drops: 바쁘다 → 바빴어요, 아프다 → 아팠어요. 르 → ㄹㄹ: 모르다 → 몰랐어요.",
+        "Shortcut: take the present 요 form, drop 요 and add ㅆ어요: 가요 → 갔어요, 먹어요 → 먹었어요, 해요 → 했어요."
+      ],
+      "example": {
+        "ko": "어제 저녁에 친구하고 한국 음식을 먹었어요.",
+        "en": "I ate Korean food with a friend yesterday evening."
+      },
+      "politeness_notes": "Casual (later): 갔어, 먹었어. Formal way: 갔습니다, 먹었습니다, 했습니다.",
+      "common_mistakes": [
+        {
+          "wrong": "먹았어요",
+          "right": "먹었어요",
+          "why": "The stem vowel of 먹 is ㅓ, not ㅏ/ㅗ, so it takes 었."
+        },
+        {
+          "wrong": "하었어요",
+          "right": "했어요",
+          "why": "하다 always becomes 했어요."
+        },
+        {
+          "wrong": "가았어요",
+          "right": "갔어요",
+          "why": "After a stem that ends in ㅏ, the vowels merge: 가 + 았 → 갔."
+        },
+        {
+          "wrong": "바쁘었어요",
+          "right": "바빴어요",
+          "why": "ㅡ drops, and the vowel before it (ㅏ) picks 았: 바빠요 → 바빴어요."
+        }
+      ]
+    },
+    {
+      "id": "g043",
+      "pattern": "N이었어요/였어요",
+      "meaning": "it was N; (someone) was N: the past of 이에요/예요",
+      "form_rules": [
+        "Noun ending in a consonant → 이었어요: 학생이었어요, 선물이었어요.",
+        "Noun ending in a vowel → 였어요: 친구였어요, 커피였어요.",
+        "Same split as 이에요 (consonant) / 예요 (vowel).",
+        "Negative (recognise only): N이/가 아니었어요."
+      ],
+      "example": {
+        "ko": "그 사람은 제 학교 친구였어요.",
+        "en": "That person was my school friend."
+      },
+      "politeness_notes": "Casual (later): 학생이었어, 친구였어. Formal way: 학생이었습니다, 친구였습니다.",
+      "common_mistakes": [
+        {
+          "wrong": "학생였어요",
+          "right": "학생이었어요",
+          "why": "After a consonant (학생 ends in ㅇ) use the full 이었어요."
+        },
+        {
+          "wrong": "친구이였어요",
+          "right": "친구였어요",
+          "why": "이였어요 is never correct. After a vowel it is just 였어요."
+        },
+        {
+          "wrong": "학생었어요",
+          "right": "학생이었어요",
+          "why": "The 이 can't be dropped after a consonant."
+        }
+      ]
+    },
+    {
+      "id": "g044",
+      "pattern": "V-고 싶어요",
+      "meaning": "I want to V",
+      "form_rules": [
+        "Verb stem + 고 싶어요, with no consonant/vowel change: 가고 싶어요, 먹고 싶어요, 만들고 싶어요.",
+        "Before 고 the stem never changes, even for ㄷ verbs: 듣고 싶어요 (not 들고).",
+        "Past: 가고 싶었어요 (wanted to). The tense goes on 싶다 only.",
+        "For yourself, or asking the person you're talking to: 뭐 하고 싶어요? For someone else: -고 싶어 해요 (남편이 가고 싶어 해요).",
+        "The object can take 을/를 or 이/가: 커피를/커피가 마시고 싶어요 (both correct)."
+      ],
+      "example": {
+        "ko": "한국 드라마를 한국어로 보고 싶어요.",
+        "en": "I want to watch Korean dramas in Korean."
+      },
+      "politeness_notes": "Casual (later): 가고 싶어. Formal way: 가고 싶습니다.",
+      "common_mistakes": [
+        {
+          "wrong": "가 싶어요",
+          "right": "가고 싶어요",
+          "why": "고 is required between the stem and 싶어요."
+        },
+        {
+          "wrong": "갔고 싶어요",
+          "right": "가고 싶었어요",
+          "why": "The past goes on 싶다, never on the first verb."
+        },
+        {
+          "wrong": "음악을 들고 싶어요",
+          "right": "음악을 듣고 싶어요",
+          "why": "ㄷ changes to ㄹ only before a vowel. 고 starts with a consonant."
+        },
+        {
+          "wrong": "남편이 가고 싶어요",
+          "right": "남편이 가고 싶어 해요",
+          "why": "For a third person's wish, use -고 싶어 해요."
+        }
+      ]
+    },
+    {
+      "id": "g045",
+      "pattern": "V-(으)러 가요/와요",
+      "meaning": "go / come (somewhere) to V, in order to V",
+      "form_rules": [
+        "Stem ending in a vowel → 러: 보러, 마시러, 배우러.",
+        "Stem ending in ㄹ → 러 (no 으): 놀러, 만들러.",
+        "Stem ending in another consonant → 으러: 먹으러, 찍으러, 읽으러.",
+        "ㄷ irregular stems: 듣다 → 들으러, 걷다 → 걸으러.",
+        "Only before verbs of movement: 가다, 오다, 나가다, 돌아오다. Place + 에: 카페에 커피 마시러 가요."
+      ],
+      "example": {
+        "ko": "토요일에 산에 사진 찍으러 가요.",
+        "en": "On Saturday I'm going to the mountains to take photos."
+      },
+      "politeness_notes": "Only the final verb shows politeness. Casual (later): 먹으러 가. Formal way: 먹으러 갑니다.",
+      "common_mistakes": [
+        {
+          "wrong": "밥 먹러 가요",
+          "right": "밥 먹으러 가요",
+          "why": "A consonant stem (먹) needs 으러."
+        },
+        {
+          "wrong": "친구하고 놀으러 가요",
+          "right": "친구하고 놀러 가요",
+          "why": "ㄹ stems take 러 directly, with no 으."
+        },
+        {
+          "wrong": "음악 듣으러 가요",
+          "right": "음악 들으러 가요",
+          "why": "듣다 is ㄷ irregular: 듣 → 들 before 으."
+        },
+        {
+          "wrong": "영화 보러 좋아해요",
+          "right": "영화 보러 가요",
+          "why": "-(으)러 only goes with going and coming verbs."
+        }
+      ]
+    },
+    {
+      "id": "g046",
+      "pattern": "ㄷ irregular: 듣다 → 들어요, 걷다 → 걸어요",
+      "meaning": "Some verb stems ending in ㄷ change ㄷ to ㄹ before a vowel",
+      "form_rules": [
+        "Before an ending that starts with a vowel (-아요/어요, -았/었어요, -(으)러, -(으)세요, -(으)ㄹ 거예요), ㄷ → ㄹ: 들어요, 들었어요, 들으러, 걸어요, 걸었어요.",
+        "Before an ending that starts with a consonant (-고, -지), ㄷ stays: 듣고 싶어요, 걷고, 듣지 마세요.",
+        "Irregular ones to know: 듣다, 걷다 (later 묻다 'to ask').",
+        "Regular ㄷ verbs keep ㄷ: 받다 → 받아요, 받았어요 (later 닫다 → 닫아요)."
+      ],
+      "example": {
+        "ko": "저는 매일 역까지 걸어요. 음악도 들어요.",
+        "en": "I walk to the station every day. I listen to music too."
+      },
+      "politeness_notes": "The rule works the same in every politeness level: casual 들어 (later). Formal way: 듣습니다 (ㄷ stays before ㅅ).",
+      "common_mistakes": [
+        {
+          "wrong": "음악을 듣어요",
+          "right": "음악을 들어요",
+          "why": "ㄷ becomes ㄹ before the vowel of 어요."
+        },
+        {
+          "wrong": "선물을 발았어요",
+          "right": "선물을 받았어요",
+          "why": "받다 is regular, so its ㄷ never changes."
+        },
+        {
+          "wrong": "어제 많이 걷었어요",
+          "right": "어제 많이 걸었어요",
+          "why": "걷다 is irregular: ㄷ → ㄹ before 었."
+        },
+        {
+          "wrong": "노래를 들고 싶어요",
+          "right": "노래를 듣고 싶어요",
+          "why": "Before 고 (a consonant), ㄷ stays."
+        }
+      ]
+    },
+    {
+      "id": "g047",
+      "pattern": "V-(으)ㄹ 거예요",
+      "meaning": "will V, plan to V; with 아마: probably will",
+      "form_rules": [
+        "Stem ending in a vowel → ㄹ 거예요: 가다 → 갈 거예요, 보다 → 볼 거예요, 하다 → 할 거예요.",
+        "Stem ending in a consonant → 을 거예요: 먹을 거예요, 찍을 거예요, 있을 거예요.",
+        "Stem ending in ㄹ → just add 거예요: 놀 거예요, 만들 거예요, 살 거예요.",
+        "ㄷ irregular: 들을 거예요, 걸을 거예요. ㅂ irregular: 더울 거예요, 추울 거예요.",
+        "Spelled 거예요, said with a tense ㄲ sound [꺼에요]. Question: 뭐 할 거예요?",
+        "With 아마 it is a guess: 아마 비가 올 거예요."
+      ],
+      "example": {
+        "ko": "다음 주에 친구하고 한국 음식을 만들 거예요.",
+        "en": "Next week I'm going to make Korean food with a friend."
+      },
+      "politeness_notes": "Casual (later): 갈 거야. Formal way: 갈 겁니다 (or 가겠습니다 in announcements).",
+      "common_mistakes": [
+        {
+          "wrong": "내일 가을 거예요",
+          "right": "내일 갈 거예요",
+          "why": "A vowel stem takes only ㄹ (가 → 갈). 가을 means 'autumn'."
+        },
+        {
+          "wrong": "먹을 거에요",
+          "right": "먹을 거예요",
+          "why": "After the noun 거 (a vowel), the ending is 예요, not 에요."
+        },
+        {
+          "wrong": "주말에 놀을 거예요",
+          "right": "주말에 놀 거예요",
+          "why": "An ㄹ stem already has ㄹ, so add 거예요 straight on."
+        },
+        {
+          "wrong": "내일 덥을 거예요",
+          "right": "내일 더울 거예요",
+          "why": "덥다 is ㅂ irregular: ㅂ → 우 before 을."
+        }
+      ]
+    },
+    {
+      "id": "g048",
+      "pattern": "ㅂ irregular: 덥다 → 더워요, 춥다 → 추워요",
+      "meaning": "Descriptive verbs with a stem ending in ㅂ change ㅂ to 우 before a vowel",
+      "form_rules": [
+        "Before -어요 / -었어요: ㅂ → 우, and 우 + 어 → 워: 덥다 → 더워요 → 더웠어요, 춥다 → 추워요 → 추웠어요.",
+        "Before -(으)ㄹ (거예요, 수 있어요): ㅂ → 우 and 으 disappears: 더울 거예요, 추울 거예요.",
+        "Before a consonant (-고, -지) ㅂ stays: 덥고, 춥지.",
+        "Same pattern: 가깝다 → 가까워요, 어렵다 → 어려워요, 쉽다 → 쉬워요, 맵다 → 매워요.",
+        "Exception: 돕다 → 도와요 (so 도와주다). Action verbs like 입다 → 입어요 stay regular."
+      ],
+      "example": {
+        "ko": "어제는 더웠어요. 오늘은 추워요.",
+        "en": "Yesterday was hot. Today is cold."
+      },
+      "politeness_notes": "The sound change happens in every style: casual 추워 (later). Formal way: 춥습니다 (ㅂ stays before ㅅ).",
+      "common_mistakes": [
+        {
+          "wrong": "오늘 덥어요",
+          "right": "오늘 더워요",
+          "why": "ㅂ becomes 우 before 어요: 더 + 워요."
+        },
+        {
+          "wrong": "추와요",
+          "right": "추워요",
+          "why": "The ending is always 워, never 와 (except 돕다 → 도와요)."
+        },
+        {
+          "wrong": "어제 춥웠어요",
+          "right": "어제 추웠어요",
+          "why": "The ㅂ disappears completely and turns into 우."
+        },
+        {
+          "wrong": "옷을 입워요",
+          "right": "옷을 입어요",
+          "why": "입다 is a regular action verb. The ㅂ rule is for descriptive verbs like 덥다 and 춥다."
+        }
+      ]
+    },
+    {
+      "id": "g049",
+      "pattern": "V-(으)ㄹ까요? (shall we…? / shall I…?)",
+      "meaning": "Shall we V? / Shall I V? A polite suggestion or offer; different from asking about plans with 갈 거예요?",
+      "form_rules": [
+        "Stem ends in a vowel: + ㄹ까요? 가다 → 갈까요?, 보다 → 볼까요?, 하다 → 할까요?",
+        "Stem ends in a consonant: + 을까요? 먹다 → 먹을까요?, 찍다 → 찍을까요?",
+        "ㄹ stem: add 까요 with no extra ㄹ or 으: 만들다 → 만들까요?, 놀다 → 놀까요?",
+        "ㄷ irregular: 듣다 → 들을까요?, 걷다 → 걸을까요?",
+        "With 우리/같이 it means 'shall we?'; with 제가 it is an offer 'shall I?' (제가 할까요?).",
+        "Typical replies: 네, 좋아요! / 네, 그래요. / 미안해요, 다음에 가요.",
+        "To ask someone's own plans, use -(으)ㄹ 거예요? instead (주말에 뭐 할 거예요?)."
+      ],
+      "example": {
+        "ko": "토요일에 같이 영화 볼까요? — 네, 좋아요!",
+        "en": "Shall we see a movie together on Saturday? — Yes, sounds good!"
+      },
+      "politeness_notes": "Polite and friendly, fine with colleagues and new friends. Casual (later): 볼까? Formal way: there is no everyday 합니다-style version; a very formal offer to a boss is 제가 하겠습니다.",
+      "common_mistakes": [
+        {
+          "wrong": "같이 먹까요?",
+          "right": "같이 먹을까요?",
+          "why": "A consonant stem needs 을."
+        },
+        {
+          "wrong": "같이 만들을까요?",
+          "right": "같이 만들까요?",
+          "why": "ㄹ stems add 까요 directly."
+        },
+        {
+          "wrong": "음악 듣을까요?",
+          "right": "음악 들을까요?",
+          "why": "듣다 changes ㄷ to ㄹ before a vowel."
+        },
+        {
+          "wrong": "우리 같이 가을까요?",
+          "right": "우리 같이 갈까요?",
+          "why": "A vowel stem adds ㄹ까요 directly: 가 + ㄹ까요 = 갈까요."
+        }
+      ]
+    },
+    {
+      "id": "g050",
+      "pattern": "ㄹ-verbs (살다, 알다, 만들다, 놀다, 멀다): ㄹ drops before ㄴ, ㅂ, ㅅ; -(으) is skipped: 살 거예요, 만들 거예요",
+      "meaning": "Stems ending in ㄹ never take the extra 으, and lose their ㄹ before ㄴ, ㅂ or ㅅ",
+      "form_rules": [
+        "The 요 form is regular: 살아요, 알아요, 만들어요, 놀아요, 멀어요.",
+        "Endings that start with (으) skip the 으, and the stem's ㄹ does the job: 살 거예요, 만들 거예요, 놀까요?, 놀러 가요.",
+        "Before ㄴ, ㅂ or ㅅ the ㄹ drops: 사세요, 아세요, 만드세요 (polite -(으)세요, in u21); formal 삽니다, 압니다.",
+        "Before other consonants the ㄹ stays: 살고, 만들고 싶어요, 놀자.",
+        "Same with ㄹ adjectives: 멀다 → 멀어요, 멀 거예요; formal 멉니다."
+      ],
+      "example": {
+        "ko": "저는 내년에 서울에서 살 거예요.",
+        "en": "I'm going to live in Seoul next year."
+      },
+      "politeness_notes": "The same rules apply in every style. Casual (later): 살 거야, 놀자. Formal way: 삽니다, 만듭니다 (ㄹ drops before ㅂ).",
+      "common_mistakes": [
+        {
+          "wrong": "서울에서 살을 거예요.",
+          "right": "서울에서 살 거예요.",
+          "why": "An ㄹ stem skips 으: 살 + ㄹ 거예요 = 살 거예요."
+        },
+        {
+          "wrong": "주말에 놀을까요?",
+          "right": "주말에 놀까요?",
+          "why": "No 으 after an ㄹ stem."
+        },
+        {
+          "wrong": "같이 만들을까요?",
+          "right": "같이 만들까요?",
+          "why": "ㄹ stems add 까요 directly, with no 으."
+        },
+        {
+          "wrong": "역이 멀을 거예요.",
+          "right": "역이 멀 거예요.",
+          "why": "ㄹ adjectives skip 으 too: 멀 + ㄹ 거예요 = 멀 거예요."
+        },
+        {
+          "wrong": "빵을 만들을 거예요.",
+          "right": "빵을 만들 거예요.",
+          "why": "An ㄹ stem adds ㄹ 거예요 with no 으 and no extra ㄹ."
+        }
+      ]
+    },
+    {
+      "id": "g051",
+      "pattern": "못 + V / 잘해요, 못해요",
+      "meaning": "can't (unable, or circumstances prevent it); 잘해요 = good at, 잘 못해요 = not good at",
+      "form_rules": [
+        "Put 못 before an action verb: 못 가요, 못 먹었어요, 못 갈 거예요.",
+        "For noun + 하다 verbs, 못 goes before 해요: 운전 못 해요, 수영 못 해요.",
+        "Not with descriptive verbs: for 맵다, 춥다, 예쁘다 use 안.",
+        "잘하다 = be good at (한국어 잘해요). 못하다 = be bad at. 잘 못해요 = not very good at it (soft and very common).",
+        "Pronunciation: 못 먹어요 [몬머거요], 못 해요 [모태요].",
+        "Longer written form (recognise only): 가지 못해요."
+      ],
+      "example": {
+        "ko": "저는 술을 못 마셔요.",
+        "en": "I can't drink alcohol."
+      },
+      "politeness_notes": "Casual (later): 못 가. Formal way: 못 갑니다 or 가지 못합니다. 아직 잘 못해요 is the modest reply to praise.",
+      "common_mistakes": [
+        {
+          "wrong": "오늘 못 추워요",
+          "right": "오늘 안 추워요",
+          "why": "못 never goes with descriptive verbs."
+        },
+        {
+          "wrong": "못 운전해요",
+          "right": "운전 못 해요",
+          "why": "With noun + 하다, 못 goes between the noun and 해요."
+        },
+        {
+          "wrong": "한국어 안 잘해요",
+          "right": "한국어 잘 못해요",
+          "why": "To say you aren't good at something, use 잘 못해요."
+        },
+        {
+          "wrong": "저는 운전 안 할 수 있어요",
+          "right": "저는 운전 못 해요",
+          "why": "안 + -(으)ㄹ 수 있어요 means 'I'm able not to do it'. For 'can't', use 못 (or 운전할 수 없어요)."
+        }
+      ]
+    },
+    {
+      "id": "g052",
+      "pattern": "안 vs 못: don't vs can't (review of 안)",
+      "meaning": "안 = not / choose not to; 못 = can't (unable, or something stops you)",
+      "form_rules": [
+        "Review: 안 + verb or adjective is a plain \"not\": 안 가요, 안 매워요, 공부 안 해요.",
+        "못 + action verb means you can't: 못 가요 (I can't go) vs 안 가요 (I'm not going).",
+        "Both sit in the same place: right before the verb, or between the noun and 해요: 운동 안 해요 / 운동 못 해요.",
+        "Adjectives only take 안: 안 추워요, 안 비싸요 (never 못 추워요).",
+        "Likes and wants take 안: 안 좋아해요 (not 못 좋아해요).",
+        "Past and future work the same way: 안 갔어요 / 못 갔어요, 안 갈 거예요 / 못 갈 거예요."
+      ],
+      "example": {
+        "ko": "매운 음식은 못 먹어요. 술은 안 마셔요.",
+        "en": "I can't eat spicy food. I don't drink alcohol."
+      },
+      "politeness_notes": "못 sounds softer when you turn something down: 미안해요, 못 가요 means you would like to but can't, while 안 가요 sounds like your choice. Formal way: 못 갑니다 / 안 갑니다.",
+      "common_mistakes": [
+        {
+          "wrong": "날씨가 못 좋아요.",
+          "right": "날씨가 안 좋아요.",
+          "why": "못 never goes with adjectives; use 안."
+        },
+        {
+          "wrong": "술을 못 좋아해요.",
+          "right": "술을 안 좋아해요.",
+          "why": "Liking isn't an ability, so use 안."
+        },
+        {
+          "wrong": "안 운동해요.",
+          "right": "운동 안 해요.",
+          "why": "With noun + 하다, 안 (and 못) go right before 해요."
+        },
+        {
+          "wrong": "못 공부해요.",
+          "right": "공부 못 해요.",
+          "why": "With noun + 하다, 못 goes between the noun and 해요."
+        }
+      ]
+    },
+    {
+      "id": "g053",
+      "pattern": "V-(으)ㄹ 수 있어요/없어요",
+      "meaning": "can V / cannot V (ability or possibility)",
+      "form_rules": [
+        "Stem ending in a vowel → ㄹ 수 있어요: 갈 수 있어요, 할 수 있어요, 운전할 수 있어요.",
+        "Stem ending in a consonant → 을 수 있어요: 먹을 수 있어요, 읽을 수 있어요.",
+        "Stem ending in ㄹ → add 수 있어요 directly: 만들 수 있어요, 놀 수 있어요.",
+        "ㄷ irregular: 들을 수 있어요. It is the same -(으)ㄹ shape as -(으)ㄹ 거예요.",
+        "Cannot: 없어요 replaces 있어요: 먹을 수 없어요. Past: 갈 수 있었어요."
+      ],
+      "example": {
+        "ko": "저는 한국 음식을 만들 수 있어요.",
+        "en": "I can make Korean food."
+      },
+      "politeness_notes": "Casual (later): 할 수 있어. Formal way: 할 수 있습니다 / 할 수 없습니다.",
+      "common_mistakes": [
+        {
+          "wrong": "매운 거 먹는 수 있어요",
+          "right": "매운 거 먹을 수 있어요",
+          "why": "The form is -(으)ㄹ 수, never -는 수."
+        },
+        {
+          "wrong": "김치를 만들을 수 있어요",
+          "right": "김치를 만들 수 있어요",
+          "why": "ㄹ stems add nothing before 수: 만들 수."
+        },
+        {
+          "wrong": "수영할 수 안 있어요",
+          "right": "수영할 수 없어요",
+          "why": "The negative is 없어요, not 안 있어요."
+        }
+      ]
+    },
+    {
+      "id": "g054",
+      "pattern": "V-고 (and, and then)",
+      "meaning": "and; and then: joins two actions or facts",
+      "form_rules": [
+        "Stem + 고, with no consonant/vowel change: 씻고, 먹고, 퇴근하고, 바쁘고.",
+        "Irregular stems don't change before 고: 듣고, 걷고, 덥고, 맵고.",
+        "The tense usually goes on the LAST verb only: 어제 밥을 먹고 잤어요.",
+        "Past on the first verb is allowed, mainly for two separate facts: 어제 바빴고 피곤했어요.",
+        "Two separate actions in order (not 'go there and do it there'; for that see -아서)."
+      ],
+      "example": {
+        "ko": "아침에 씻고 커피를 마셔요.",
+        "en": "In the morning I wash and then drink coffee."
+      },
+      "politeness_notes": "Only the final verb shows politeness. Casual (later): 씻고 마셔. Formal way: 씻고 커피를 마십니다.",
+      "common_mistakes": [
+        {
+          "wrong": "아침에 씻어고 나가요",
+          "right": "아침에 씻고 나가요",
+          "why": "고 attaches straight to the stem, with no 어."
+        },
+        {
+          "wrong": "음악을 들고 잤어요",
+          "right": "음악을 듣고 잤어요",
+          "why": "ㄷ stays before 고 (a consonant)."
+        },
+        {
+          "wrong": "식당에 가고 먹어요",
+          "right": "식당에 가서 먹어요",
+          "why": "When you go somewhere and do the second action THERE, use -아서."
+        }
+      ]
+    },
+    {
+      "id": "g055",
+      "pattern": "V-아서/어서",
+      "meaning": "(sequence) and then, linked: go there and do it; (reason) so, because",
+      "form_rules": [
+        "Make it like the 요 form and swap 요 for 서: 가요 → 가서, 먹어요 → 먹어서, 해요 → 해서, 바빠요 → 바빠서, 들어요 → 들어서, 추워요 → 추워서.",
+        "Sequence: the first action sets up the second (same place or same object): 가서 먹어요, 만나서 이야기해요, 앉아서 쉬어요, 사서 먹어요.",
+        "Reason: 늦어서 미안해요, 아파서 못 가요.",
+        "Never put the past before 서. The final verb carries the tense: 늦어서 미안했어요 (not 늦었어서).",
+        "A reason with 서 can't be followed by a request (-(으)세요) or a suggestion. Fixed chunks: 만나서 반가워요, 늦어서 죄송해요."
+      ],
+      "example": {
+        "ko": "머리가 아파서 약을 먹었어요.",
+        "en": "My head hurt, so I took some medicine."
+      },
+      "politeness_notes": "Only the final verb shows politeness. Casual (later): 늦어서 미안해. Formal way: 늦어서 죄송합니다.",
+      "common_mistakes": [
+        {
+          "wrong": "버스가 늦었어서 늦었어요",
+          "right": "버스가 늦어서 늦었어요",
+          "why": "No past tense before 서. The final verb shows the time."
+        },
+        {
+          "wrong": "학교에 가아서 공부해요",
+          "right": "학교에 가서 공부해요",
+          "why": "가 + 아서 merges into 가서, just like 가요."
+        },
+        {
+          "wrong": "바쁘어서 못 가요",
+          "right": "바빠서 못 가요",
+          "why": "ㅡ drops: 바빠요 → 바빠서."
+        },
+        {
+          "wrong": "피곤해서 쉬세요",
+          "right": "피곤해요? 그럼 쉬어요",
+          "why": "A reason with 서 can't come before a request. For now, split it into two sentences with 그럼."
+        }
+      ]
+    },
+    {
+      "id": "g056",
+      "pattern": "V-(으)세요",
+      "meaning": "please do (polite instruction); also polite questions to someone (뭐 찾으세요?)",
+      "form_rules": [
+        "Stem ending in a vowel → 세요: 가세요, 오세요, 쓰세요, 바꾸세요.",
+        "Stem ending in a consonant → 으세요: 앉으세요, 찾으세요, 읽으세요.",
+        "Stem ending in ㄹ → drop the ㄹ and add 세요: 열다 → 여세요, 만들다 → 만드세요, 살다 → 사세요.",
+        "ㄷ irregular: 듣다 → 들으세요, 걷다 → 걸으세요.",
+        "Special respectful verbs: 먹다/마시다 → 드세요, 자다 → 주무세요, 있다 → 계세요 (안녕히 계세요).",
+        "The same ending also politely ASKS about someone: 어디 가세요? 뭐 하세요? 뭐 찾으세요? Recognise it first; answer about yourself with the plain 요 form (회사에 가요), never with -(으)세요."
+      ],
+      "example": {
+        "ko": "역 앞에서 오른쪽으로 가세요.",
+        "en": "Please turn right in front of the station."
+      },
+      "politeness_notes": "Polite and respectful, fine with strangers and staff. It also shows respect when you ask about the listener (어디 가세요?), so staff and older people will use it with you. Casual (later): 가. Formal way: 가십시오, 앉으십시오 (signs and announcements).",
+      "common_mistakes": [
+        {
+          "wrong": "여기 앉세요",
+          "right": "여기 앉으세요",
+          "why": "A consonant stem (앉) needs 으세요."
+        },
+        {
+          "wrong": "문 열으세요",
+          "right": "문 여세요",
+          "why": "ㄹ stems drop the ㄹ before 세요: 열 → 여."
+        },
+        {
+          "wrong": "이 노래 듣으세요",
+          "right": "이 노래 들으세요",
+          "why": "듣다 is ㄷ irregular: 듣 → 들 before 으."
+        },
+        {
+          "wrong": "네, 저는 회사에 가세요.",
+          "right": "네, 저는 회사에 가요.",
+          "why": "Never use -(으)세요 about yourself; it shows respect to the other person."
+        },
+        {
+          "wrong": "어디에 살으세요?",
+          "right": "어디에 사세요?",
+          "why": "ㄹ drops before ㅅ, and there is no 으."
+        },
+        {
+          "wrong": "저 사람 알으세요?",
+          "right": "저 사람 아세요?",
+          "why": "ㄹ drops before ㅅ: 알 → 아세요."
+        }
+      ]
+    },
+    {
+      "id": "g057",
+      "pattern": "V-아/어 주세요",
+      "meaning": "please do it for me (asking a favour; softer than -(으)세요)",
+      "form_rules": [
+        "Take the present 요 form, drop 요, and add 주세요: 말해요 → 말해 주세요, 찍어요 → 찍어 주세요, 바꿔요 → 바꿔 주세요, 와요 → 와 주세요, 기다려요 → 기다려 주세요.",
+        "Irregulars follow the 요 form: 들어요 → 들어 주세요, 도와요 → 도와주세요.",
+        "Add 좀 before it to soften: 좀 도와주세요, 사진 좀 찍어 주세요.",
+        "Spacing (도와 주세요 / 도와주세요) is never tested."
+      ],
+      "example": {
+        "ko": "사진 좀 찍어 주세요.",
+        "en": "Could you take a photo for me, please?"
+      },
+      "politeness_notes": "The standard polite way to ask for help or a favour. Casual (later): 도와줘. Formal way: 도와주십시오 (recognise only).",
+      "common_mistakes": [
+        {
+          "wrong": "내일 다시 오 주세요",
+          "right": "내일 다시 와 주세요",
+          "why": "Use the 요-form stem: 와요 → 와 주세요."
+        },
+        {
+          "wrong": "조금 기다리 주세요",
+          "right": "조금 기다려 주세요",
+          "why": "기다리 + 어 merges into 기다려 (기다려요)."
+        },
+        {
+          "wrong": "천천히 말하 주세요",
+          "right": "천천히 말해 주세요",
+          "why": "하다 verbs become 해: 말해요 → 말해 주세요."
+        },
+        {
+          "wrong": "이거 바꾸 주세요",
+          "right": "이거 바꿔 주세요",
+          "why": "바꾸 + 어 merges into 바꿔 (바꿔요)."
+        }
+      ]
+    },
+    {
+      "id": "g058",
+      "pattern": "V-지 마세요",
+      "meaning": "please don't V",
+      "form_rules": [
+        "Stem + 지 마세요, with no consonant/vowel change: 가지 마세요, 먹지 마세요, 열지 마세요, 늦지 마세요.",
+        "Irregular stems don't change before 지: 듣지 마세요, 걷지 마세요.",
+        "하다 verbs keep 하: 운전하지 마세요, 전화하지 마세요.",
+        "To tell someone not to do something, never use 안 + -(으)세요."
+      ],
+      "example": {
+        "ko": "여기서 사진 찍지 마세요.",
+        "en": "Please don't take photos here."
+      },
+      "politeness_notes": "A polite prohibition. Casual (later): 가지 마. Formal way: 가지 마십시오 (signs).",
+      "common_mistakes": [
+        {
+          "wrong": "안 가세요",
+          "right": "가지 마세요",
+          "why": "안 가세요 means '(you/they) aren't going' or 'aren't you going?', not 'don't go'."
+        },
+        {
+          "wrong": "먹으지 마세요",
+          "right": "먹지 마세요",
+          "why": "지 attaches straight to the stem, with no 으."
+        },
+        {
+          "wrong": "늦지 안 마세요",
+          "right": "늦지 마세요",
+          "why": "마세요 already means 'don't'. Don't add 안."
+        }
+      ]
+    },
+    {
+      "id": "g059",
+      "pattern": "반말 -아/어 (drop 요): 가, 먹어, 해, 했어",
+      "meaning": "Casual present and past for close friends and younger people; questions by rising tone (밥 먹었어?)",
+      "form_rules": [
+        "Take the present polite 요 form and drop 요: 가요 → 가, 먹어요 → 먹어, 마셔요 → 마셔, 해요 → 해.",
+        "Past: drop 요 from the past polite form: 갔어요 → 갔어, 먹었어요 → 먹었어, 했어요 → 했어.",
+        "Irregular verbs keep their 요-form shape: 더워요 → 더워, 몰라요 → 몰라, 바빠요 → 바빠, 들어요 → 들어, 걸어요 → 걸어.",
+        "Questions use the same form with a rising tone: 뭐 해? 밥 먹었어? 어디 가?",
+        "Exception: N이에요/예요 does NOT just drop 요; it becomes N이야/야 (학생이야, 친구야), and 아니에요 becomes 아니야.",
+        "Never use the dictionary form (먹다, 가다) as spoken 반말.",
+        "Use 반말 only with close friends your age, younger people, children, or anyone who has said it's OK. Keep 요 with strangers, shop staff, older people and colleagues."
+      ],
+      "example": {
+        "ko": "어제 뭐 했어? — 친구 만났어.",
+        "en": "What did you do yesterday? — I met a friend."
+      },
+      "politeness_notes": "Casual speech. Polite equivalent: add 요 back (뭐 했어요?). Formal way: 뭐 했습니까? / 친구를 만났습니다 — the opposite end of the scale; never mix it into a 반말 chat.",
+      "common_mistakes": [
+        {
+          "wrong": "선생님, 밥 먹었어?",
+          "right": "선생님, 밥 먹었어요?",
+          "why": "반말 to a teacher or older person is rude; keep 요."
+        },
+        {
+          "wrong": "학생이에",
+          "right": "학생이야",
+          "why": "이에요 does not just lose 요; the casual form is 이야."
+        },
+        {
+          "wrong": "나 밥 하",
+          "right": "나 밥 해",
+          "why": "하다 becomes 해 (from 해요), never bare 하."
+        },
+        {
+          "wrong": "나 지금 먹다",
+          "right": "나 지금 먹어",
+          "why": "The dictionary form is not spoken 반말; drop 요 from 먹어요."
+        }
+      ]
+    },
+    {
+      "id": "g060",
+      "pattern": "N(이)야 / 아니야",
+      "meaning": "Casual 'it's N / it's not N' (이야 after a consonant, 야 after a vowel); ✗학생야; not the same as 야! 'hey'",
+      "form_rules": [
+        "Noun ending in a consonant + 이야: 학생이야, 선물이야, 일요일이야.",
+        "Noun ending in a vowel + 야: 친구야, 커피야, 나야, 뭐야?",
+        "Negative: N이/가 아니야 (학생이 아니야, 커피가 아니야); in speech 이/가 is often dropped: 학생 아니야.",
+        "Question: same form with rising tone: 이거 뭐야? 누구야? 진짜야?",
+        "Casual equivalent of N이에요/예요 and N이/가 아니에요.",
+        "Do not confuse with 야! (hey!) or with calling a name: 민수야 (vowel) / 준석아 (consonant)."
+      ],
+      "example": {
+        "ko": "이거 뭐야? — 동생 선물이야.",
+        "en": "What's this? — It's a present for my younger sibling."
+      },
+      "politeness_notes": "Casual. Polite equivalent: N이에요/예요, N이/가 아니에요. Formal way: N입니다 / N이/가 아닙니다.",
+      "common_mistakes": [
+        {
+          "wrong": "나는 학생야.",
+          "right": "나는 학생이야.",
+          "why": "학생 ends in a consonant, so it needs 이야."
+        },
+        {
+          "wrong": "내 친구이야.",
+          "right": "내 친구야.",
+          "why": "친구 ends in a vowel, so just 야."
+        },
+        {
+          "wrong": "나 학생 아니에.",
+          "right": "나 학생 아니야.",
+          "why": "아니에요 becomes 아니야 in 반말, not 아니에."
+        },
+        {
+          "wrong": "이거 얼마야?",
+          "right": "이거 얼마예요?",
+          "why": "To a shop owner, 반말 is rude; use the 요 form."
+        }
+      ]
+    },
+    {
+      "id": "g061",
+      "pattern": "나 / 너, 내가 / 네가",
+      "meaning": "Casual I / you; subject forms 내가 (✗나가) and 네가 (said like 니가); 너 only with close friends",
+      "form_rules": [
+        "나 = casual I/me (polite: 저). 너 = casual you, only for close friends your age or younger.",
+        "With the subject marker 가: 나 + 가 → 내가 (never 나가); 너 + 가 → 네가 (often said 니가 so it doesn't sound like 내가).",
+        "Possessive: 내 = my (polite 제): 내 친구, 내 핸드폰. 네 = your (said 니): 네 우산.",
+        "Topic and object forms are regular: 나는/난, 너는/넌, 나를/날, 너를/널.",
+        "Use 나/너 with 반말 verbs. With 요 speech use 저/제가/제; 나 + 요 sounds childish or too familiar.",
+        "There is no polite word for 'you': with polite speech use the person's name + 씨, a title, or just drop 'you'."
+      ],
+      "example": {
+        "ko": "이거 내 우산이야. 네 우산은 저기 있어.",
+        "en": "This is my umbrella. Your umbrella is over there."
+      },
+      "politeness_notes": "Casual. Polite equivalents: 저, 제가, 제. Formal way: still 저/제가 — 제가 하겠습니다.",
+      "common_mistakes": [
+        {
+          "wrong": "나가 했어.",
+          "right": "내가 했어.",
+          "why": "나 + 가 becomes 내가."
+        },
+        {
+          "wrong": "너가 먼저 말해.",
+          "right": "네가 먼저 말해.",
+          "why": "너 + 가 is written 네가 (said like 니가)."
+        },
+        {
+          "wrong": "선생님, 너 어디 가요?",
+          "right": "선생님, 어디 가세요?",
+          "why": "너 to an older person is rude; drop 'you' and use polite speech."
+        },
+        {
+          "wrong": "이 사람은 나 친구야.",
+          "right": "이 사람은 내 친구야.",
+          "why": "'My' is 내, not 나."
+        }
+      ]
+    },
+    {
+      "id": "g062",
+      "pattern": "V-(으)ㄹ까? (casual: shall we…?)",
+      "meaning": "Shall we V? / Shall I V? in 반말: the polite -(으)ㄹ까요? without 요",
+      "form_rules": [
+        "Drop 요 from the polite form you know: 갈까요? → 갈까?, 먹을까요? → 먹을까?",
+        "Same stem rules: 볼까?, 먹을까?, 만들까? (ㄹ stem), 들을까? (ㄷ irregular).",
+        "With 우리/같이 = 'shall we?'; with 내가 = an offer 'shall I?' (내가 할까?).",
+        "Casual replies: 좋아! / 그래! / 그러자!",
+        "To ask a friend's own plans, use -(으)ㄹ 거야? instead (주말에 뭐 할 거야?)."
+      ],
+      "example": {
+        "ko": "우리 뭐 먹을까? — 만두 먹자!",
+        "en": "What shall we eat? — Let's have dumplings!"
+      },
+      "politeness_notes": "Casual: close friends and younger people only. Polite: 먹을까요? (u18). Formal way: no everyday 합니다-style version; use 제가 하겠습니다 for a formal offer.",
+      "common_mistakes": [
+        {
+          "wrong": "같이 먹까?",
+          "right": "같이 먹을까?",
+          "why": "A consonant stem needs 을."
+        },
+        {
+          "wrong": "같이 만들을까?",
+          "right": "같이 만들까?",
+          "why": "ㄹ stems add 까 directly."
+        },
+        {
+          "wrong": "선생님, 같이 갈까?",
+          "right": "선생님, 같이 갈까요?",
+          "why": "반말 to a teacher is rude; keep 요."
+        },
+        {
+          "wrong": "우리 같이 가을까?",
+          "right": "우리 같이 갈까?",
+          "why": "A vowel stem adds ㄹ까 directly: 가 + ㄹ까 = 갈까."
+        }
+      ]
+    },
+    {
+      "id": "g063",
+      "pattern": "V-자",
+      "meaning": "Let's V (casual); polite equivalent: V-아/어요 said as a suggestion (같이 가요)",
+      "form_rules": [
+        "Add 자 to any verb stem with no change: 가자, 먹자, 하자, 보자, 만들자, 마시자.",
+        "No 으 after consonants (먹자) and no irregular change, because 자 starts with a consonant: 듣자, 걷자.",
+        "Let's not: V-지 말자 (오늘은 가지 말자).",
+        "Casual only: close friends and younger people. Common replies: 좋아! 그래! 그러자!",
+        "Polite equivalent: the 요 form said as a suggestion (같이 가요) or a softer -(으)ㄹ까요? (같이 갈까요?)."
+      ],
+      "example": {
+        "ko": "배고파. 우리 같이 밥 먹자!",
+        "en": "I'm hungry. Let's eat together!"
+      },
+      "politeness_notes": "Casual. Polite: 같이 가요 / 같이 갈까요? Formal way: 갑시다 exists, but it sounds bossy to older people; use 같이 갈까요? instead.",
+      "common_mistakes": [
+        {
+          "wrong": "같이 가자요.",
+          "right": "같이 가요.",
+          "why": "자 is casual only; you can't add 요. Use the 요 form as a suggestion."
+        },
+        {
+          "wrong": "같이 먹으자!",
+          "right": "같이 먹자!",
+          "why": "자 never takes 으."
+        },
+        {
+          "wrong": "노래 들자!",
+          "right": "노래 듣자!",
+          "why": "ㄷ only changes to ㄹ before a vowel; 자 starts with a consonant."
+        },
+        {
+          "wrong": "선생님, 같이 가자!",
+          "right": "선생님, 같이 가요!",
+          "why": "-자 is 반말; use polite speech with a teacher."
+        }
+      ]
+    },
+    {
+      "id": "g064",
+      "pattern": "V-(으)ㄹ 거야",
+      "meaning": "will V (casual future); ✗갈 거예",
+      "form_rules": [
+        "Casual form of -(으)ㄹ 거예요: 거예요 → 거야.",
+        "Vowel stem + ㄹ 거야: 갈 거야, 할 거야, 볼 거야.",
+        "Consonant stem + 을 거야: 먹을 거야, 찍을 거야.",
+        "ㄹ stem keeps its ㄹ, no 을: 만들 거야, 놀 거야, 살 거야.",
+        "ㄷ irregular: 듣다 → 들을 거야, 걷다 → 걸을 거야.",
+        "Question with rising tone: 내일 뭐 할 거야? Negative: 안 갈 거야.",
+        "Said with a strong ㄲ sound (갈 꺼야) but always spelled 거야."
+      ],
+      "example": {
+        "ko": "주말에 뭐 할 거야? — 집에서 쉴 거야.",
+        "en": "What are you going to do this weekend? — I'm going to rest at home."
+      },
+      "politeness_notes": "Casual. Polite: 할 거예요. Formal way: 할 겁니다 / 하겠습니다.",
+      "common_mistakes": [
+        {
+          "wrong": "내일 갈 거예.",
+          "right": "내일 갈 거야.",
+          "why": "거예요 becomes 거야 in 반말, not 거예."
+        },
+        {
+          "wrong": "내일 갈 꺼야.",
+          "right": "내일 갈 거야.",
+          "why": "It sounds like 꺼 but is spelled 거."
+        },
+        {
+          "wrong": "빵 만들을 거야.",
+          "right": "빵 만들 거야.",
+          "why": "ㄹ stems don't add 을."
+        },
+        {
+          "wrong": "주말에 뭐 하을 거야?",
+          "right": "주말에 뭐 할 거야?",
+          "why": "A vowel stem adds ㄹ 거야 directly: 하 + ㄹ = 할."
+        }
+      ]
+    },
+    {
+      "id": "g065",
+      "pattern": "V-고 있어요",
+      "meaning": "am/is V-ing (an action in progress): 먹고 있어요; not with adjectives (✗예쁘고 있어요); ✗먹어 있어요",
+      "form_rules": [
+        "Add 고 있어요 to an action verb stem with no change: 먹고 있어요, 가고 있어요, 공부하고 있어요, 만들고 있어요.",
+        "No irregular changes, because 고 starts with a consonant: 듣고 있어요, 걷고 있어요.",
+        "Past (was V-ing): 고 있었어요. Negative: 안 V-고 있어요 (안 자고 있어요).",
+        "Casual: 고 있어. Talking about an older person: 고 계세요 (선생님이 회의하고 계세요).",
+        "Action verbs only, never descriptive verbs: say 바빠요, not ✗바쁘고 있어요.",
+        "Use the plain 요 form for habits (매일 운동해요); -고 있어요 stresses 'right now' or 'these days'.",
+        "With clothes verbs it also means 'wearing': 안경(glasses)을 쓰고 있어요."
+      ],
+      "example": {
+        "ko": "지금 회사에서 회의하고 있어요.",
+        "en": "I'm in a meeting at the office right now."
+      },
+      "politeness_notes": "Casual: 회의하고 있어. For older people: 회의하고 계세요. Formal way: 회의하고 있습니다.",
+      "common_mistakes": [
+        {
+          "wrong": "지금 밥을 먹어 있어요.",
+          "right": "지금 밥을 먹고 있어요.",
+          "why": "'-ing' is -고 있어요, not -어 있어요."
+        },
+        {
+          "wrong": "요즘 바쁘고 있어요.",
+          "right": "요즘 바빠요.",
+          "why": "-고 있어요 doesn't go with descriptive verbs."
+        },
+        {
+          "wrong": "음악을 들고 있어요.",
+          "right": "음악을 듣고 있어요.",
+          "why": "ㄷ only becomes ㄹ before a vowel; 고 starts with a consonant."
+        }
+      ]
+    },
+    {
+      "id": "g066",
+      "pattern": "V-아/어야 돼요/해요",
+      "meaning": "have to V, must V: 가야 돼요, 숙제해야 해요; ✗가어야 돼요. BOTH OK: 돼요/해요 (never a wrong tile)",
+      "form_rules": [
+        "Take the 요 form, drop 요, and add 야 돼요 (or 야 해요): 가요 → 가야 돼요, 먹어요 → 먹어야 돼요, 해요 → 해야 돼요.",
+        "Last stem vowel ㅏ or ㅗ → -아야: 가야, 봐야 (보다), 와야 (오다), 받아야. Other vowels → -어야: 먹어야, 마셔야, 기다려야, 읽어야. 하다 → 해야.",
+        "Irregulars follow the 요 form: 듣다 → 들어야, 걷다 → 걸어야, 쓰다 → 써야, 돕다 → 도와야, 부르다 → 불러야.",
+        "돼요 and 해요 are both correct and mean the same; 돼요 is more common in speech.",
+        "Spell it 돼요, not 되요.",
+        "Past (had to): 가야 됐어요 / 가야 했어요. Casual: 가야 돼 / 가야 해."
+      ],
+      "example": {
+        "ko": "내일 아침에 은행에 가야 돼요.",
+        "en": "I have to go to the bank tomorrow morning."
+      },
+      "politeness_notes": "Casual: 가야 돼 / 가야 해. Formal way: 가야 합니다 / 가야 됩니다.",
+      "common_mistakes": [
+        {
+          "wrong": "은행에 가어야 돼요.",
+          "right": "은행에 가야 돼요.",
+          "why": "가 + 아 contracts to 가, just like 가요."
+        },
+        {
+          "wrong": "약을 먹아야 돼요.",
+          "right": "약을 먹어야 돼요.",
+          "why": "먹 has ㅓ, so it takes -어야."
+        },
+        {
+          "wrong": "숙제를 하야 돼요.",
+          "right": "숙제를 해야 돼요.",
+          "why": "하다 becomes 해, like 해요."
+        },
+        {
+          "wrong": "일찍 가야 되요.",
+          "right": "일찍 가야 돼요.",
+          "why": "The spelling is 돼요 (되어요 contracted)."
+        }
+      ]
+    },
+    {
+      "id": "g067",
+      "pattern": "V-지만",
+      "meaning": "but (joining two clauses): 어렵지만 재미있어요; tense is allowed (먹었지만); 하지만 starts a new sentence",
+      "form_rules": [
+        "Add 지만 to any verb or adjective stem: 좋지만, 비싸지만, 먹지만, 피곤하지만.",
+        "No consonant/vowel or irregular change before 지: 어렵지만, 덥지만, 듣지만, 모르지만, 바쁘지만.",
+        "Past goes before 지만: 먹었지만, 갔지만, 했지만.",
+        "Nouns: N이지만 after a consonant (학생이지만), N지만 after a vowel (친구지만).",
+        "지만 joins two clauses in one sentence. To start a new sentence with 'but', use 하지만.",
+        "Only the last verb carries 요 or 반말: 어렵지만 재미있어요 / 어렵지만 재미있어."
+      ],
+      "example": {
+        "ko": "한국어는 어렵지만 정말 재미있어요.",
+        "en": "Korean is hard, but it's really fun."
+      },
+      "politeness_notes": "Casual: 어렵지만 재미있어. Formal way: 어렵지만 재미있습니다.",
+      "common_mistakes": [
+        {
+          "wrong": "어려워지만 재미있어요.",
+          "right": "어렵지만 재미있어요.",
+          "why": "The ㅂ rule doesn't apply before 지; attach 지만 to the stem 어렵."
+        },
+        {
+          "wrong": "비싸요지만 맛있어요.",
+          "right": "비싸지만 맛있어요.",
+          "why": "지만 attaches to the stem, not to the 요 form."
+        },
+        {
+          "wrong": "아까 많이 먹지만 또 배고파요.",
+          "right": "아까 많이 먹었지만 또 배고파요.",
+          "why": "For a past event, put 었 before 지만."
+        }
+      ]
+    },
+    {
+      "id": "g068",
+      "pattern": "N보다 (더) / 제일",
+      "meaning": "more … than N / the most: 기차가 버스보다 빨라요 (보다 goes on the thing being beaten); 제일 좋아해요. 보다 'than' is a particle, not 보다 'to see'",
+      "form_rules": [
+        "A이/가 B보다 (더) + descriptive verb: 기차가 버스보다 (더) 빨라요. 보다 attaches with no space to the thing being compared against.",
+        "The order can flip with the same meaning: 버스보다 기차가 빨라요.",
+        "더 'more' is optional but common.",
+        "Works with verbs of liking too: 커피보다 우유를 더 좋아해요.",
+        "The most: 제일 + verb: 제일 좋아해요, 제일 맛있어요. Don't add 더 to 제일.",
+        "Asking which: A하고 B 중에서 뭐가 더 좋아요?",
+        "This 보다 is a particle meaning 'than', unrelated to the verb 보다 'to see'."
+      ],
+      "example": {
+        "ko": "지하철이 버스보다 더 빨라요.",
+        "en": "The subway is faster than the bus."
+      },
+      "politeness_notes": "Casual: 지하철이 버스보다 더 빨라. Formal way: 지하철이 버스보다 더 빠릅니다.",
+      "common_mistakes": [
+        {
+          "wrong": "기차가 버스보다 제일 빨라요.",
+          "right": "기차가 버스보다 더 빨라요.",
+          "why": "With 보다 use 더 (or nothing). 제일 means 'the most of all' and doesn't go with 보다."
+        },
+        {
+          "wrong": "기차가 버스보다 더 빠라요.",
+          "right": "기차가 버스보다 더 빨라요.",
+          "why": "빠르다 follows the 르 rule: 빨라요."
+        },
+        {
+          "wrong": "여름을 제일 더 좋아해요.",
+          "right": "여름을 제일 좋아해요.",
+          "why": "제일 already means 'the most'; don't add 더."
+        }
+      ]
+    },
+    {
+      "id": "g069",
+      "pattern": "V-(으)니까",
+      "meaning": "because, since — use it (not -아서) before a request or suggestion: 피곤하니까 쉬세요 / ✗피곤해서 쉬세요; tense allowed (왔으니까)",
+      "form_rules": [
+        "Stem ends in a vowel: + 니까: 가니까, 바쁘니까, 비싸니까, 피곤하니까.",
+        "Stem ends in a consonant: + 으니까: 먹으니까, 많으니까, 있으니까, 없으니까.",
+        "ㄹ stem: drop ㄹ, then + 니까: 멀다 → 머니까, 살다 → 사니까, 알다 → 아니까, 길다 → 기니까.",
+        "ㅂ irregular: ㅂ → 우 + 니까: 덥다 → 더우니까, 춥다 → 추우니까, 어렵다 → 어려우니까, 시끄럽다 → 시끄러우니까.",
+        "ㄷ irregular: 듣다 → 들으니까, 걷다 → 걸으니까.",
+        "Tense is allowed: 왔으니까, 먹었으니까, 늦었으니까.",
+        "Nouns: N이니까 after a consonant (주말이니까), N니까 after a vowel (친구니까).",
+        "Before a request, suggestion or command (-(으)세요, -(으)ㄹ까요?, -자) use -(으)니까, not -아서/어서."
+      ],
+      "example": {
+        "ko": "날씨가 추우니까 집에서 쉬세요.",
+        "en": "It's cold, so rest at home."
+      },
+      "politeness_notes": "Casual: 추우니까 집에서 쉬어. Formal way: 추우니까 집에서 쉬십시오 (very formal; 쉬세요 is polite enough for daily life).",
+      "common_mistakes": [
+        {
+          "wrong": "피곤해서 쉬세요.",
+          "right": "피곤하니까 쉬세요.",
+          "why": "-아서/어서 can't come before a request; use -(으)니까."
+        },
+        {
+          "wrong": "추워니까 옷을 많이 입으세요.",
+          "right": "추우니까 옷을 많이 입으세요.",
+          "why": "ㅂ becomes 우 before 니까: 추우니까."
+        },
+        {
+          "wrong": "멀으니까 택시 타요.",
+          "right": "머니까 택시 타요.",
+          "why": "ㄹ stems drop ㄹ before ㄴ and take no 으."
+        },
+        {
+          "wrong": "늦어서 빨리 가자.",
+          "right": "늦었으니까 빨리 가자.",
+          "why": "Before a suggestion (-자) use -(으)니까, not -어서."
+        }
+      ]
+    },
+    {
+      "id": "g070",
+      "pattern": "V-기 전에 / V-(으)ㄴ 후에",
+      "meaning": "before V-ing / after V-ing: 자기 전에, 밥 먹은 후에, 일이 끝난 후에; ✗먹기 후에 (-(으)ㄴ 후에 learned as a chunk)",
+      "form_rules": [
+        "Before: stem + 기 전에, with no change: 자기 전에, 먹기 전에, 가기 전에, 듣기 전에, 운동하기 전에.",
+        "Never put past tense before 기 전에 (✗먹었기 전에).",
+        "After: vowel stem + ㄴ 후에: 간 후에, 본 후에, 퇴근한 후에, 끝난 후에.",
+        "After: consonant stem + 은 후에: 먹은 후에, 읽은 후에, 씻은 후에.",
+        "ㄹ stem: drop ㄹ + ㄴ 후에: 만들다 → 만든 후에, 놀다 → 논 후에.",
+        "ㄷ irregular: 듣다 → 들은 후에, 걷다 → 걸은 후에.",
+        "With nouns no 기 or ㄴ: 수업 전에, 점심 후에, 세 시 전에.",
+        "Tense and politeness go on the final verb: 자기 전에 샤워했어요."
+      ],
+      "example": {
+        "ko": "퇴근한 후에 운동하고 자기 전에 음악을 들어요.",
+        "en": "After work I exercise, and before bed I listen to music."
+      },
+      "politeness_notes": "Casual: 퇴근한 후에 운동해. Formal way: 퇴근한 후에 운동합니다.",
+      "common_mistakes": [
+        {
+          "wrong": "밥 먹기 후에 커피 마셔요.",
+          "right": "밥 먹은 후에 커피 마셔요.",
+          "why": "'After' is -(으)ㄴ 후에; 기 only goes with 전에."
+        },
+        {
+          "wrong": "밥 먹은 전에 약을 먹어요.",
+          "right": "밥 먹기 전에 약을 먹어요.",
+          "why": "'Before' is -기 전에."
+        },
+        {
+          "wrong": "어제 잤기 전에 전화했어요.",
+          "right": "어제 자기 전에 전화했어요.",
+          "why": "No tense before 기 전에; the last verb shows the past."
+        },
+        {
+          "wrong": "빵을 만들은 후에 먹었어요.",
+          "right": "빵을 만든 후에 먹었어요.",
+          "why": "ㄹ stems drop ㄹ and add ㄴ: 만든."
+        }
+      ]
+    },
+    {
+      "id": "g071",
+      "pattern": "V-아/어 봤어요",
+      "meaning": "have tried V-ing / have done V before: 먹어 봤어요; ask 해 봤어요?",
+      "form_rules": [
+        "Take the 요 form, drop 요, and add 봤어요 (with a space): 가요 → 가 봤어요, 먹어요 → 먹어 봤어요, 해요 → 해 봤어요.",
+        "Every verb follows its 요 form: 입어요 → 입어 봤어요, 만들어요 → 만들어 봤어요; irregulars too: 듣다 → 들어 봤어요, 걷다 → 걸어 봤어요, 부르다 → 불러 봤어요.",
+        "가 봤어요 means 'have been (to a place)': 서울에 가 봤어요.",
+        "Question: 해 봤어요? Negative: 안 해 봤어요, 아직 안 가 봤어요.",
+        "With 보다 itself, usually just say 봤어요 (그 영화 봤어요?).",
+        "Related: -아/어 보세요 = please try it (한번 먹어 보세요); -아/어 볼 거예요 = I'm going to try it.",
+        "Casual: 먹어 봤어?"
+      ],
+      "example": {
+        "ko": "서울에 가 봤어요? — 아니요, 아직 안 가 봤어요.",
+        "en": "Have you been to Seoul? — No, not yet."
+      },
+      "politeness_notes": "Casual: 먹어 봤어? Formal way: 먹어 봤습니다 / 먹어 보셨습니까?",
+      "common_mistakes": [
+        {
+          "wrong": "한국 음식을 먹고 봤어요.",
+          "right": "한국 음식을 먹어 봤어요.",
+          "why": "Experience uses -아/어 봤어요, not -고."
+        },
+        {
+          "wrong": "바다에 가아 봤어요.",
+          "right": "바다에 가 봤어요.",
+          "why": "가 + 아 contracts to 가, like 가요."
+        },
+        {
+          "wrong": "요가 하어 봤어요?",
+          "right": "요가 해 봤어요?",
+          "why": "하다 becomes 해."
+        },
+        {
+          "wrong": "김치를 먹어 봐요.",
+          "right": "김치를 먹어 봤어요.",
+          "why": "To say you have tried it: 먹어 봐요 means 'try it'; experience needs past 봤어요."
+        }
+      ]
+    },
+    {
+      "id": "g072",
+      "pattern": "V-(으)면",
+      "meaning": "if / when V: 시간이 있으면, 비가 오면, 길면 (ㄹ stems add 면)",
+      "form_rules": [
+        "Stem ends in a vowel: + 면: 가면, 오면, 바쁘면, 피곤하면, 싸면.",
+        "Stem ends in a consonant: + 으면: 먹으면, 있으면, 없으면, 많으면, 좋으면.",
+        "ㄹ stem: + 면 with no 으 and the ㄹ kept: 길면, 멀면, 살면, 만들면, 알면.",
+        "ㅂ irregular: ㅂ → 우 + 면: 덥다 → 더우면, 춥다 → 추우면, 어렵다 → 어려우면.",
+        "ㄷ irregular: 듣다 → 들으면, 걷다 → 걸으면.",
+        "Nouns: N이면 after a consonant (주말이면), N면 after a vowel (친구면).",
+        "Tense and politeness go on the last verb: 비가 오면 집에 있을 거예요."
+      ],
+      "example": {
+        "ko": "주말에 날씨가 좋으면 바다에 갈 거예요.",
+        "en": "If the weather is nice this weekend, I'll go to the sea."
+      },
+      "politeness_notes": "Casual: 시간 있으면 같이 가자. Formal way: 시간이 있으면 연락 주십시오.",
+      "common_mistakes": [
+        {
+          "wrong": "많이 먹면 배불러요.",
+          "right": "많이 먹으면 배불러요.",
+          "why": "A consonant stem needs 으면."
+        },
+        {
+          "wrong": "집이 멀으면 택시 타세요.",
+          "right": "집이 멀면 택시 타세요.",
+          "why": "ㄹ stems take 면 directly."
+        },
+        {
+          "wrong": "더워면 집에서 쉬어요.",
+          "right": "더우면 집에서 쉬어요.",
+          "why": "ㅂ becomes 우 before 으: 더우면."
+        },
+        {
+          "wrong": "시간이 있어면 만나요.",
+          "right": "시간이 있으면 만나요.",
+          "why": "Attach to the stem 있, not to the 요 form."
+        }
+      ]
+    },
+    {
+      "id": "g073",
+      "pattern": "V-(으)ㄹ게요",
+      "meaning": "I'll V (promise or offer to the listener); contrast with V-(으)ㄹ 거예요 (plan); ✗할께요 (old spelling)",
+      "form_rules": [
+        "Stem ends in a vowel: + ㄹ게요: 가다 → 갈게요, 하다 → 할게요, 기다리다 → 기다릴게요.",
+        "Stem ends in a consonant: + 을게요: 먹다 → 먹을게요, 앉다 → 앉을게요, 찍다 → 찍을게요.",
+        "ㄹ stem: + 게요 with no extra ㄹ: 만들다 → 만들게요, 열다 → 열게요.",
+        "ㄷ irregular: 듣다 → 들을게요, 걷다 → 걸을게요. ㅂ irregular: 돕다 → 도울게요.",
+        "Sounds like 께요 but is spelled 게요.",
+        "Only with I/we as the subject, only action verbs, never in questions.",
+        "-(으)ㄹ게요 is a promise, offer or decision made for the listener (제가 계산할게요). To just state a plan use -(으)ㄹ 거예요.",
+        "Casual: 할게, 갈게."
+      ],
+      "example": {
+        "ko": "집에 가면 바로 연락할게요.",
+        "en": "I'll get in touch as soon as I get home."
+      },
+      "politeness_notes": "Casual: 연락할게. Formal way: 연락하겠습니다 (to a boss or customer).",
+      "common_mistakes": [
+        {
+          "wrong": "제가 할께요.",
+          "right": "제가 할게요.",
+          "why": "It sounds like 께 but is spelled 게."
+        },
+        {
+          "wrong": "친구가 예약할게요.",
+          "right": "친구가 예약할 거예요.",
+          "why": "-(으)ㄹ게요 is only for my own promise; for someone else use -(으)ㄹ 거예요."
+        },
+        {
+          "wrong": "제가 계산할게요?",
+          "right": "제가 계산할까요?",
+          "why": "-(으)ㄹ게요 can't be a question; to offer by asking use -(으)ㄹ까요?"
+        },
+        {
+          "wrong": "제가 먹게요.",
+          "right": "제가 먹을게요.",
+          "why": "A consonant stem needs 을게요."
+        }
+      ]
+    }
+  ]
+}

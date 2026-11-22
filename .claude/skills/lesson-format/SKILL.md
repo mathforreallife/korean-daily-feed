@@ -28,7 +28,7 @@ A lesson is one JSON file, about 10 minutes long. The app plays it one exercise 
   "unit_id": "u03",                  // unit in data/curriculum.json
   "title": "Saying what you are",    // short English title
   "summary": "Use 이에요/예요 to say what something or someone is.",  // one sentence, shown on Home
-  "new_word_ids": ["w0031", "w0032", "w0033"],   // 0–3, from data/words.json or "myword:<uuid>"
+  "new_word_ids": ["w0050", "w0013", "w0014"],   // 0–3, from data/words.json or "myword:<uuid>"
   "review_refs": ["word:w0012", "grammar:g002"], // items reviewed in this lesson
   "grammar_ids": ["g003"],                        // grammar points taught or practised
   "sections": [ /* see below; 2–5 sections */ ]
@@ -57,7 +57,7 @@ Every exercise has:
 | `id` | string | `e01`, `e02`, … unique in the lesson |
 | `type` | string | one of the 9 types below |
 | `skill` | string | `reading` `listening` `writing` `speaking` `grammar`. Must fit the type (table below) |
-| `refs` | string[] | 1+ items this exercise practises, e.g. `word:w0031`, `grammar:g003`, `jamo:j05`, `myword:<uuid>`. Progress is saved per ref |
+| `refs` | string[] | 1+ items this exercise practises, e.g. `word:w0050`, `grammar:g003`, `jamo:j05`, `myword:<uuid>`. Progress is saved per ref |
 | `est_seconds` | integer | realistic time, 10–120 |
 | `hands_free` | boolean | true only for `speak_repeat` and `listen_repeat_chain` |
 | `placement` | boolean? | Day 1 placement check only. A correct answer marks the refs as already known (box 4); a wrong one starts them at box 1 |
@@ -83,8 +83,8 @@ The player adds the three flag buttons (**Already know**, **Too easy**, **Practi
 
 ### `new_word`: introduce a word inside a sentence
 ```jsonc
-{ "id": "e03", "type": "new_word", "skill": "reading", "refs": ["word:w0031"], "est_seconds": 30, "hands_free": false,
-  "word": { "id": "w0031", "ko": "학생", "en": "student" },
+{ "id": "e03", "type": "new_word", "skill": "reading", "refs": ["word:w0050"], "est_seconds": 30, "hands_free": false,
+  "word": { "id": "w0050", "ko": "학생", "en": "student" },
   "sentence": { "ko": "저는 학생이에요.", "en": "I am a student." },
   "tip": "학생 ends in a consonant, so it takes 이에요.",
   "formal_tip": "Formal way: 저는 학생입니다." }
@@ -93,7 +93,7 @@ The player adds the three flag buttons (**Already know**, **Too easy**, **Practi
 
 ### `listen_choose`: hear Korean, pick the meaning
 ```jsonc
-{ "id": "e08", "type": "listen_choose", "skill": "listening", "refs": ["word:w0031"], "est_seconds": 20, "hands_free": false,
+{ "id": "e08", "type": "listen_choose", "skill": "listening", "refs": ["word:w0050"], "est_seconds": 20, "hands_free": false,
   "audio_ko": "학생이에요.",
   "options": [
     { "en": "I'm a student.", "ko": "학생이에요." },
@@ -106,7 +106,7 @@ The player adds the three flag buttons (**Already know**, **Too easy**, **Practi
 
 ### `tile_build`: build a sentence from tiles
 ```jsonc
-{ "id": "e06", "type": "tile_build", "skill": "reading", "refs": ["word:w0031", "grammar:g003"], "est_seconds": 40, "hands_free": false,
+{ "id": "e06", "type": "tile_build", "skill": "reading", "refs": ["word:w0050", "grammar:g003"], "est_seconds": 40, "hands_free": false,
   "direction": "en_to_ko",               // "en_to_ko": build Korean; "ko_to_en": build English
   "prompt": "Hello, I am a student too.", // the sentence to translate (English for en_to_ko, Korean for ko_to_en)
   "answer_tiles": ["안녕하세요", "저도", "학생이에요"],   // in correct order, no punctuation on tiles
@@ -124,7 +124,7 @@ The player adds the three flag buttons (**Already know**, **Too easy**, **Practi
 
 ### `choose_form`: pick the right ending or particle
 ```jsonc
-{ "id": "e05", "type": "choose_form", "skill": "grammar", "refs": ["grammar:g003", "word:w0031"], "est_seconds": 20, "hands_free": false,
+{ "id": "e05", "type": "choose_form", "skill": "grammar", "refs": ["grammar:g003", "word:w0050"], "est_seconds": 20, "hands_free": false,
   "sentence_ko": "저는 학생___.",        // exactly one ___ blank
   "sentence_en": "I am a student.",
   "options": ["이에요", "예요", "에요"],
@@ -145,7 +145,7 @@ The player adds the three flag buttons (**Already know**, **Too easy**, **Practi
 
 ### `translate_type`: type the Korean (writing)
 ```jsonc
-{ "id": "e09", "type": "translate_type", "skill": "writing", "refs": ["word:w0031", "grammar:g003"], "est_seconds": 45, "hands_free": false,
+{ "id": "e09", "type": "translate_type", "skill": "writing", "refs": ["word:w0050", "grammar:g003"], "est_seconds": 45, "hands_free": false,
   "prompt_en": "I am a student.",
   "answer_ko": "저는 학생이에요.",
   "accepted_ko": ["학생이에요."],        // other fully correct answers (optional)
@@ -155,14 +155,14 @@ Grading: NFC, trim, ignore final punctuation; a spacing-only difference is corre
 
 ### `speak_repeat`: hear it, say it (hands-free)
 ```jsonc
-{ "id": "e10", "type": "speak_repeat", "skill": "speaking", "refs": ["word:w0031", "grammar:g003"], "est_seconds": 20, "hands_free": true,
+{ "id": "e10", "type": "speak_repeat", "skill": "speaking", "refs": ["word:w0050", "grammar:g003"], "est_seconds": 20, "hands_free": true,
   "ko": "저는 학생이에요.", "en": "I am a student." }
 ```
 Graded by speech recognition: jamo similarity ≥ 0.8 passes.
 
 ### `speak_respond`: answer aloud
 ```jsonc
-{ "id": "e11", "type": "speak_respond", "skill": "speaking", "refs": ["word:w0031", "word:w0032"], "est_seconds": 30, "hands_free": false,
+{ "id": "e11", "type": "speak_respond", "skill": "speaking", "refs": ["word:w0050", "word:w0013"], "est_seconds": 30, "hands_free": false,
   "prompt_ko": "선생님이에요?",          // spoken and shown
   "prompt_en": "Are you a teacher? Say no, you are a student.",
   "expected_ko": ["아니요, 학생이에요.", "아니요, 저는 학생이에요."],  // all good answers; best match is used
@@ -172,7 +172,7 @@ The prompt must pin down the answer so a short list of `expected_ko` covers ever
 
 ### `listen_repeat_chain`: hands-free run
 ```jsonc
-{ "id": "e12", "type": "listen_repeat_chain", "skill": "speaking", "refs": ["word:w0031", "word:w0032", "word:w0033"], "est_seconds": 45, "hands_free": true,
+{ "id": "e12", "type": "listen_repeat_chain", "skill": "speaking", "refs": ["word:w0050", "word:w0013", "word:w0014"], "est_seconds": 45, "hands_free": true,
   "steps": [
     { "ko": "학생", "en": "student" },
     { "ko": "저는 학생이에요.", "en": "I am a student." },

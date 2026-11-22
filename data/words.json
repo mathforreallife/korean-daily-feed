@@ -1,0 +1,6525 @@
+{
+  "version": 1,
+  "words": [
+    {
+      "id": "w0001",
+      "hangul": "안녕하세요",
+      "english": "hello (polite; fine with anyone at any time of day)",
+      "pos": "expression",
+      "krdict_grade": "초급",
+      "importance_rank": 1,
+      "topic_tags": [
+        "greetings"
+      ],
+      "example": {
+        "ko": "안녕하세요! 반가워요.",
+        "en": "Hello! Nice to meet you."
+      }
+    },
+    {
+      "id": "w0002",
+      "hangul": "감사합니다",
+      "english": "thank you (formal 합니다 form; the safe everyday thanks with strangers and staff)",
+      "pos": "expression",
+      "krdict_grade": "초급",
+      "importance_rank": 2,
+      "topic_tags": [
+        "greetings",
+        "politeness"
+      ],
+      "example": {
+        "ko": "맛있어요! 감사합니다.",
+        "en": "It's delicious! Thank you."
+      }
+    },
+    {
+      "id": "w0003",
+      "hangul": "네",
+      "english": "yes; that's right (polite; casual is 응)",
+      "pos": "interjection",
+      "krdict_grade": "초급",
+      "importance_rank": 3,
+      "topic_tags": [
+        "conversation"
+      ],
+      "example": {
+        "ko": "네, 저는 회사원이에요.",
+        "en": "Yes, I'm an office worker."
+      }
+    },
+    {
+      "id": "w0004",
+      "hangul": "주세요",
+      "english": "please give me",
+      "pos": "expression",
+      "krdict_grade": "초급",
+      "importance_rank": 4,
+      "topic_tags": [
+        "cafe",
+        "requests",
+        "shopping"
+      ],
+      "example": {
+        "ko": "김치랑 만두 주세요.",
+        "en": "Kimchi and dumplings, please."
+      }
+    },
+    {
+      "id": "w0005",
+      "hangul": "저",
+      "english": "I, me (humble)",
+      "pos": "pronoun",
+      "krdict_grade": "초급",
+      "importance_rank": 5,
+      "topic_tags": [
+        "self-introduction",
+        "people"
+      ],
+      "example": {
+        "ko": "저는 미국 사람이에요.",
+        "en": "I'm American."
+      }
+    },
+    {
+      "id": "w0006",
+      "hangul": "제",
+      "english": "my (humble polite; casual is 내)",
+      "pos": "pronoun",
+      "krdict_grade": "초급",
+      "importance_rank": 6,
+      "topic_tags": [
+        "self-introduction",
+        "belongings"
+      ],
+      "example": {
+        "ko": "제 가방이에요.",
+        "en": "It's my bag."
+      }
+    },
+    {
+      "id": "w0007",
+      "hangul": "씨",
+      "english": "Mr./Ms. (after someone else's name, never your own)",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 7,
+      "topic_tags": [
+        "people",
+        "politeness"
+      ],
+      "example": {
+        "ko": "민수 씨, 안녕하세요!",
+        "en": "Hello, 민수!"
+      }
+    },
+    {
+      "id": "w0008",
+      "hangul": "반가워요",
+      "english": "nice to meet you; good to see you",
+      "pos": "expression",
+      "krdict_grade": "초급",
+      "importance_rank": 8,
+      "topic_tags": [
+        "greetings",
+        "self-introduction"
+      ],
+      "example": {
+        "ko": "저는 지수예요. 반가워요.",
+        "en": "I'm 지수. Nice to meet you."
+      }
+    },
+    {
+      "id": "w0009",
+      "hangul": "사람",
+      "english": "person",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 9,
+      "topic_tags": [
+        "people",
+        "nationality"
+      ],
+      "example": {
+        "ko": "제 선생님이에요. 한국 사람이에요.",
+        "en": "This is my teacher. She's Korean."
+      }
+    },
+    {
+      "id": "w0010",
+      "hangul": "한국",
+      "english": "Korea",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 10,
+      "topic_tags": [
+        "countries",
+        "nationality"
+      ],
+      "example": {
+        "ko": "한국 김치예요. 맛있어요.",
+        "en": "It's Korean kimchi. It's tasty."
+      }
+    },
+    {
+      "id": "w0011",
+      "hangul": "미국",
+      "english": "the United States, America",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 11,
+      "topic_tags": [
+        "countries",
+        "nationality"
+      ],
+      "example": {
+        "ko": "미국 사람이에요? 네, 미국 사람이에요.",
+        "en": "Are you American? Yes, I'm American."
+      }
+    },
+    {
+      "id": "w0012",
+      "hangul": "중국",
+      "english": "China",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 12,
+      "topic_tags": [
+        "countries",
+        "nationality"
+      ],
+      "example": {
+        "ko": "저는 중국 사람이에요.",
+        "en": "I'm Chinese."
+      }
+    },
+    {
+      "id": "w0013",
+      "hangul": "선생님",
+      "english": "teacher (also a polite title for doctors and other professionals)",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 13,
+      "topic_tags": [
+        "people",
+        "jobs"
+      ],
+      "example": {
+        "ko": "민수 씨는 선생님이에요.",
+        "en": "민수 is a teacher."
+      }
+    },
+    {
+      "id": "w0014",
+      "hangul": "회사원",
+      "english": "office worker",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 14,
+      "topic_tags": [
+        "jobs",
+        "self-introduction"
+      ],
+      "example": {
+        "ko": "저는 회사원이에요.",
+        "en": "I'm an office worker."
+      }
+    },
+    {
+      "id": "w0015",
+      "hangul": "의사",
+      "english": "doctor",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 15,
+      "topic_tags": [
+        "people",
+        "jobs"
+      ],
+      "example": {
+        "ko": "저는 의사예요.",
+        "en": "I'm a doctor."
+      }
+    },
+    {
+      "id": "w0016",
+      "hangul": "물",
+      "english": "water",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 16,
+      "topic_tags": [
+        "food",
+        "drinks",
+        "cafe"
+      ],
+      "example": {
+        "ko": "물이랑 빵 주세요.",
+        "en": "Water and bread, please."
+      }
+    },
+    {
+      "id": "w0017",
+      "hangul": "커피",
+      "english": "coffee",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 17,
+      "topic_tags": [
+        "drinks",
+        "cafe"
+      ],
+      "example": {
+        "ko": "커피 맛있어요!",
+        "en": "The coffee is good!"
+      }
+    },
+    {
+      "id": "w0018",
+      "hangul": "차",
+      "english": "tea (the same word 차 also means car)",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 18,
+      "topic_tags": [
+        "drinks",
+        "cafe"
+      ],
+      "example": {
+        "ko": "커피랑 차 주세요.",
+        "en": "Coffee and tea, please."
+      }
+    },
+    {
+      "id": "w0019",
+      "hangul": "빵",
+      "english": "bread",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 19,
+      "topic_tags": [
+        "food",
+        "cafe"
+      ],
+      "example": {
+        "ko": "빵이랑 커피 주세요.",
+        "en": "Bread and coffee, please."
+      }
+    },
+    {
+      "id": "w0020",
+      "hangul": "고기",
+      "english": "meat",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 20,
+      "topic_tags": [
+        "food"
+      ],
+      "example": {
+        "ko": "고기 맛있어요.",
+        "en": "The meat is tasty."
+      }
+    },
+    {
+      "id": "w0021",
+      "hangul": "김치",
+      "english": "kimchi",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 21,
+      "topic_tags": [
+        "food"
+      ],
+      "example": {
+        "ko": "김치 맛있어요!",
+        "en": "The kimchi is delicious!"
+      }
+    },
+    {
+      "id": "w0022",
+      "hangul": "만두",
+      "english": "dumplings",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 22,
+      "topic_tags": [
+        "food"
+      ],
+      "example": {
+        "ko": "만두 주세요.",
+        "en": "Dumplings, please."
+      }
+    },
+    {
+      "id": "w0023",
+      "hangul": "가방",
+      "english": "bag",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 23,
+      "topic_tags": [
+        "belongings"
+      ],
+      "example": {
+        "ko": "가방이 커요.",
+        "en": "The bag is big."
+      }
+    },
+    {
+      "id": "w0024",
+      "hangul": "핸드폰",
+      "english": "mobile phone",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 24,
+      "topic_tags": [
+        "belongings",
+        "technology"
+      ],
+      "example": {
+        "ko": "핸드폰이 비싸요.",
+        "en": "The phone is expensive."
+      }
+    },
+    {
+      "id": "w0025",
+      "hangul": "책",
+      "english": "book",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 25,
+      "topic_tags": [
+        "belongings",
+        "study"
+      ],
+      "example": {
+        "ko": "제 책이에요.",
+        "en": "It's my book."
+      }
+    },
+    {
+      "id": "w0026",
+      "hangul": "지갑",
+      "english": "wallet, purse",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 26,
+      "topic_tags": [
+        "belongings",
+        "money"
+      ],
+      "example": {
+        "ko": "지갑이 비싸요.",
+        "en": "The wallet is expensive."
+      }
+    },
+    {
+      "id": "w0027",
+      "hangul": "맛있다",
+      "english": "to be tasty (seen as 맛있는; 요 form 맛있어요)",
+      "pos": "adjective",
+      "krdict_grade": "초급",
+      "importance_rank": 27,
+      "topic_tags": [
+        "food",
+        "describing"
+      ],
+      "example": {
+        "ko": "만두 맛있어요.",
+        "en": "The dumplings are tasty."
+      },
+      "polite_form": "맛있어요"
+    },
+    {
+      "id": "w0028",
+      "hangul": "비싸다",
+      "english": "to be expensive",
+      "pos": "adjective",
+      "krdict_grade": "초급",
+      "importance_rank": 28,
+      "topic_tags": [
+        "shopping",
+        "describing"
+      ],
+      "example": {
+        "ko": "커피가 비싸요.",
+        "en": "The coffee is expensive."
+      },
+      "polite_form": "비싸요"
+    },
+    {
+      "id": "w0029",
+      "hangul": "크다",
+      "english": "to be big",
+      "pos": "adjective",
+      "krdict_grade": "초급",
+      "importance_rank": 29,
+      "topic_tags": [
+        "describing",
+        "size"
+      ],
+      "example": {
+        "ko": "핸드폰이 커요.",
+        "en": "The phone is big."
+      },
+      "polite_form": "커요"
+    },
+    {
+      "id": "w0030",
+      "hangul": "뜨겁다",
+      "english": "to be hot (food, drinks, things you touch; hot weather is 덥다)",
+      "pos": "adjective",
+      "krdict_grade": "초급",
+      "importance_rank": 30,
+      "topic_tags": [
+        "describing",
+        "food",
+        "drinks"
+      ],
+      "example": {
+        "ko": "커피가 뜨거워요.",
+        "en": "The coffee is hot."
+      },
+      "polite_form": "뜨거워요"
+    },
+    {
+      "id": "w0031",
+      "hangul": "아니요",
+      "english": "no (polite; casual is 아니)",
+      "pos": "interjection",
+      "krdict_grade": "초급",
+      "importance_rank": 31,
+      "topic_tags": [
+        "conversation"
+      ],
+      "example": {
+        "ko": "의사예요? 아니요, 회사원이에요.",
+        "en": "Are you a doctor? No, I'm an office worker."
+      }
+    },
+    {
+      "id": "w0032",
+      "hangul": "괜찮아요",
+      "english": "it's okay; I'm fine; no thanks",
+      "pos": "expression",
+      "krdict_grade": "초급",
+      "importance_rank": 32,
+      "topic_tags": [
+        "conversation",
+        "politeness"
+      ],
+      "example": {
+        "ko": "아니요, 괜찮아요. 감사합니다.",
+        "en": "No, I'm fine. Thank you."
+      }
+    },
+    {
+      "id": "w0033",
+      "hangul": "고마워요",
+      "english": "thanks (everyday polite; warmer and less formal than 감사합니다, for people you know)",
+      "pos": "expression",
+      "krdict_grade": "초급",
+      "importance_rank": 33,
+      "topic_tags": [
+        "politeness",
+        "conversation"
+      ],
+      "example": {
+        "ko": "민수 씨, 고마워요!",
+        "en": "Thanks, 민수!"
+      }
+    },
+    {
+      "id": "w0034",
+      "hangul": "미안해요",
+      "english": "sorry (everyday polite; for small things with people you know)",
+      "pos": "expression",
+      "krdict_grade": "초급",
+      "importance_rank": 34,
+      "topic_tags": [
+        "politeness",
+        "conversation"
+      ],
+      "example": {
+        "ko": "미안해요, 제 커피예요.",
+        "en": "Sorry, that's my coffee."
+      }
+    },
+    {
+      "id": "w0035",
+      "hangul": "저기요",
+      "english": "excuse me (to get attention)",
+      "pos": "interjection",
+      "krdict_grade": "초급",
+      "importance_rank": 35,
+      "topic_tags": [
+        "cafe",
+        "restaurant",
+        "conversation"
+      ],
+      "example": {
+        "ko": "저기요, 물 주세요!",
+        "en": "Excuse me, some water, please!"
+      }
+    },
+    {
+      "id": "w0036",
+      "hangul": "알겠어요",
+      "english": "got it; I see; understood (polite reply)",
+      "pos": "expression",
+      "krdict_grade": "초급",
+      "importance_rank": 36,
+      "topic_tags": [
+        "conversation",
+        "reactions"
+      ],
+      "example": {
+        "ko": "네, 알겠어요. 감사합니다.",
+        "en": "Okay, got it. Thank you."
+      }
+    },
+    {
+      "id": "w0037",
+      "hangul": "잠깐만요",
+      "english": "just a moment",
+      "pos": "expression",
+      "krdict_grade": "초급",
+      "importance_rank": 37,
+      "topic_tags": [
+        "conversation",
+        "requests"
+      ],
+      "example": {
+        "ko": "아, 잠깐만요! 제 가방이에요.",
+        "en": "Oh, just a moment! That's my bag."
+      }
+    },
+    {
+      "id": "w0038",
+      "hangul": "맞아요",
+      "english": "that's right",
+      "pos": "expression",
+      "krdict_grade": "초급",
+      "importance_rank": 38,
+      "topic_tags": [
+        "conversation",
+        "reactions"
+      ],
+      "example": {
+        "ko": "한국 사람이에요? 네, 맞아요.",
+        "en": "Are you Korean? Yes, that's right."
+      }
+    },
+    {
+      "id": "w0039",
+      "hangul": "좀",
+      "english": "a little (short for 조금); a softener like 'please' in requests (물 좀 주세요)",
+      "pos": "adverb",
+      "krdict_grade": "초급",
+      "importance_rank": 39,
+      "topic_tags": [
+        "requests",
+        "politeness"
+      ],
+      "example": {
+        "ko": "저기요, 물 좀 주세요.",
+        "en": "Excuse me, some water, please."
+      }
+    },
+    {
+      "id": "w0040",
+      "hangul": "그래요",
+      "english": "really? / is that so? / okay",
+      "pos": "expression",
+      "krdict_grade": "초급",
+      "importance_rank": 40,
+      "topic_tags": [
+        "conversation",
+        "reactions"
+      ],
+      "example": {
+        "ko": "저는 의사예요. — 그래요?",
+        "en": "I'm a doctor. — Really?"
+      }
+    },
+    {
+      "id": "w0041",
+      "hangul": "안녕히 가세요",
+      "english": "goodbye (to someone who is leaving)",
+      "pos": "expression",
+      "krdict_grade": "초급",
+      "importance_rank": 41,
+      "topic_tags": [
+        "greetings"
+      ],
+      "example": {
+        "ko": "네, 안녕히 가세요! 또 봐요.",
+        "en": "Okay, goodbye! See you again."
+      }
+    },
+    {
+      "id": "w0042",
+      "hangul": "안녕히 계세요",
+      "english": "goodbye (said when you leave and the other person stays)",
+      "pos": "expression",
+      "krdict_grade": "초급",
+      "importance_rank": 42,
+      "topic_tags": [
+        "greetings"
+      ],
+      "example": {
+        "ko": "감사합니다. 안녕히 계세요!",
+        "en": "Thank you. Goodbye!"
+      }
+    },
+    {
+      "id": "w0043",
+      "hangul": "죄송해요",
+      "english": "I'm sorry (more humble and polite than 미안해요; use with strangers, staff and older people)",
+      "pos": "expression",
+      "krdict_grade": "초급",
+      "importance_rank": 43,
+      "topic_tags": [
+        "politeness",
+        "conversation"
+      ],
+      "example": {
+        "ko": "아, 죄송해요! 괜찮아요?",
+        "en": "Oh, I'm so sorry! Are you okay?"
+      }
+    },
+    {
+      "id": "w0044",
+      "hangul": "잘 지내요",
+      "english": "I'm doing well; (rising) how are you doing?",
+      "pos": "expression",
+      "krdict_grade": "초급",
+      "importance_rank": 44,
+      "topic_tags": [
+        "greetings",
+        "conversation"
+      ],
+      "example": {
+        "ko": "민수 씨, 잘 지내요? 네, 잘 지내요.",
+        "en": "민수, how are you? I'm doing well."
+      }
+    },
+    {
+      "id": "w0045",
+      "hangul": "혹시",
+      "english": "by any chance (softens a question)",
+      "pos": "adverb",
+      "krdict_grade": "초급",
+      "importance_rank": 45,
+      "topic_tags": [
+        "conversation",
+        "questions"
+      ],
+      "example": {
+        "ko": "혹시 한국 사람이에요?",
+        "en": "Are you Korean, by any chance?"
+      }
+    },
+    {
+      "id": "w0046",
+      "hangul": "또 봐요",
+      "english": "see you again",
+      "pos": "expression",
+      "krdict_grade": "초급",
+      "importance_rank": 46,
+      "topic_tags": [
+        "greetings"
+      ],
+      "example": {
+        "ko": "고마워요. 또 봐요!",
+        "en": "Thanks. See you again!"
+      }
+    },
+    {
+      "id": "w0047",
+      "hangul": "이름",
+      "english": "name",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 47,
+      "topic_tags": [
+        "self-introduction"
+      ],
+      "example": {
+        "ko": "제 이름은 지수예요.",
+        "en": "My name is 지수."
+      }
+    },
+    {
+      "id": "w0048",
+      "hangul": "뭐",
+      "english": "what",
+      "pos": "pronoun",
+      "krdict_grade": "초급",
+      "importance_rank": 48,
+      "topic_tags": [
+        "questions"
+      ],
+      "example": {
+        "ko": "한국 이름이 뭐예요?",
+        "en": "What's your Korean name?"
+      }
+    },
+    {
+      "id": "w0049",
+      "hangul": "친구",
+      "english": "friend",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 49,
+      "topic_tags": [
+        "people",
+        "relationships"
+      ],
+      "example": {
+        "ko": "제 친구는 한국 사람이에요.",
+        "en": "My friend is Korean."
+      }
+    },
+    {
+      "id": "w0050",
+      "hangul": "학생",
+      "english": "student",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 50,
+      "topic_tags": [
+        "jobs",
+        "people",
+        "self-introduction"
+      ],
+      "example": {
+        "ko": "민수 씨는 학생이에요?",
+        "en": "민수, are you a student?"
+      }
+    },
+    {
+      "id": "w0051",
+      "hangul": "일",
+      "english": "work, job (noun; not the number 일 'one')",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 51,
+      "topic_tags": [
+        "work",
+        "self-introduction"
+      ],
+      "example": {
+        "ko": "무슨 일 해요? — 저는 의사예요.",
+        "en": "What do you do for work? — I'm a doctor."
+      }
+    },
+    {
+      "id": "w0052",
+      "hangul": "우리",
+      "english": "we; our",
+      "pos": "pronoun",
+      "krdict_grade": "초급",
+      "importance_rank": 52,
+      "topic_tags": [
+        "people",
+        "relationships"
+      ],
+      "example": {
+        "ko": "우리는 친구예요.",
+        "en": "We're friends."
+      }
+    },
+    {
+      "id": "w0053",
+      "hangul": "나라",
+      "english": "country",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 53,
+      "topic_tags": [
+        "countries",
+        "nationality",
+        "self-introduction"
+      ],
+      "example": {
+        "ko": "어느 나라 사람이에요?",
+        "en": "Which country are you from?"
+      }
+    },
+    {
+      "id": "w0054",
+      "hangul": "어느",
+      "english": "which",
+      "pos": "determiner",
+      "krdict_grade": "초급",
+      "importance_rank": 54,
+      "topic_tags": [
+        "questions"
+      ],
+      "example": {
+        "ko": "어느 나라 커피예요?",
+        "en": "Which country is this coffee from?"
+      }
+    },
+    {
+      "id": "w0055",
+      "hangul": "한국어",
+      "english": "Korean (language)",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 55,
+      "topic_tags": [
+        "languages",
+        "study"
+      ],
+      "example": {
+        "ko": "제 한국어 책이에요.",
+        "en": "It's my Korean book."
+      }
+    },
+    {
+      "id": "w0056",
+      "hangul": "영어",
+      "english": "English (language)",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 56,
+      "topic_tags": [
+        "languages",
+        "study"
+      ],
+      "example": {
+        "ko": "영어 선생님이에요?",
+        "en": "Are you an English teacher?"
+      }
+    },
+    {
+      "id": "w0057",
+      "hangul": "남자",
+      "english": "man",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 57,
+      "topic_tags": [
+        "people"
+      ],
+      "example": {
+        "ko": "남자 친구예요?",
+        "en": "Is he your boyfriend?"
+      }
+    },
+    {
+      "id": "w0058",
+      "hangul": "여자",
+      "english": "woman",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 58,
+      "topic_tags": [
+        "people"
+      ],
+      "example": {
+        "ko": "여자 선생님이에요.",
+        "en": "The teacher is a woman."
+      }
+    },
+    {
+      "id": "w0059",
+      "hangul": "아이",
+      "english": "child",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 59,
+      "topic_tags": [
+        "family",
+        "people"
+      ],
+      "example": {
+        "ko": "아이 이름이 뭐예요?",
+        "en": "What's the child's name?"
+      }
+    },
+    {
+      "id": "w0060",
+      "hangul": "외국인",
+      "english": "foreigner",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 60,
+      "topic_tags": [
+        "people",
+        "nationality",
+        "self-introduction"
+      ],
+      "example": {
+        "ko": "저는 외국인이에요. 미국 사람이에요.",
+        "en": "I'm a foreigner. I'm American."
+      }
+    },
+    {
+      "id": "w0061",
+      "hangul": "이거",
+      "english": "this (thing)",
+      "pos": "pronoun",
+      "krdict_grade": "초급",
+      "importance_rank": 61,
+      "topic_tags": [
+        "pointing",
+        "shopping"
+      ],
+      "example": {
+        "ko": "이거 주세요.",
+        "en": "This one, please."
+      }
+    },
+    {
+      "id": "w0062",
+      "hangul": "그거",
+      "english": "that (thing near you, or just mentioned)",
+      "pos": "pronoun",
+      "krdict_grade": "초급",
+      "importance_rank": 62,
+      "topic_tags": [
+        "pointing"
+      ],
+      "example": {
+        "ko": "그거 제 우산이에요.",
+        "en": "That's my umbrella."
+      }
+    },
+    {
+      "id": "w0063",
+      "hangul": "저거",
+      "english": "that (thing over there)",
+      "pos": "pronoun",
+      "krdict_grade": "초급",
+      "importance_rank": 63,
+      "topic_tags": [
+        "pointing",
+        "shopping"
+      ],
+      "example": {
+        "ko": "저거 얼마예요?",
+        "en": "How much is that one over there?"
+      }
+    },
+    {
+      "id": "w0064",
+      "hangul": "누구",
+      "english": "who",
+      "pos": "pronoun",
+      "krdict_grade": "초급",
+      "importance_rank": 64,
+      "topic_tags": [
+        "questions",
+        "people"
+      ],
+      "example": {
+        "ko": "누구예요? 제 친구예요.",
+        "en": "Who is it? It's my friend."
+      }
+    },
+    {
+      "id": "w0065",
+      "hangul": "얼마",
+      "english": "how much",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 65,
+      "topic_tags": [
+        "questions",
+        "shopping",
+        "money"
+      ],
+      "example": {
+        "ko": "이 옷 얼마예요?",
+        "en": "How much are these clothes?"
+      }
+    },
+    {
+      "id": "w0066",
+      "hangul": "돈",
+      "english": "money",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 66,
+      "topic_tags": [
+        "money",
+        "possession"
+      ],
+      "example": {
+        "ko": "이 돈 누구 거예요?",
+        "en": "Whose money is this?"
+      }
+    },
+    {
+      "id": "w0067",
+      "hangul": "옷",
+      "english": "clothes",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 67,
+      "topic_tags": [
+        "clothing",
+        "shopping",
+        "belongings"
+      ],
+      "example": {
+        "ko": "제 옷이 아니에요.",
+        "en": "They're not my clothes."
+      }
+    },
+    {
+      "id": "w0068",
+      "hangul": "시계",
+      "english": "watch; clock",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 68,
+      "topic_tags": [
+        "belongings",
+        "shopping"
+      ],
+      "example": {
+        "ko": "그 시계 제 거예요.",
+        "en": "That watch is mine."
+      }
+    },
+    {
+      "id": "w0069",
+      "hangul": "우산",
+      "english": "umbrella",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 69,
+      "topic_tags": [
+        "belongings",
+        "weather"
+      ],
+      "example": {
+        "ko": "그 우산 제 거예요.",
+        "en": "That umbrella is mine."
+      }
+    },
+    {
+      "id": "w0070",
+      "hangul": "컴퓨터",
+      "english": "computer",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 70,
+      "topic_tags": [
+        "belongings",
+        "technology"
+      ],
+      "example": {
+        "ko": "이 컴퓨터는 제 거 아니에요.",
+        "en": "This computer isn't mine."
+      }
+    },
+    {
+      "id": "w0071",
+      "hangul": "일",
+      "english": "one (Sino-Korean number; 일 also means 'day' in dates and 'work')",
+      "pos": "number",
+      "krdict_grade": "초급",
+      "importance_rank": 71,
+      "topic_tags": [
+        "numbers",
+        "phone"
+      ],
+      "example": {
+        "ko": "공일공 일오일오 칠일칠일이에요.",
+        "en": "It's 010-1515-7171."
+      }
+    },
+    {
+      "id": "w0072",
+      "hangul": "이",
+      "english": "two (Sino-Korean number; not the word 이 'this')",
+      "pos": "number",
+      "krdict_grade": "초급",
+      "importance_rank": 72,
+      "topic_tags": [
+        "numbers",
+        "money"
+      ],
+      "example": {
+        "ko": "물은 이천 원이에요.",
+        "en": "The water is 2,000 won."
+      }
+    },
+    {
+      "id": "w0073",
+      "hangul": "삼",
+      "english": "three (Sino-Korean)",
+      "pos": "number",
+      "krdict_grade": "초급",
+      "importance_rank": 73,
+      "topic_tags": [
+        "numbers",
+        "money"
+      ],
+      "example": {
+        "ko": "삼천 원이에요? 네, 맞아요.",
+        "en": "Is it 3,000 won? Yes, that's right."
+      }
+    },
+    {
+      "id": "w0074",
+      "hangul": "사",
+      "english": "four (Sino-Korean)",
+      "pos": "number",
+      "krdict_grade": "초급",
+      "importance_rank": 74,
+      "topic_tags": [
+        "numbers",
+        "money"
+      ],
+      "example": {
+        "ko": "빵은 사천 원이에요.",
+        "en": "The bread is 4,000 won."
+      }
+    },
+    {
+      "id": "w0075",
+      "hangul": "오",
+      "english": "five (Sino-Korean)",
+      "pos": "number",
+      "krdict_grade": "초급",
+      "importance_rank": 75,
+      "topic_tags": [
+        "numbers",
+        "money"
+      ],
+      "example": {
+        "ko": "커피는 오천 원이에요.",
+        "en": "The coffee is 5,000 won."
+      }
+    },
+    {
+      "id": "w0076",
+      "hangul": "육",
+      "english": "six (Sino-Korean)",
+      "pos": "number",
+      "krdict_grade": "초급",
+      "importance_rank": 76,
+      "topic_tags": [
+        "numbers",
+        "money"
+      ],
+      "example": {
+        "ko": "육천 원이에요. 감사합니다.",
+        "en": "That's 6,000 won. Thank you."
+      }
+    },
+    {
+      "id": "w0077",
+      "hangul": "칠",
+      "english": "seven (Sino-Korean)",
+      "pos": "number",
+      "krdict_grade": "초급",
+      "importance_rank": 77,
+      "topic_tags": [
+        "numbers",
+        "money"
+      ],
+      "example": {
+        "ko": "이 책은 칠천 원이에요.",
+        "en": "This book is 7,000 won."
+      }
+    },
+    {
+      "id": "w0078",
+      "hangul": "팔",
+      "english": "eight (Sino-Korean)",
+      "pos": "number",
+      "krdict_grade": "초급",
+      "importance_rank": 78,
+      "topic_tags": [
+        "numbers",
+        "money",
+        "shopping"
+      ],
+      "example": {
+        "ko": "이 가방 팔만 원이에요? 비싸요!",
+        "en": "This bag is 80,000 won? That's expensive!"
+      }
+    },
+    {
+      "id": "w0079",
+      "hangul": "구",
+      "english": "nine (Sino-Korean)",
+      "pos": "number",
+      "krdict_grade": "초급",
+      "importance_rank": 79,
+      "topic_tags": [
+        "numbers",
+        "money"
+      ],
+      "example": {
+        "ko": "시계는 구만 원이에요.",
+        "en": "The watch is 90,000 won."
+      }
+    },
+    {
+      "id": "w0080",
+      "hangul": "십",
+      "english": "ten (Sino-Korean)",
+      "pos": "number",
+      "krdict_grade": "초급",
+      "importance_rank": 80,
+      "topic_tags": [
+        "numbers",
+        "money"
+      ],
+      "example": {
+        "ko": "십만 원이에요? 아니요, 만 원이에요.",
+        "en": "100,000 won? No, it's 10,000 won."
+      }
+    },
+    {
+      "id": "w0081",
+      "hangul": "원",
+      "english": "won (Korean money)",
+      "pos": "counter",
+      "krdict_grade": "초급",
+      "importance_rank": 81,
+      "topic_tags": [
+        "money",
+        "shopping"
+      ],
+      "example": {
+        "ko": "얼마예요? 오천오백 원이에요.",
+        "en": "How much is it? It's 5,500 won."
+      }
+    },
+    {
+      "id": "w0082",
+      "hangul": "백",
+      "english": "hundred",
+      "pos": "number",
+      "krdict_grade": "초급",
+      "importance_rank": 82,
+      "topic_tags": [
+        "numbers",
+        "money"
+      ],
+      "example": {
+        "ko": "물은 구백 원이에요.",
+        "en": "The water is 900 won."
+      }
+    },
+    {
+      "id": "w0083",
+      "hangul": "천",
+      "english": "thousand",
+      "pos": "number",
+      "krdict_grade": "초급",
+      "importance_rank": 83,
+      "topic_tags": [
+        "numbers",
+        "money"
+      ],
+      "example": {
+        "ko": "이거 천 원이에요.",
+        "en": "This is 1,000 won."
+      }
+    },
+    {
+      "id": "w0084",
+      "hangul": "만",
+      "english": "ten thousand",
+      "pos": "number",
+      "krdict_grade": "초급",
+      "importance_rank": 84,
+      "topic_tags": [
+        "numbers",
+        "money"
+      ],
+      "example": {
+        "ko": "이 시계 만 원이에요?",
+        "en": "Is this watch 10,000 won?"
+      }
+    },
+    {
+      "id": "w0085",
+      "hangul": "전화번호",
+      "english": "phone number",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 85,
+      "topic_tags": [
+        "phone",
+        "self-introduction",
+        "numbers"
+      ],
+      "example": {
+        "ko": "전화번호가 뭐예요?",
+        "en": "What's your phone number?"
+      }
+    },
+    {
+      "id": "w0086",
+      "hangul": "몇",
+      "english": "how many; what (number)",
+      "pos": "determiner",
+      "krdict_grade": "초급",
+      "importance_rank": 86,
+      "topic_tags": [
+        "questions",
+        "numbers"
+      ],
+      "example": {
+        "ko": "전화번호가 몇 번이에요?",
+        "en": "What's your phone number?"
+      }
+    },
+    {
+      "id": "w0087",
+      "hangul": "하나",
+      "english": "one (native)",
+      "pos": "number",
+      "krdict_grade": "초급",
+      "importance_rank": 87,
+      "topic_tags": [
+        "numbers",
+        "counting"
+      ],
+      "example": {
+        "ko": "빵 하나 주세요.",
+        "en": "One bread roll, please."
+      }
+    },
+    {
+      "id": "w0088",
+      "hangul": "둘",
+      "english": "two (native)",
+      "pos": "number",
+      "krdict_grade": "초급",
+      "importance_rank": 88,
+      "topic_tags": [
+        "numbers",
+        "counting"
+      ],
+      "example": {
+        "ko": "우리는 둘이에요.",
+        "en": "There are two of us."
+      }
+    },
+    {
+      "id": "w0089",
+      "hangul": "셋",
+      "english": "three (native; 세 before a counter)",
+      "pos": "number",
+      "krdict_grade": "초급",
+      "importance_rank": 89,
+      "topic_tags": [
+        "numbers",
+        "counting",
+        "cafe"
+      ],
+      "example": {
+        "ko": "물 세 잔 주세요.",
+        "en": "Three glasses of water, please."
+      }
+    },
+    {
+      "id": "w0090",
+      "hangul": "넷",
+      "english": "four (native; 네 before a counter)",
+      "pos": "number",
+      "krdict_grade": "초급",
+      "importance_rank": 90,
+      "topic_tags": [
+        "numbers",
+        "counting",
+        "restaurant"
+      ],
+      "example": {
+        "ko": "물 네 잔 주세요.",
+        "en": "Four glasses of water, please."
+      }
+    },
+    {
+      "id": "w0091",
+      "hangul": "다섯",
+      "english": "five (native)",
+      "pos": "number",
+      "krdict_grade": "초급",
+      "importance_rank": 91,
+      "topic_tags": [
+        "numbers",
+        "counting"
+      ],
+      "example": {
+        "ko": "만두 다섯 개 주세요.",
+        "en": "Five dumplings, please."
+      }
+    },
+    {
+      "id": "w0092",
+      "hangul": "개",
+      "english": "counter for things",
+      "pos": "counter",
+      "krdict_grade": "초급",
+      "importance_rank": 92,
+      "topic_tags": [
+        "counters",
+        "shopping"
+      ],
+      "example": {
+        "ko": "빵 두 개랑 물 주세요.",
+        "en": "Two bread rolls and water, please."
+      }
+    },
+    {
+      "id": "w0093",
+      "hangul": "잔",
+      "english": "counter for cups and glasses",
+      "pos": "counter",
+      "krdict_grade": "초급",
+      "importance_rank": 93,
+      "topic_tags": [
+        "counters",
+        "cafe",
+        "drinks"
+      ],
+      "example": {
+        "ko": "차 한 잔 주세요.",
+        "en": "A cup of tea, please."
+      }
+    },
+    {
+      "id": "w0094",
+      "hangul": "살",
+      "english": "years old (counter for age: 서른 살; not the verb 살다 'to live')",
+      "pos": "counter",
+      "krdict_grade": "초급",
+      "importance_rank": 94,
+      "topic_tags": [
+        "counters",
+        "age",
+        "self-introduction"
+      ],
+      "example": {
+        "ko": "민수 씨는 몇 살이에요?",
+        "en": "How old are you, 민수?"
+      }
+    },
+    {
+      "id": "w0095",
+      "hangul": "나이",
+      "english": "age",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 95,
+      "topic_tags": [
+        "age",
+        "self-introduction"
+      ],
+      "example": {
+        "ko": "나이가 몇 살이에요? — 아홉 살이에요.",
+        "en": "How old are you? — I'm nine."
+      }
+    },
+    {
+      "id": "w0096",
+      "hangul": "여섯",
+      "english": "six (native)",
+      "pos": "number",
+      "krdict_grade": "초급",
+      "importance_rank": 96,
+      "topic_tags": [
+        "numbers",
+        "counting",
+        "cafe"
+      ],
+      "example": {
+        "ko": "커피 여섯 잔 주세요.",
+        "en": "Six coffees, please."
+      }
+    },
+    {
+      "id": "w0097",
+      "hangul": "일곱",
+      "english": "seven (native)",
+      "pos": "number",
+      "krdict_grade": "초급",
+      "importance_rank": 97,
+      "topic_tags": [
+        "numbers",
+        "counting"
+      ],
+      "example": {
+        "ko": "커피 일곱 잔이에요? 네, 맞아요.",
+        "en": "Seven coffees? Yes, that's right."
+      }
+    },
+    {
+      "id": "w0098",
+      "hangul": "여덟",
+      "english": "eight (native)",
+      "pos": "number",
+      "krdict_grade": "초급",
+      "importance_rank": 98,
+      "topic_tags": [
+        "numbers",
+        "counting"
+      ],
+      "example": {
+        "ko": "빵 여덟 개 주세요.",
+        "en": "Eight bread rolls, please."
+      }
+    },
+    {
+      "id": "w0099",
+      "hangul": "아홉",
+      "english": "nine (native)",
+      "pos": "number",
+      "krdict_grade": "초급",
+      "importance_rank": 99,
+      "topic_tags": [
+        "numbers",
+        "counting",
+        "age"
+      ],
+      "example": {
+        "ko": "제 친구 아이는 아홉 살이에요.",
+        "en": "My friend's child is nine."
+      }
+    },
+    {
+      "id": "w0100",
+      "hangul": "열",
+      "english": "ten (native)",
+      "pos": "number",
+      "krdict_grade": "초급",
+      "importance_rank": 100,
+      "topic_tags": [
+        "numbers",
+        "counting"
+      ],
+      "example": {
+        "ko": "만두 열 개 주세요.",
+        "en": "Ten dumplings, please."
+      }
+    },
+    {
+      "id": "w0101",
+      "hangul": "열하나",
+      "english": "eleven (native; 열한 before a counter)",
+      "pos": "number",
+      "krdict_grade": "초급",
+      "importance_rank": 101,
+      "topic_tags": [
+        "numbers",
+        "counting"
+      ],
+      "example": {
+        "ko": "커피 열한 잔 주세요.",
+        "en": "Eleven coffees, please."
+      }
+    },
+    {
+      "id": "w0102",
+      "hangul": "열둘",
+      "english": "twelve (native; 열두 before a counter)",
+      "pos": "number",
+      "krdict_grade": "초급",
+      "importance_rank": 102,
+      "topic_tags": [
+        "numbers",
+        "counting"
+      ],
+      "example": {
+        "ko": "아이가 열두 살이에요.",
+        "en": "The child is twelve."
+      }
+    },
+    {
+      "id": "w0103",
+      "hangul": "있다",
+      "english": "to have; to be there (있어요)",
+      "pos": "adjective",
+      "krdict_grade": "초급",
+      "importance_rank": 103,
+      "topic_tags": [
+        "possession",
+        "existence"
+      ],
+      "example": {
+        "ko": "핸드폰 있어요?",
+        "en": "Do you have a phone?"
+      },
+      "polite_form": "있어요"
+    },
+    {
+      "id": "w0104",
+      "hangul": "없다",
+      "english": "to not have; to not be there (없어요)",
+      "pos": "adjective",
+      "krdict_grade": "초급",
+      "importance_rank": 104,
+      "topic_tags": [
+        "possession",
+        "existence"
+      ],
+      "example": {
+        "ko": "미안해요, 돈이 없어요.",
+        "en": "Sorry, I don't have any money."
+      },
+      "polite_form": "없어요"
+    },
+    {
+      "id": "w0105",
+      "hangul": "가족",
+      "english": "family",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 105,
+      "topic_tags": [
+        "family"
+      ],
+      "example": {
+        "ko": "가족이 몇 명이에요?",
+        "en": "How many people are in your family?"
+      }
+    },
+    {
+      "id": "w0106",
+      "hangul": "부모님",
+      "english": "parents",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 106,
+      "topic_tags": [
+        "family"
+      ],
+      "example": {
+        "ko": "부모님은 한국 사람이에요.",
+        "en": "My parents are Korean."
+      }
+    },
+    {
+      "id": "w0107",
+      "hangul": "엄마",
+      "english": "mum (어머니 = mother, more respectful)",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 107,
+      "topic_tags": [
+        "family"
+      ],
+      "example": {
+        "ko": "우리 엄마는 선생님이에요.",
+        "en": "My mum is a teacher."
+      }
+    },
+    {
+      "id": "w0108",
+      "hangul": "아빠",
+      "english": "dad (아버지 = father, more respectful)",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 108,
+      "topic_tags": [
+        "family"
+      ],
+      "example": {
+        "ko": "아빠는 회사원이에요.",
+        "en": "My dad is an office worker."
+      }
+    },
+    {
+      "id": "w0109",
+      "hangul": "동생",
+      "english": "younger brother or sister",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 109,
+      "topic_tags": [
+        "family"
+      ],
+      "example": {
+        "ko": "동생 있어요? 네, 한 명 있어요.",
+        "en": "Do you have a younger sibling? Yes, one."
+      }
+    },
+    {
+      "id": "w0110",
+      "hangul": "형",
+      "english": "older brother (said by a male)",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 110,
+      "topic_tags": [
+        "family"
+      ],
+      "example": {
+        "ko": "저는 형이 두 명 있어요.",
+        "en": "I have two older brothers."
+      }
+    },
+    {
+      "id": "w0111",
+      "hangul": "누나",
+      "english": "older sister (said by a male)",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 111,
+      "topic_tags": [
+        "family"
+      ],
+      "example": {
+        "ko": "누나는 서른 살이에요.",
+        "en": "My older sister is thirty."
+      }
+    },
+    {
+      "id": "w0112",
+      "hangul": "남편",
+      "english": "husband",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 112,
+      "topic_tags": [
+        "family"
+      ],
+      "example": {
+        "ko": "제 남편도 회사원이에요.",
+        "en": "My husband is an office worker too."
+      }
+    },
+    {
+      "id": "w0113",
+      "hangul": "아내",
+      "english": "wife",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 113,
+      "topic_tags": [
+        "family"
+      ],
+      "example": {
+        "ko": "제 아내는 한국 사람이에요.",
+        "en": "My wife is Korean."
+      }
+    },
+    {
+      "id": "w0114",
+      "hangul": "결혼하다",
+      "english": "to marry, to get married (결혼했어요 = I am married)",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 114,
+      "topic_tags": [
+        "family",
+        "relationships"
+      ],
+      "example": {
+        "ko": "형은 결혼했어요. 아이도 있어요.",
+        "en": "My older brother is married. He has a child too."
+      },
+      "polite_form": "결혼해요"
+    },
+    {
+      "id": "w0115",
+      "hangul": "명",
+      "english": "counter for people",
+      "pos": "counter",
+      "krdict_grade": "초급",
+      "importance_rank": 115,
+      "topic_tags": [
+        "counters",
+        "people",
+        "restaurant"
+      ],
+      "example": {
+        "ko": "가족이 몇 명이에요? — 네 명이에요.",
+        "en": "How many are in your family? — Four."
+      }
+    },
+    {
+      "id": "w0116",
+      "hangul": "스물",
+      "english": "twenty (native; 스무 살 = 20 years old)",
+      "pos": "number",
+      "krdict_grade": "초급",
+      "importance_rank": 116,
+      "topic_tags": [
+        "numbers",
+        "age"
+      ],
+      "example": {
+        "ko": "제 동생은 스무 살이에요.",
+        "en": "My younger sibling is twenty."
+      }
+    },
+    {
+      "id": "w0117",
+      "hangul": "서른",
+      "english": "thirty (native)",
+      "pos": "number",
+      "krdict_grade": "초급",
+      "importance_rank": 117,
+      "topic_tags": [
+        "numbers",
+        "age"
+      ],
+      "example": {
+        "ko": "저는 서른한 살이에요.",
+        "en": "I'm thirty-one."
+      }
+    },
+    {
+      "id": "w0118",
+      "hangul": "마흔",
+      "english": "forty (native)",
+      "pos": "number",
+      "krdict_grade": "초급",
+      "importance_rank": 118,
+      "topic_tags": [
+        "numbers",
+        "age"
+      ],
+      "example": {
+        "ko": "아빠는 마흔다섯 살이에요.",
+        "en": "My dad is forty-five."
+      }
+    },
+    {
+      "id": "w0119",
+      "hangul": "어디",
+      "english": "where",
+      "pos": "pronoun",
+      "krdict_grade": "초급",
+      "importance_rank": 119,
+      "topic_tags": [
+        "question words",
+        "location"
+      ],
+      "example": {
+        "ko": "핸드폰이 어디에 있어요?",
+        "en": "Where is the phone?"
+      }
+    },
+    {
+      "id": "w0120",
+      "hangul": "여기",
+      "english": "here",
+      "pos": "pronoun",
+      "krdict_grade": "초급",
+      "importance_rank": 120,
+      "topic_tags": [
+        "location"
+      ],
+      "example": {
+        "ko": "우산이 여기 있어요.",
+        "en": "The umbrella is here."
+      }
+    },
+    {
+      "id": "w0121",
+      "hangul": "거기",
+      "english": "there (near you, or just mentioned)",
+      "pos": "pronoun",
+      "krdict_grade": "초급",
+      "importance_rank": 121,
+      "topic_tags": [
+        "location"
+      ],
+      "example": {
+        "ko": "거기에 제 가방이 있어요?",
+        "en": "Is my bag there?"
+      }
+    },
+    {
+      "id": "w0122",
+      "hangul": "저기",
+      "english": "over there",
+      "pos": "pronoun",
+      "krdict_grade": "초급",
+      "importance_rank": 122,
+      "topic_tags": [
+        "location"
+      ],
+      "example": {
+        "ko": "화장실은 저기에 있어요.",
+        "en": "The toilet is over there."
+      }
+    },
+    {
+      "id": "w0123",
+      "hangul": "집",
+      "english": "home; house",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 123,
+      "topic_tags": [
+        "places",
+        "home"
+      ],
+      "example": {
+        "ko": "엄마는 집에 있어요.",
+        "en": "Mom is at home."
+      }
+    },
+    {
+      "id": "w0124",
+      "hangul": "화장실",
+      "english": "toilet, restroom",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 124,
+      "topic_tags": [
+        "places",
+        "survival"
+      ],
+      "example": {
+        "ko": "저기요, 화장실 어디에 있어요?",
+        "en": "Excuse me, where is the toilet?"
+      }
+    },
+    {
+      "id": "w0125",
+      "hangul": "앞",
+      "english": "front; in front of",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 125,
+      "topic_tags": [
+        "position",
+        "location"
+      ],
+      "example": {
+        "ko": "역 앞에 편의점이 있어요.",
+        "en": "There is a convenience store in front of the station."
+      }
+    },
+    {
+      "id": "w0126",
+      "hangul": "옆",
+      "english": "side; next to",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 126,
+      "topic_tags": [
+        "position",
+        "location"
+      ],
+      "example": {
+        "ko": "제 핸드폰은 컴퓨터 옆에 있어요.",
+        "en": "My phone is next to the computer."
+      }
+    },
+    {
+      "id": "w0127",
+      "hangul": "안",
+      "english": "inside (place word: 집 안에; not the negation 안 'not')",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 127,
+      "topic_tags": [
+        "position",
+        "location"
+      ],
+      "example": {
+        "ko": "아이는 집 안에 있어요.",
+        "en": "The child is inside the house."
+      }
+    },
+    {
+      "id": "w0128",
+      "hangul": "밖",
+      "english": "outside",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 128,
+      "topic_tags": [
+        "position",
+        "location"
+      ],
+      "example": {
+        "ko": "친구가 밖에 있어요.",
+        "en": "My friend is outside."
+      }
+    },
+    {
+      "id": "w0129",
+      "hangul": "위",
+      "english": "top; on, above",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 129,
+      "topic_tags": [
+        "position",
+        "location"
+      ],
+      "example": {
+        "ko": "책이 컴퓨터 위에 있어요.",
+        "en": "The book is on the computer."
+      }
+    },
+    {
+      "id": "w0130",
+      "hangul": "뒤",
+      "english": "back; behind",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 130,
+      "topic_tags": [
+        "position",
+        "location"
+      ],
+      "example": {
+        "ko": "화장실은 편의점 뒤에 있어요.",
+        "en": "The toilet is behind the convenience store."
+      }
+    },
+    {
+      "id": "w0131",
+      "hangul": "아래",
+      "english": "bottom; under, below",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 131,
+      "topic_tags": [
+        "position",
+        "location"
+      ],
+      "example": {
+        "ko": "핸드폰이 옷 아래에 있어요.",
+        "en": "The phone is under the clothes."
+      }
+    },
+    {
+      "id": "w0132",
+      "hangul": "근처",
+      "english": "nearby; the area around",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 132,
+      "topic_tags": [
+        "location",
+        "places"
+      ],
+      "example": {
+        "ko": "집 근처에 편의점이 있어요?",
+        "en": "Is there a convenience store near your home?"
+      }
+    },
+    {
+      "id": "w0133",
+      "hangul": "편의점",
+      "english": "convenience store",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 133,
+      "topic_tags": [
+        "places",
+        "shopping"
+      ],
+      "example": {
+        "ko": "역 안에 편의점이 있어요.",
+        "en": "There is a convenience store inside the station."
+      }
+    },
+    {
+      "id": "w0134",
+      "hangul": "역",
+      "english": "(train or subway) station",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 134,
+      "topic_tags": [
+        "places",
+        "transport"
+      ],
+      "example": {
+        "ko": "회사는 역 근처에 있어요.",
+        "en": "The office is near the station."
+      }
+    },
+    {
+      "id": "w0135",
+      "hangul": "하다",
+      "english": "to do",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 135,
+      "topic_tags": [
+        "daily life",
+        "basic verbs"
+      ],
+      "example": {
+        "ko": "오늘 뭐 해요?",
+        "en": "What are you doing today?"
+      },
+      "polite_form": "해요"
+    },
+    {
+      "id": "w0136",
+      "hangul": "가다",
+      "english": "to go",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 136,
+      "topic_tags": [
+        "movement",
+        "basic verbs"
+      ],
+      "example": {
+        "ko": "지금 어디 가요?",
+        "en": "Where are you going now?"
+      },
+      "polite_form": "가요"
+    },
+    {
+      "id": "w0137",
+      "hangul": "오다",
+      "english": "to come",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 137,
+      "topic_tags": [
+        "movement",
+        "basic verbs"
+      ],
+      "example": {
+        "ko": "친구가 오늘 와요.",
+        "en": "My friend is coming today."
+      },
+      "polite_form": "와요"
+    },
+    {
+      "id": "w0138",
+      "hangul": "먹다",
+      "english": "to eat",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 138,
+      "topic_tags": [
+        "food",
+        "basic verbs"
+      ],
+      "example": {
+        "ko": "오늘 뭐 먹어요?",
+        "en": "What are we eating today?"
+      },
+      "polite_form": "먹어요"
+    },
+    {
+      "id": "w0139",
+      "hangul": "마시다",
+      "english": "to drink",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 139,
+      "topic_tags": [
+        "food",
+        "basic verbs"
+      ],
+      "example": {
+        "ko": "저는 커피 마셔요.",
+        "en": "I'm drinking coffee."
+      },
+      "polite_form": "마셔요"
+    },
+    {
+      "id": "w0140",
+      "hangul": "지금",
+      "english": "now",
+      "pos": "adverb",
+      "krdict_grade": "초급",
+      "importance_rank": 140,
+      "topic_tags": [
+        "time"
+      ],
+      "example": {
+        "ko": "지금 집에 있어요.",
+        "en": "I'm at home now."
+      }
+    },
+    {
+      "id": "w0141",
+      "hangul": "오늘",
+      "english": "today",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 141,
+      "topic_tags": [
+        "time"
+      ],
+      "example": {
+        "ko": "오늘 시간 있어요?",
+        "en": "Do you have time today?"
+      }
+    },
+    {
+      "id": "w0142",
+      "hangul": "보다",
+      "english": "to see, to look at, to watch (verb; not the particle 보다 'than')",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 142,
+      "topic_tags": [
+        "basic verbs",
+        "hobbies"
+      ],
+      "example": {
+        "ko": "지금 뭐 봐요?",
+        "en": "What are you watching now?"
+      },
+      "polite_form": "봐요"
+    },
+    {
+      "id": "w0143",
+      "hangul": "내일",
+      "english": "tomorrow",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 143,
+      "topic_tags": [
+        "time"
+      ],
+      "example": {
+        "ko": "내일 또 봐요!",
+        "en": "See you again tomorrow!"
+      }
+    },
+    {
+      "id": "w0144",
+      "hangul": "시간",
+      "english": "time; hour (한 시간 = one hour)",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 144,
+      "topic_tags": [
+        "time",
+        "daily life"
+      ],
+      "example": {
+        "ko": "미안해요, 지금 시간 없어요.",
+        "en": "Sorry, I don't have time right now."
+      }
+    },
+    {
+      "id": "w0145",
+      "hangul": "알다",
+      "english": "to know",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 145,
+      "topic_tags": [
+        "basic verbs",
+        "communication"
+      ],
+      "example": {
+        "ko": "저 사람 알아요?",
+        "en": "Do you know that person?"
+      },
+      "polite_form": "알아요"
+    },
+    {
+      "id": "w0146",
+      "hangul": "모르다",
+      "english": "to not know (learn 몰라요 as a chunk; the 르 rule comes in u10)",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 146,
+      "topic_tags": [
+        "basic verbs",
+        "communication"
+      ],
+      "example": {
+        "ko": "미안해요. 저는 몰라요.",
+        "en": "Sorry. I don't know."
+      },
+      "polite_form": "몰라요"
+    },
+    {
+      "id": "w0147",
+      "hangul": "만나다",
+      "english": "to meet",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 147,
+      "topic_tags": [
+        "social",
+        "basic verbs"
+      ],
+      "example": {
+        "ko": "내일 친구 만나요.",
+        "en": "I'm meeting a friend tomorrow."
+      },
+      "polite_form": "만나요"
+    },
+    {
+      "id": "w0148",
+      "hangul": "자다",
+      "english": "to sleep",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 148,
+      "topic_tags": [
+        "daily life",
+        "basic verbs"
+      ],
+      "example": {
+        "ko": "동생은 지금 자요.",
+        "en": "My younger sibling is sleeping now."
+      },
+      "polite_form": "자요"
+    },
+    {
+      "id": "w0149",
+      "hangul": "일하다",
+      "english": "to work",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 149,
+      "topic_tags": [
+        "work",
+        "daily life"
+      ],
+      "example": {
+        "ko": "엄마는 내일 일해요.",
+        "en": "Mom works tomorrow."
+      },
+      "polite_form": "일해요"
+    },
+    {
+      "id": "w0150",
+      "hangul": "공부하다",
+      "english": "to study",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 150,
+      "topic_tags": [
+        "study",
+        "daily life"
+      ],
+      "example": {
+        "ko": "저는 한국어 공부해요.",
+        "en": "I study Korean."
+      },
+      "polite_form": "공부해요"
+    },
+    {
+      "id": "w0151",
+      "hangul": "좋다",
+      "english": "to be good; to like (the thing liked takes 이/가)",
+      "pos": "adjective",
+      "krdict_grade": "초급",
+      "importance_rank": 151,
+      "topic_tags": [
+        "opinions",
+        "feelings"
+      ],
+      "example": {
+        "ko": "이 우산 좋아요.",
+        "en": "This umbrella is good."
+      },
+      "polite_form": "좋아요"
+    },
+    {
+      "id": "w0152",
+      "hangul": "싫다",
+      "english": "to be unpleasant; to not like, to not want",
+      "pos": "adjective",
+      "krdict_grade": "초급",
+      "importance_rank": 152,
+      "topic_tags": [
+        "opinions",
+        "feelings"
+      ],
+      "example": {
+        "ko": "아니요, 저는 싫어요.",
+        "en": "No, I don't want to."
+      },
+      "polite_form": "싫어요"
+    },
+    {
+      "id": "w0153",
+      "hangul": "나쁘다",
+      "english": "to be bad",
+      "pos": "adjective",
+      "krdict_grade": "초급",
+      "importance_rank": 153,
+      "topic_tags": [
+        "describing",
+        "opinions"
+      ],
+      "example": {
+        "ko": "그 사람은 나쁜 사람이 아니에요.",
+        "en": "He isn't a bad person."
+      },
+      "polite_form": "나빠요"
+    },
+    {
+      "id": "w0154",
+      "hangul": "너무",
+      "english": "too, overly; in speech also 'so, really' (너무 좋아요)",
+      "pos": "adverb",
+      "krdict_grade": "초급",
+      "importance_rank": 154,
+      "topic_tags": [
+        "degree",
+        "opinions"
+      ],
+      "example": {
+        "ko": "이 옷 너무 비싸요.",
+        "en": "These clothes are too expensive."
+      }
+    },
+    {
+      "id": "w0155",
+      "hangul": "진짜",
+      "english": "really, truly (very common in speech, a bit casual; 정말 is more neutral)",
+      "pos": "adverb",
+      "krdict_grade": "초급",
+      "importance_rank": 155,
+      "topic_tags": [
+        "degree",
+        "opinions"
+      ],
+      "example": {
+        "ko": "이 커피 진짜 맛있어요.",
+        "en": "This coffee is really good."
+      }
+    },
+    {
+      "id": "w0156",
+      "hangul": "정말",
+      "english": "really, truly (neutral; 진짜 means the same but sounds more casual)",
+      "pos": "adverb",
+      "krdict_grade": "초급",
+      "importance_rank": 156,
+      "topic_tags": [
+        "degree",
+        "opinions"
+      ],
+      "example": {
+        "ko": "정말 고마워요.",
+        "en": "Thank you so much."
+      }
+    },
+    {
+      "id": "w0157",
+      "hangul": "바쁘다",
+      "english": "to be busy",
+      "pos": "adjective",
+      "krdict_grade": "초급",
+      "importance_rank": 157,
+      "topic_tags": [
+        "feelings",
+        "daily life"
+      ],
+      "example": {
+        "ko": "저는 오늘 너무 바빠요.",
+        "en": "I'm so busy today."
+      },
+      "polite_form": "바빠요"
+    },
+    {
+      "id": "w0158",
+      "hangul": "피곤하다",
+      "english": "to be tired",
+      "pos": "adjective",
+      "krdict_grade": "초급",
+      "importance_rank": 158,
+      "topic_tags": [
+        "feelings",
+        "health"
+      ],
+      "example": {
+        "ko": "지금 조금 피곤해요.",
+        "en": "I'm a little tired now."
+      },
+      "polite_form": "피곤해요"
+    },
+    {
+      "id": "w0159",
+      "hangul": "배고프다",
+      "english": "to be hungry",
+      "pos": "adjective",
+      "krdict_grade": "초급",
+      "importance_rank": 159,
+      "topic_tags": [
+        "feelings",
+        "food"
+      ],
+      "example": {
+        "ko": "엄마, 배고파요!",
+        "en": "Mom, I'm hungry!"
+      },
+      "polite_form": "배고파요"
+    },
+    {
+      "id": "w0160",
+      "hangul": "배부르다",
+      "english": "to be full (after eating)",
+      "pos": "adjective",
+      "krdict_grade": "초급",
+      "importance_rank": 160,
+      "topic_tags": [
+        "feelings",
+        "food"
+      ],
+      "example": {
+        "ko": "아니요, 괜찮아요. 배불러요.",
+        "en": "No, I'm fine. I'm full."
+      },
+      "polite_form": "배불러요"
+    },
+    {
+      "id": "w0161",
+      "hangul": "아프다",
+      "english": "to be sick; to hurt",
+      "pos": "adjective",
+      "krdict_grade": "초급",
+      "importance_rank": 161,
+      "topic_tags": [
+        "health",
+        "feelings"
+      ],
+      "example": {
+        "ko": "동생이 오늘 아파요.",
+        "en": "My younger sibling is sick today."
+      },
+      "polite_form": "아파요"
+    },
+    {
+      "id": "w0162",
+      "hangul": "조금",
+      "english": "a little (full form; 좀 is the short spoken form)",
+      "pos": "adverb",
+      "krdict_grade": "초급",
+      "importance_rank": 162,
+      "topic_tags": [
+        "degree"
+      ],
+      "example": {
+        "ko": "한국어 조금 알아요.",
+        "en": "I know a little Korean."
+      }
+    },
+    {
+      "id": "w0163",
+      "hangul": "재미있다",
+      "english": "to be fun, interesting",
+      "pos": "adjective",
+      "krdict_grade": "초급",
+      "importance_rank": 163,
+      "topic_tags": [
+        "opinions",
+        "hobbies"
+      ],
+      "example": {
+        "ko": "한국어 공부 재미있어요.",
+        "en": "Studying Korean is fun."
+      },
+      "polite_form": "재미있어요"
+    },
+    {
+      "id": "w0164",
+      "hangul": "많다",
+      "english": "to be many, a lot",
+      "pos": "adjective",
+      "krdict_grade": "초급",
+      "importance_rank": 164,
+      "topic_tags": [
+        "quantity",
+        "description"
+      ],
+      "example": {
+        "ko": "사람이 진짜 많아요.",
+        "en": "There are really a lot of people."
+      },
+      "polite_form": "많아요"
+    },
+    {
+      "id": "w0165",
+      "hangul": "싸다",
+      "english": "to be cheap",
+      "pos": "adjective",
+      "krdict_grade": "초급",
+      "importance_rank": 165,
+      "topic_tags": [
+        "shopping",
+        "description"
+      ],
+      "example": {
+        "ko": "편의점 커피 싸요.",
+        "en": "Convenience store coffee is cheap."
+      },
+      "polite_form": "싸요"
+    },
+    {
+      "id": "w0166",
+      "hangul": "작다",
+      "english": "to be small",
+      "pos": "adjective",
+      "krdict_grade": "초급",
+      "importance_rank": 166,
+      "topic_tags": [
+        "description",
+        "size"
+      ],
+      "example": {
+        "ko": "이 핸드폰 너무 작아요.",
+        "en": "This phone is too small."
+      },
+      "polite_form": "작아요"
+    },
+    {
+      "id": "w0167",
+      "hangul": "좋아하다",
+      "english": "to like",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 167,
+      "topic_tags": [
+        "likes",
+        "hobbies"
+      ],
+      "example": {
+        "ko": "저는 커피를 진짜 좋아해요.",
+        "en": "I really like coffee."
+      },
+      "polite_form": "좋아해요"
+    },
+    {
+      "id": "w0168",
+      "hangul": "싫어하다",
+      "english": "to dislike",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 168,
+      "topic_tags": [
+        "likes",
+        "hobbies"
+      ],
+      "example": {
+        "ko": "동생은 우유를 싫어해요.",
+        "en": "My younger sibling dislikes milk."
+      },
+      "polite_form": "싫어해요"
+    },
+    {
+      "id": "w0169",
+      "hangul": "밥",
+      "english": "cooked rice; meal",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 169,
+      "topic_tags": [
+        "food",
+        "meals"
+      ],
+      "example": {
+        "ko": "배고파요? 밥 먹어요!",
+        "en": "Are you hungry? Let's eat!"
+      }
+    },
+    {
+      "id": "w0170",
+      "hangul": "음식",
+      "english": "food",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 170,
+      "topic_tags": [
+        "food"
+      ],
+      "example": {
+        "ko": "한국 음식 진짜 맛있어요.",
+        "en": "Korean food is really delicious."
+      }
+    },
+    {
+      "id": "w0171",
+      "hangul": "아침",
+      "english": "morning; breakfast (the early part of the day)",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 171,
+      "topic_tags": [
+        "meals",
+        "time"
+      ],
+      "example": {
+        "ko": "아침은 빵을 먹어요.",
+        "en": "For breakfast I eat bread."
+      }
+    },
+    {
+      "id": "w0172",
+      "hangul": "점심",
+      "english": "lunch; midday",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 172,
+      "topic_tags": [
+        "meals",
+        "time"
+      ],
+      "example": {
+        "ko": "오늘 점심 뭐 먹어요?",
+        "en": "What are we having for lunch today?"
+      }
+    },
+    {
+      "id": "w0173",
+      "hangul": "저녁",
+      "english": "evening; dinner",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 173,
+      "topic_tags": [
+        "meals",
+        "time"
+      ],
+      "example": {
+        "ko": "내일 저녁 시간 있어요?",
+        "en": "Are you free tomorrow evening?"
+      }
+    },
+    {
+      "id": "w0174",
+      "hangul": "잘 먹겠습니다",
+      "english": "thanks for the meal (said before you start eating)",
+      "pos": "expression",
+      "krdict_grade": "없음",
+      "importance_rank": 174,
+      "topic_tags": [
+        "meals",
+        "politeness"
+      ],
+      "example": {
+        "ko": "엄마, 잘 먹겠습니다!",
+        "en": "Thanks for the food, Mum!"
+      }
+    },
+    {
+      "id": "w0175",
+      "hangul": "잘 먹었습니다",
+      "english": "thanks for the meal (said after eating; the pair of 잘 먹겠습니다)",
+      "pos": "expression",
+      "krdict_grade": "없음",
+      "importance_rank": 175,
+      "topic_tags": [
+        "meals",
+        "politeness"
+      ],
+      "example": {
+        "ko": "선생님, 잘 먹었습니다!",
+        "en": "Thank you for the meal!"
+      }
+    },
+    {
+      "id": "w0176",
+      "hangul": "무슨",
+      "english": "what kind of; what",
+      "pos": "determiner",
+      "krdict_grade": "초급",
+      "importance_rank": 176,
+      "topic_tags": [
+        "question words"
+      ],
+      "example": {
+        "ko": "무슨 음식 좋아해요?",
+        "en": "What kind of food do you like?"
+      }
+    },
+    {
+      "id": "w0177",
+      "hangul": "말하다",
+      "english": "to speak, to say, to tell",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 177,
+      "topic_tags": [
+        "communication",
+        "basic verbs"
+      ],
+      "example": {
+        "ko": "괜찮아요. 말해요.",
+        "en": "It's okay. Tell me."
+      },
+      "polite_form": "말해요"
+    },
+    {
+      "id": "w0178",
+      "hangul": "사다",
+      "english": "to buy",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 178,
+      "topic_tags": [
+        "shopping",
+        "basic verbs"
+      ],
+      "example": {
+        "ko": "오늘은 제가 커피 사요.",
+        "en": "I'm buying the coffee today."
+      },
+      "polite_form": "사요"
+    },
+    {
+      "id": "w0179",
+      "hangul": "우유",
+      "english": "milk",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 179,
+      "topic_tags": [
+        "food",
+        "drinks"
+      ],
+      "example": {
+        "ko": "아이가 우유를 마셔요.",
+        "en": "The child is drinking milk."
+      }
+    },
+    {
+      "id": "w0180",
+      "hangul": "술",
+      "english": "alcohol, alcoholic drinks",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 180,
+      "topic_tags": [
+        "drinks",
+        "social"
+      ],
+      "example": {
+        "ko": "술 좋아해요?",
+        "en": "Do you like drinking?"
+      }
+    },
+    {
+      "id": "w0181",
+      "hangul": "영화",
+      "english": "film, movie",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 181,
+      "topic_tags": [
+        "hobbies",
+        "entertainment"
+      ],
+      "example": {
+        "ko": "무슨 영화 봐요?",
+        "en": "What movie are you watching?"
+      }
+    },
+    {
+      "id": "w0182",
+      "hangul": "음악",
+      "english": "music",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 182,
+      "topic_tags": [
+        "hobbies",
+        "entertainment"
+      ],
+      "example": {
+        "ko": "저는 한국 음악을 좋아해요.",
+        "en": "I like Korean music."
+      }
+    },
+    {
+      "id": "w0183",
+      "hangul": "회사",
+      "english": "company; office",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 183,
+      "topic_tags": [
+        "places",
+        "work"
+      ],
+      "example": {
+        "ko": "오늘 회사에 가요?",
+        "en": "Are you going to the office today?"
+      }
+    },
+    {
+      "id": "w0184",
+      "hangul": "학교",
+      "english": "school",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 184,
+      "topic_tags": [
+        "places",
+        "study"
+      ],
+      "example": {
+        "ko": "동생은 지금 학교에 있어요.",
+        "en": "My younger sibling is at school now."
+      }
+    },
+    {
+      "id": "w0185",
+      "hangul": "식당",
+      "english": "restaurant",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 185,
+      "topic_tags": [
+        "places",
+        "food"
+      ],
+      "example": {
+        "ko": "이 식당 진짜 맛있어요.",
+        "en": "The food at this restaurant is really good."
+      }
+    },
+    {
+      "id": "w0186",
+      "hangul": "카페",
+      "english": "café",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 186,
+      "topic_tags": [
+        "places",
+        "drinks"
+      ],
+      "example": {
+        "ko": "카페에서 커피를 마셔요.",
+        "en": "I drink coffee at a café."
+      }
+    },
+    {
+      "id": "w0187",
+      "hangul": "과일",
+      "english": "fruit",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 187,
+      "topic_tags": [
+        "food"
+      ],
+      "example": {
+        "ko": "과일이 너무 비싸요.",
+        "en": "Fruit is too expensive."
+      }
+    },
+    {
+      "id": "w0188",
+      "hangul": "마트",
+      "english": "supermarket",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 188,
+      "topic_tags": [
+        "places",
+        "shopping"
+      ],
+      "example": {
+        "ko": "마트에서 과일을 사요.",
+        "en": "I buy fruit at the supermarket."
+      }
+    },
+    {
+      "id": "w0189",
+      "hangul": "가게",
+      "english": "shop, store",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 189,
+      "topic_tags": [
+        "shopping",
+        "places"
+      ],
+      "example": {
+        "ko": "역 앞에 작은 가게가 있어요.",
+        "en": "There's a small shop in front of the station."
+      }
+    },
+    {
+      "id": "w0190",
+      "hangul": "병원",
+      "english": "hospital; doctor's clinic",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 190,
+      "topic_tags": [
+        "places",
+        "health"
+      ],
+      "example": {
+        "ko": "아파요? 병원에 가요.",
+        "en": "Are you sick? Go to the doctor."
+      }
+    },
+    {
+      "id": "w0191",
+      "hangul": "같이",
+      "english": "together",
+      "pos": "adverb",
+      "krdict_grade": "초급",
+      "importance_rank": 191,
+      "topic_tags": [
+        "social"
+      ],
+      "example": {
+        "ko": "우리 같이 밥 먹어요!",
+        "en": "Let's eat together!"
+      }
+    },
+    {
+      "id": "w0192",
+      "hangul": "혼자",
+      "english": "alone",
+      "pos": "adverb",
+      "krdict_grade": "초급",
+      "importance_rank": 192,
+      "topic_tags": [
+        "social"
+      ],
+      "example": {
+        "ko": "저는 혼자 영화를 봐요.",
+        "en": "I watch movies alone."
+      }
+    },
+    {
+      "id": "w0193",
+      "hangul": "왜",
+      "english": "why",
+      "pos": "adverb",
+      "krdict_grade": "초급",
+      "importance_rank": 193,
+      "topic_tags": [
+        "question words"
+      ],
+      "example": {
+        "ko": "왜 한국어 공부해요?",
+        "en": "Why do you study Korean?"
+      }
+    },
+    {
+      "id": "w0194",
+      "hangul": "살다",
+      "english": "to live",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 194,
+      "topic_tags": [
+        "home",
+        "daily life"
+      ],
+      "example": {
+        "ko": "가족은 한국에 살아요.",
+        "en": "My family lives in Korea."
+      },
+      "polite_form": "살아요"
+    },
+    {
+      "id": "w0195",
+      "hangul": "쉬다",
+      "english": "to rest; to take time off",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 195,
+      "topic_tags": [
+        "daily life",
+        "health"
+      ],
+      "example": {
+        "ko": "피곤해요? 조금 쉬어요.",
+        "en": "Are you tired? Rest a little."
+      },
+      "polite_form": "쉬어요"
+    },
+    {
+      "id": "w0196",
+      "hangul": "기다리다",
+      "english": "to wait",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 196,
+      "topic_tags": [
+        "daily life",
+        "social"
+      ],
+      "example": {
+        "ko": "역 앞에서 기다려요.",
+        "en": "I'll wait in front of the station."
+      },
+      "polite_form": "기다려요"
+    },
+    {
+      "id": "w0197",
+      "hangul": "운동하다",
+      "english": "to exercise",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 197,
+      "topic_tags": [
+        "hobbies",
+        "health"
+      ],
+      "example": {
+        "ko": "저는 친구하고 같이 운동해요.",
+        "en": "I exercise with a friend."
+      },
+      "polite_form": "운동해요"
+    },
+    {
+      "id": "w0198",
+      "hangul": "읽다",
+      "english": "to read",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 198,
+      "topic_tags": [
+        "study",
+        "hobbies"
+      ],
+      "example": {
+        "ko": "저는 한국어를 조금 읽어요.",
+        "en": "I read a little Korean."
+      },
+      "polite_form": "읽어요"
+    },
+    {
+      "id": "w0199",
+      "hangul": "시",
+      "english": "o'clock, hour",
+      "pos": "counter",
+      "krdict_grade": "초급",
+      "importance_rank": 199,
+      "topic_tags": [
+        "time",
+        "numbers"
+      ],
+      "example": {
+        "ko": "지금 몇 시예요?",
+        "en": "What time is it now?"
+      }
+    },
+    {
+      "id": "w0200",
+      "hangul": "분",
+      "english": "minute",
+      "pos": "counter",
+      "krdict_grade": "초급",
+      "importance_rank": 200,
+      "topic_tags": [
+        "time",
+        "numbers"
+      ],
+      "example": {
+        "ko": "지금 두 시 십 분이에요.",
+        "en": "It's ten past two now."
+      }
+    },
+    {
+      "id": "w0201",
+      "hangul": "반",
+      "english": "half (half past)",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 201,
+      "topic_tags": [
+        "time"
+      ],
+      "example": {
+        "ko": "세 시 반에 만나요.",
+        "en": "Let's meet at half past three."
+      }
+    },
+    {
+      "id": "w0202",
+      "hangul": "언제",
+      "english": "when",
+      "pos": "pronoun",
+      "krdict_grade": "초급",
+      "importance_rank": 202,
+      "topic_tags": [
+        "question words",
+        "time"
+      ],
+      "example": {
+        "ko": "언제 한국에 가요?",
+        "en": "When are you going to Korea?"
+      }
+    },
+    {
+      "id": "w0203",
+      "hangul": "주말",
+      "english": "weekend",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 203,
+      "topic_tags": [
+        "time",
+        "days"
+      ],
+      "example": {
+        "ko": "주말에 뭐 해요?",
+        "en": "What are you doing at the weekend?"
+      }
+    },
+    {
+      "id": "w0204",
+      "hangul": "동안",
+      "english": "for, during (a length of time: 한 시간 동안)",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 204,
+      "topic_tags": [
+        "time"
+      ],
+      "example": {
+        "ko": "한 시간 동안 공부해요.",
+        "en": "I study for an hour."
+      }
+    },
+    {
+      "id": "w0205",
+      "hangul": "오전",
+      "english": "a.m., morning (all of before noon; used with clock times: 오전 열 시)",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 205,
+      "topic_tags": [
+        "time"
+      ],
+      "example": {
+        "ko": "오전에는 회사에서 일해요.",
+        "en": "In the morning I work at the office."
+      }
+    },
+    {
+      "id": "w0206",
+      "hangul": "오후",
+      "english": "afternoon, p.m.",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 206,
+      "topic_tags": [
+        "time"
+      ],
+      "example": {
+        "ko": "오후 두 시에 병원에 가요.",
+        "en": "I'm going to the doctor at 2 p.m."
+      }
+    },
+    {
+      "id": "w0207",
+      "hangul": "밤",
+      "english": "night",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 207,
+      "topic_tags": [
+        "time"
+      ],
+      "example": {
+        "ko": "밤에 영화를 봐요.",
+        "en": "I watch a movie at night."
+      }
+    },
+    {
+      "id": "w0208",
+      "hangul": "월요일",
+      "english": "Monday",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 208,
+      "topic_tags": [
+        "days",
+        "time"
+      ],
+      "example": {
+        "ko": "월요일은 너무 바빠요.",
+        "en": "Mondays are so busy."
+      }
+    },
+    {
+      "id": "w0209",
+      "hangul": "화요일",
+      "english": "Tuesday",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 209,
+      "topic_tags": [
+        "days",
+        "time"
+      ],
+      "example": {
+        "ko": "화요일에 친구하고 운동해요.",
+        "en": "I exercise with a friend on Tuesday."
+      }
+    },
+    {
+      "id": "w0210",
+      "hangul": "수요일",
+      "english": "Wednesday",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 210,
+      "topic_tags": [
+        "days",
+        "time"
+      ],
+      "example": {
+        "ko": "수요일 저녁에 시간 있어요?",
+        "en": "Are you free on Wednesday evening?"
+      }
+    },
+    {
+      "id": "w0211",
+      "hangul": "목요일",
+      "english": "Thursday",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 211,
+      "topic_tags": [
+        "days",
+        "time"
+      ],
+      "example": {
+        "ko": "목요일에 회사에서 만나요.",
+        "en": "Let's meet at the office on Thursday."
+      }
+    },
+    {
+      "id": "w0212",
+      "hangul": "금요일",
+      "english": "Friday",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 212,
+      "topic_tags": [
+        "days",
+        "time"
+      ],
+      "example": {
+        "ko": "금요일 밤에 같이 술 마셔요!",
+        "en": "Let's have a drink together on Friday night!"
+      }
+    },
+    {
+      "id": "w0213",
+      "hangul": "토요일",
+      "english": "Saturday",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 213,
+      "topic_tags": [
+        "days",
+        "time"
+      ],
+      "example": {
+        "ko": "토요일 오전에 마트에 가요.",
+        "en": "I go to the supermarket on Saturday morning."
+      }
+    },
+    {
+      "id": "w0214",
+      "hangul": "일요일",
+      "english": "Sunday",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 214,
+      "topic_tags": [
+        "days",
+        "time"
+      ],
+      "example": {
+        "ko": "일요일에는 집에서 쉬어요.",
+        "en": "On Sundays I rest at home."
+      }
+    },
+    {
+      "id": "w0215",
+      "hangul": "버스",
+      "english": "bus",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 215,
+      "topic_tags": [
+        "transport"
+      ],
+      "example": {
+        "ko": "학교까지 버스로 가요.",
+        "en": "I go to school by bus."
+      }
+    },
+    {
+      "id": "w0216",
+      "hangul": "지하철",
+      "english": "subway",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 216,
+      "topic_tags": [
+        "transport"
+      ],
+      "example": {
+        "ko": "지하철로 삼십 분 걸려요.",
+        "en": "It takes thirty minutes by subway."
+      }
+    },
+    {
+      "id": "w0217",
+      "hangul": "타다",
+      "english": "to ride, to take (a vehicle)",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 217,
+      "topic_tags": [
+        "transport",
+        "movement"
+      ],
+      "example": {
+        "ko": "어디에서 버스를 타요?",
+        "en": "Where do I take the bus?"
+      },
+      "polite_form": "타요"
+    },
+    {
+      "id": "w0218",
+      "hangul": "어떻게",
+      "english": "how",
+      "pos": "adverb",
+      "krdict_grade": "초급",
+      "importance_rank": 218,
+      "topic_tags": [
+        "question words",
+        "directions"
+      ],
+      "example": {
+        "ko": "역까지 어떻게 가요?",
+        "en": "How do I get to the station?"
+      }
+    },
+    {
+      "id": "w0219",
+      "hangul": "택시",
+      "english": "taxi",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 219,
+      "topic_tags": [
+        "transport"
+      ],
+      "example": {
+        "ko": "너무 멀어요. 택시로 가요.",
+        "en": "It's too far. Let's go by taxi."
+      }
+    },
+    {
+      "id": "w0220",
+      "hangul": "기차",
+      "english": "train",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 220,
+      "topic_tags": [
+        "transport",
+        "travel"
+      ],
+      "example": {
+        "ko": "역에서 기차를 타요.",
+        "en": "I take the train at the station."
+      }
+    },
+    {
+      "id": "w0221",
+      "hangul": "내리다",
+      "english": "to get off (a vehicle)",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 221,
+      "topic_tags": [
+        "transport",
+        "movement"
+      ],
+      "example": {
+        "ko": "병원 앞에서 내려요.",
+        "en": "I get off in front of the hospital."
+      },
+      "polite_form": "내려요"
+    },
+    {
+      "id": "w0222",
+      "hangul": "얼마나",
+      "english": "how (long, much, far)",
+      "pos": "adverb",
+      "krdict_grade": "초급",
+      "importance_rank": 222,
+      "topic_tags": [
+        "question words",
+        "time"
+      ],
+      "example": {
+        "ko": "회사까지 얼마나 걸려요?",
+        "en": "How long does it take to the office?"
+      }
+    },
+    {
+      "id": "w0223",
+      "hangul": "걸리다",
+      "english": "to take (time)",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 223,
+      "topic_tags": [
+        "time",
+        "transport"
+      ],
+      "example": {
+        "ko": "집에서 학교까지 십 분 걸려요.",
+        "en": "It takes ten minutes from home to school."
+      },
+      "polite_form": "걸려요"
+    },
+    {
+      "id": "w0224",
+      "hangul": "번",
+      "english": "number (몇 번 버스 = which bus number); time, as in 'once' (한 번)",
+      "pos": "counter",
+      "krdict_grade": "초급",
+      "importance_rank": 224,
+      "topic_tags": [
+        "transport",
+        "counters",
+        "numbers"
+      ],
+      "example": {
+        "ko": "몇 번 버스 타요?",
+        "en": "Which number bus do you take?"
+      }
+    },
+    {
+      "id": "w0225",
+      "hangul": "멀다",
+      "english": "to be far",
+      "pos": "adjective",
+      "krdict_grade": "초급",
+      "importance_rank": 225,
+      "topic_tags": [
+        "directions",
+        "distance"
+      ],
+      "example": {
+        "ko": "회사가 집에서 멀어요?",
+        "en": "Is the office far from your home?"
+      },
+      "polite_form": "멀어요"
+    },
+    {
+      "id": "w0226",
+      "hangul": "차",
+      "english": "car (the same word 차 also means tea)",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 226,
+      "topic_tags": [
+        "transport"
+      ],
+      "example": {
+        "ko": "아빠 차로 가요.",
+        "en": "We're going in Dad's car."
+      }
+    },
+    {
+      "id": "w0227",
+      "hangul": "길",
+      "english": "road; way (noun; not 길다 'to be long')",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 227,
+      "topic_tags": [
+        "directions"
+      ],
+      "example": {
+        "ko": "저기요, 이 길 맞아요?",
+        "en": "Excuse me, is this the right way?"
+      }
+    },
+    {
+      "id": "w0228",
+      "hangul": "왼쪽",
+      "english": "left",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 228,
+      "topic_tags": [
+        "directions",
+        "position"
+      ],
+      "example": {
+        "ko": "화장실은 왼쪽에 있어요.",
+        "en": "The toilet is on the left."
+      }
+    },
+    {
+      "id": "w0229",
+      "hangul": "오른쪽",
+      "english": "right",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 229,
+      "topic_tags": [
+        "directions",
+        "position"
+      ],
+      "example": {
+        "ko": "역에서 오른쪽으로 가요.",
+        "en": "Go right from the station."
+      }
+    },
+    {
+      "id": "w0230",
+      "hangul": "일어나다",
+      "english": "to get up, to wake up",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 230,
+      "topic_tags": [
+        "daily routine"
+      ],
+      "example": {
+        "ko": "저는 매일 여섯 시 반에 일어나요.",
+        "en": "I get up at half past six every day."
+      },
+      "polite_form": "일어나요"
+    },
+    {
+      "id": "w0231",
+      "hangul": "요즘",
+      "english": "these days, lately",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 231,
+      "topic_tags": [
+        "time"
+      ],
+      "example": {
+        "ko": "요즘 너무 바빠요.",
+        "en": "I'm really busy these days."
+      }
+    },
+    {
+      "id": "w0232",
+      "hangul": "매일",
+      "english": "every day",
+      "pos": "adverb",
+      "krdict_grade": "초급",
+      "importance_rank": 232,
+      "topic_tags": [
+        "frequency",
+        "time"
+      ],
+      "example": {
+        "ko": "저는 매일 아침에 커피를 마셔요.",
+        "en": "I drink coffee every morning."
+      }
+    },
+    {
+      "id": "w0233",
+      "hangul": "보통",
+      "english": "usually",
+      "pos": "adverb",
+      "krdict_grade": "초급",
+      "importance_rank": 233,
+      "topic_tags": [
+        "frequency"
+      ],
+      "example": {
+        "ko": "주말에는 보통 집에서 쉬어요.",
+        "en": "On weekends I usually rest at home."
+      }
+    },
+    {
+      "id": "w0234",
+      "hangul": "자주",
+      "english": "often",
+      "pos": "adverb",
+      "krdict_grade": "초급",
+      "importance_rank": 234,
+      "topic_tags": [
+        "frequency"
+      ],
+      "example": {
+        "ko": "친구하고 자주 영화를 봐요.",
+        "en": "I often watch movies with a friend."
+      }
+    },
+    {
+      "id": "w0235",
+      "hangul": "가끔",
+      "english": "sometimes",
+      "pos": "adverb",
+      "krdict_grade": "초급",
+      "importance_rank": 235,
+      "topic_tags": [
+        "frequency"
+      ],
+      "example": {
+        "ko": "가끔 혼자 식당에서 밥을 먹어요.",
+        "en": "Sometimes I eat alone at a restaurant."
+      }
+    },
+    {
+      "id": "w0236",
+      "hangul": "항상",
+      "english": "always",
+      "pos": "adverb",
+      "krdict_grade": "초급",
+      "importance_rank": 236,
+      "topic_tags": [
+        "frequency"
+      ],
+      "example": {
+        "ko": "저는 항상 지하철을 타요.",
+        "en": "I always take the subway."
+      }
+    },
+    {
+      "id": "w0237",
+      "hangul": "일찍",
+      "english": "early",
+      "pos": "adverb",
+      "krdict_grade": "초급",
+      "importance_rank": 237,
+      "topic_tags": [
+        "time",
+        "daily routine"
+      ],
+      "example": {
+        "ko": "오늘은 일찍 자요.",
+        "en": "I'm going to bed early tonight."
+      }
+    },
+    {
+      "id": "w0238",
+      "hangul": "출근하다",
+      "english": "to go to work, to get to work",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 238,
+      "topic_tags": [
+        "work",
+        "daily routine"
+      ],
+      "example": {
+        "ko": "저는 보통 여덟 시에 출근해요.",
+        "en": "I usually get to work at eight."
+      },
+      "polite_form": "출근해요"
+    },
+    {
+      "id": "w0239",
+      "hangul": "퇴근하다",
+      "english": "to leave work, to finish work for the day",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 239,
+      "topic_tags": [
+        "work",
+        "daily routine"
+      ],
+      "example": {
+        "ko": "남편은 보통 일곱 시에 퇴근해요.",
+        "en": "My husband usually leaves work at seven."
+      },
+      "polite_form": "퇴근해요"
+    },
+    {
+      "id": "w0240",
+      "hangul": "씻다",
+      "english": "to wash (yourself, your hands)",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 240,
+      "topic_tags": [
+        "daily routine"
+      ],
+      "example": {
+        "ko": "저는 보통 밤에 씻어요.",
+        "en": "I usually wash up at night."
+      },
+      "polite_form": "씻어요"
+    },
+    {
+      "id": "w0241",
+      "hangul": "샤워하다",
+      "english": "to shower, to take a shower",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 241,
+      "topic_tags": [
+        "daily routine"
+      ],
+      "example": {
+        "ko": "저는 보통 아침에 샤워해요.",
+        "en": "I usually shower in the morning."
+      },
+      "polite_form": "샤워해요"
+    },
+    {
+      "id": "w0242",
+      "hangul": "요리하다",
+      "english": "to cook",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 242,
+      "topic_tags": [
+        "food",
+        "home",
+        "daily routine"
+      ],
+      "example": {
+        "ko": "저는 주말에 집에서 요리해요.",
+        "en": "I cook at home on weekends."
+      },
+      "polite_form": "요리해요"
+    },
+    {
+      "id": "w0243",
+      "hangul": "청소하다",
+      "english": "to clean (a room, the house)",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 243,
+      "topic_tags": [
+        "home",
+        "daily routine"
+      ],
+      "example": {
+        "ko": "토요일 오전에 집을 청소해요.",
+        "en": "I clean the house on Saturday mornings."
+      },
+      "polite_form": "청소해요"
+    },
+    {
+      "id": "w0244",
+      "hangul": "어제",
+      "english": "yesterday",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 244,
+      "topic_tags": [
+        "time"
+      ],
+      "example": {
+        "ko": "어제 친구하고 영화를 봤어요.",
+        "en": "I watched a movie with a friend yesterday."
+      }
+    },
+    {
+      "id": "w0245",
+      "hangul": "지난주",
+      "english": "last week",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 245,
+      "topic_tags": [
+        "time"
+      ],
+      "example": {
+        "ko": "지난주에 부모님 집에 갔어요.",
+        "en": "Last week I went to my parents' house."
+      }
+    },
+    {
+      "id": "w0246",
+      "hangul": "작년",
+      "english": "last year",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 246,
+      "topic_tags": [
+        "time"
+      ],
+      "example": {
+        "ko": "작년에 한국에 갔어요.",
+        "en": "I went to Korea last year."
+      }
+    },
+    {
+      "id": "w0247",
+      "hangul": "아까",
+      "english": "a little while ago, earlier today",
+      "pos": "adverb",
+      "krdict_grade": "초급",
+      "importance_rank": 247,
+      "topic_tags": [
+        "time"
+      ],
+      "example": {
+        "ko": "아까 편의점에서 우유를 샀어요.",
+        "en": "I bought milk at the convenience store a little while ago."
+      }
+    },
+    {
+      "id": "w0248",
+      "hangul": "벌써",
+      "english": "already",
+      "pos": "adverb",
+      "krdict_grade": "초급",
+      "importance_rank": 248,
+      "topic_tags": [
+        "time"
+      ],
+      "example": {
+        "ko": "벌써 점심을 먹었어요?",
+        "en": "Have you already had lunch?"
+      }
+    },
+    {
+      "id": "w0249",
+      "hangul": "많이",
+      "english": "a lot, much (with verbs: 많이 먹어요; in speech also with some adjectives: 많이 추워요, 많이 달라요)",
+      "pos": "adverb",
+      "krdict_grade": "초급",
+      "importance_rank": 249,
+      "topic_tags": [
+        "quantity"
+      ],
+      "example": {
+        "ko": "어제 너무 많이 먹었어요.",
+        "en": "I ate way too much yesterday."
+      }
+    },
+    {
+      "id": "w0250",
+      "hangul": "주다",
+      "english": "to give",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 250,
+      "topic_tags": [
+        "gifts",
+        "everyday actions"
+      ],
+      "example": {
+        "ko": "친구가 커피를 줬어요.",
+        "en": "A friend gave me a coffee."
+      },
+      "polite_form": "줘요"
+    },
+    {
+      "id": "w0251",
+      "hangul": "받다",
+      "english": "to receive, to get",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 251,
+      "topic_tags": [
+        "gifts",
+        "everyday actions"
+      ],
+      "example": {
+        "ko": "어제 선물을 받았어요.",
+        "en": "I got a present yesterday."
+      },
+      "polite_form": "받아요"
+    },
+    {
+      "id": "w0252",
+      "hangul": "배우다",
+      "english": "to learn",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 252,
+      "topic_tags": [
+        "study"
+      ],
+      "example": {
+        "ko": "저는 학교에서 영어를 배웠어요.",
+        "en": "I learned English at school."
+      },
+      "polite_form": "배워요"
+    },
+    {
+      "id": "w0253",
+      "hangul": "전화하다",
+      "english": "to phone, to call",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 253,
+      "topic_tags": [
+        "communication"
+      ],
+      "example": {
+        "ko": "어제 친구가 전화했어요.",
+        "en": "A friend called yesterday."
+      },
+      "polite_form": "전화해요"
+    },
+    {
+      "id": "w0254",
+      "hangul": "이야기하다",
+      "english": "to talk, to chat",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 254,
+      "topic_tags": [
+        "communication"
+      ],
+      "example": {
+        "ko": "친구하고 카페에서 많이 이야기했어요.",
+        "en": "I talked a lot with a friend at the café."
+      },
+      "polite_form": "이야기해요"
+    },
+    {
+      "id": "w0255",
+      "hangul": "놀다",
+      "english": "to play; to hang out",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 255,
+      "topic_tags": [
+        "free time"
+      ],
+      "example": {
+        "ko": "주말에 친구하고 놀았어요.",
+        "en": "I hung out with a friend on the weekend."
+      },
+      "polite_form": "놀아요"
+    },
+    {
+      "id": "w0256",
+      "hangul": "끝나다",
+      "english": "to end, to finish",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 256,
+      "topic_tags": [
+        "time",
+        "events"
+      ],
+      "example": {
+        "ko": "영화가 열 시에 끝났어요.",
+        "en": "The movie ended at ten."
+      },
+      "polite_form": "끝나요"
+    },
+    {
+      "id": "w0257",
+      "hangul": "선물",
+      "english": "present, gift",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 257,
+      "topic_tags": [
+        "gifts"
+      ],
+      "example": {
+        "ko": "이 시계는 아빠 선물이었어요.",
+        "en": "This watch was a present from my dad."
+      }
+    },
+    {
+      "id": "w0258",
+      "hangul": "사진",
+      "english": "photo",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 258,
+      "topic_tags": [
+        "free time",
+        "travel"
+      ],
+      "example": {
+        "ko": "이거 제 가족 사진이에요.",
+        "en": "This is a photo of my family."
+      }
+    },
+    {
+      "id": "w0259",
+      "hangul": "찍다",
+      "english": "to take (a photo)",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 259,
+      "topic_tags": [
+        "free time",
+        "travel"
+      ],
+      "example": {
+        "ko": "친구하고 같이 사진을 찍었어요.",
+        "en": "I took photos together with a friend."
+      },
+      "polite_form": "찍어요"
+    },
+    {
+      "id": "w0260",
+      "hangul": "취미",
+      "english": "hobby",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 260,
+      "topic_tags": [
+        "hobbies"
+      ],
+      "example": {
+        "ko": "제 취미는 요리예요.",
+        "en": "My hobby is cooking."
+      }
+    },
+    {
+      "id": "w0261",
+      "hangul": "여행",
+      "english": "travel, trip",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 261,
+      "topic_tags": [
+        "travel",
+        "hobbies"
+      ],
+      "example": {
+        "ko": "저는 여행을 진짜 좋아해요.",
+        "en": "I really love travelling."
+      }
+    },
+    {
+      "id": "w0262",
+      "hangul": "듣다",
+      "english": "to listen, to hear",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 262,
+      "topic_tags": [
+        "hobbies",
+        "music"
+      ],
+      "example": {
+        "ko": "어제 무슨 노래 들었어요?",
+        "en": "What song did you listen to yesterday?"
+      },
+      "polite_form": "들어요"
+    },
+    {
+      "id": "w0263",
+      "hangul": "걷다",
+      "english": "to walk",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 263,
+      "topic_tags": [
+        "transport",
+        "movement"
+      ],
+      "example": {
+        "ko": "저녁에 같이 걸어요.",
+        "en": "Let's walk together in the evening."
+      },
+      "polite_form": "걸어요"
+    },
+    {
+      "id": "w0264",
+      "hangul": "노래",
+      "english": "song; singing",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 264,
+      "topic_tags": [
+        "music",
+        "hobbies"
+      ],
+      "example": {
+        "ko": "엄마는 한국 노래를 좋아해요.",
+        "en": "My mom likes Korean songs."
+      }
+    },
+    {
+      "id": "w0265",
+      "hangul": "어떤",
+      "english": "what kind of; which",
+      "pos": "determiner",
+      "krdict_grade": "초급",
+      "importance_rank": 265,
+      "topic_tags": [
+        "question words"
+      ],
+      "example": {
+        "ko": "어떤 음식을 좋아해요?",
+        "en": "What kind of food do you like?"
+      }
+    },
+    {
+      "id": "w0266",
+      "hangul": "나중에",
+      "english": "later (some time later, not fixed)",
+      "pos": "adverb",
+      "krdict_grade": "초급",
+      "importance_rank": 266,
+      "topic_tags": [
+        "time"
+      ],
+      "example": {
+        "ko": "나중에 같이 영화 보러 가요.",
+        "en": "Let's go and see a movie together later."
+      }
+    },
+    {
+      "id": "w0267",
+      "hangul": "꼭",
+      "english": "definitely, be sure to",
+      "pos": "adverb",
+      "krdict_grade": "초급",
+      "importance_rank": 267,
+      "topic_tags": [
+        "emphasis"
+      ],
+      "example": {
+        "ko": "한국에 꼭 가고 싶어요.",
+        "en": "I really want to go to Korea."
+      }
+    },
+    {
+      "id": "w0268",
+      "hangul": "드라마",
+      "english": "TV drama, TV series",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 268,
+      "topic_tags": [
+        "hobbies",
+        "media"
+      ],
+      "example": {
+        "ko": "주말에 집에서 한국 드라마를 봤어요.",
+        "en": "I watched a Korean drama at home on the weekend."
+      }
+    },
+    {
+      "id": "w0269",
+      "hangul": "만들다",
+      "english": "to make",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 269,
+      "topic_tags": [
+        "hobbies",
+        "food"
+      ],
+      "example": {
+        "ko": "오늘은 제가 저녁을 만들었어요.",
+        "en": "I made dinner today."
+      },
+      "polite_form": "만들어요"
+    },
+    {
+      "id": "w0270",
+      "hangul": "서울",
+      "english": "Seoul",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 270,
+      "topic_tags": [
+        "travel",
+        "places"
+      ],
+      "example": {
+        "ko": "서울에 친구 만나러 가요.",
+        "en": "I'm going to Seoul to see a friend."
+      }
+    },
+    {
+      "id": "w0271",
+      "hangul": "바다",
+      "english": "sea, beach",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 271,
+      "topic_tags": [
+        "travel",
+        "nature"
+      ],
+      "example": {
+        "ko": "부모님 집은 바다 근처에 있어요.",
+        "en": "My parents' house is near the sea."
+      }
+    },
+    {
+      "id": "w0272",
+      "hangul": "산",
+      "english": "mountain",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 272,
+      "topic_tags": [
+        "travel",
+        "nature"
+      ],
+      "example": {
+        "ko": "토요일에 친구하고 산에 갔어요.",
+        "en": "I went to the mountains with a friend on Saturday."
+      }
+    },
+    {
+      "id": "w0273",
+      "hangul": "날씨",
+      "english": "weather",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 273,
+      "topic_tags": [
+        "weather"
+      ],
+      "example": {
+        "ko": "오늘 날씨가 진짜 좋아요.",
+        "en": "The weather is really nice today."
+      }
+    },
+    {
+      "id": "w0274",
+      "hangul": "다음 주",
+      "english": "next week",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 274,
+      "topic_tags": [
+        "time",
+        "plans"
+      ],
+      "example": {
+        "ko": "다음 주에 서울에 갈 거예요.",
+        "en": "I'm going to Seoul next week."
+      }
+    },
+    {
+      "id": "w0275",
+      "hangul": "이번 주",
+      "english": "this week",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 275,
+      "topic_tags": [
+        "time",
+        "plans"
+      ],
+      "example": {
+        "ko": "이번 주는 너무 바빠요.",
+        "en": "I'm really busy this week."
+      }
+    },
+    {
+      "id": "w0276",
+      "hangul": "다음 달",
+      "english": "next month",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 276,
+      "topic_tags": [
+        "time",
+        "plans"
+      ],
+      "example": {
+        "ko": "다음 달에 여행을 갈 거예요.",
+        "en": "I'm going on a trip next month."
+      }
+    },
+    {
+      "id": "w0277",
+      "hangul": "내년",
+      "english": "next year",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 277,
+      "topic_tags": [
+        "time",
+        "plans"
+      ],
+      "example": {
+        "ko": "내년에 결혼할 거예요.",
+        "en": "I'm getting married next year."
+      }
+    },
+    {
+      "id": "w0278",
+      "hangul": "아마",
+      "english": "probably",
+      "pos": "adverb",
+      "krdict_grade": "초급",
+      "importance_rank": 278,
+      "topic_tags": [
+        "guessing"
+      ],
+      "example": {
+        "ko": "남편은 아마 집에 있을 거예요.",
+        "en": "My husband is probably at home."
+      }
+    },
+    {
+      "id": "w0279",
+      "hangul": "비",
+      "english": "rain",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 279,
+      "topic_tags": [
+        "weather"
+      ],
+      "example": {
+        "ko": "비가 와요. 우산 있어요?",
+        "en": "It's raining. Do you have an umbrella?"
+      }
+    },
+    {
+      "id": "w0280",
+      "hangul": "덥다",
+      "english": "to be hot (weather)",
+      "pos": "adjective",
+      "krdict_grade": "초급",
+      "importance_rank": 280,
+      "topic_tags": [
+        "weather"
+      ],
+      "example": {
+        "ko": "여름에는 서울이 많이 더워요.",
+        "en": "Seoul gets very hot in summer."
+      },
+      "polite_form": "더워요"
+    },
+    {
+      "id": "w0281",
+      "hangul": "춥다",
+      "english": "to be cold (weather)",
+      "pos": "adjective",
+      "krdict_grade": "초급",
+      "importance_rank": 281,
+      "topic_tags": [
+        "weather"
+      ],
+      "example": {
+        "ko": "어제 진짜 추웠어요.",
+        "en": "It was really cold yesterday."
+      },
+      "polite_form": "추워요"
+    },
+    {
+      "id": "w0282",
+      "hangul": "따뜻하다",
+      "english": "to be warm",
+      "pos": "adjective",
+      "krdict_grade": "초급",
+      "importance_rank": 282,
+      "topic_tags": [
+        "weather"
+      ],
+      "example": {
+        "ko": "봄에는 날씨가 따뜻해요.",
+        "en": "The weather is warm in spring."
+      },
+      "polite_form": "따뜻해요"
+    },
+    {
+      "id": "w0283",
+      "hangul": "가깝다",
+      "english": "to be close",
+      "pos": "adjective",
+      "krdict_grade": "초급",
+      "importance_rank": 283,
+      "topic_tags": [
+        "directions",
+        "distance"
+      ],
+      "example": {
+        "ko": "편의점은 집에서 가까워요.",
+        "en": "The convenience store is close to my home."
+      },
+      "polite_form": "가까워요"
+    },
+    {
+      "id": "w0284",
+      "hangul": "눈",
+      "english": "snow (눈이 와요; the same word 눈 also means 'eye')",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 284,
+      "topic_tags": [
+        "weather"
+      ],
+      "example": {
+        "ko": "내일 눈이 올 거예요.",
+        "en": "It's going to snow tomorrow."
+      }
+    },
+    {
+      "id": "w0285",
+      "hangul": "봄",
+      "english": "spring",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 285,
+      "topic_tags": [
+        "seasons"
+      ],
+      "example": {
+        "ko": "저는 봄을 좋아해요.",
+        "en": "I like spring."
+      }
+    },
+    {
+      "id": "w0286",
+      "hangul": "여름",
+      "english": "summer",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 286,
+      "topic_tags": [
+        "seasons"
+      ],
+      "example": {
+        "ko": "여름에 바다에 갈 거예요.",
+        "en": "I'm going to the beach this summer."
+      }
+    },
+    {
+      "id": "w0287",
+      "hangul": "가을",
+      "english": "autumn, fall",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 287,
+      "topic_tags": [
+        "seasons"
+      ],
+      "example": {
+        "ko": "가을에는 산에 자주 가요.",
+        "en": "In autumn I often go to the mountains."
+      }
+    },
+    {
+      "id": "w0288",
+      "hangul": "겨울",
+      "english": "winter",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 288,
+      "topic_tags": [
+        "seasons"
+      ],
+      "example": {
+        "ko": "한국 겨울은 많이 추워요.",
+        "en": "Korean winters are very cold."
+      }
+    },
+    {
+      "id": "w0289",
+      "hangul": "잘",
+      "english": "well",
+      "pos": "adverb",
+      "krdict_grade": "초급",
+      "importance_rank": 289,
+      "topic_tags": [
+        "ability"
+      ],
+      "example": {
+        "ko": "어제 잘 잤어요?",
+        "en": "Did you sleep well last night?"
+      }
+    },
+    {
+      "id": "w0290",
+      "hangul": "아직",
+      "english": "still; (not) yet",
+      "pos": "adverb",
+      "krdict_grade": "초급",
+      "importance_rank": 290,
+      "topic_tags": [
+        "time"
+      ],
+      "example": {
+        "ko": "아직 점심 안 먹었어요.",
+        "en": "I haven't had lunch yet."
+      }
+    },
+    {
+      "id": "w0291",
+      "hangul": "되다",
+      "english": "to be OK, to be allowed (돼요? = is it OK? / 안 돼요 = no, you can't); also 'to become'",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 291,
+      "topic_tags": [
+        "ability",
+        "conversation"
+      ],
+      "example": {
+        "ko": "내일 돼요? — 네, 돼요.",
+        "en": "Does tomorrow work? — Yes, it does."
+      },
+      "polite_form": "돼요"
+    },
+    {
+      "id": "w0292",
+      "hangul": "이해하다",
+      "english": "to understand",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 292,
+      "topic_tags": [
+        "communication",
+        "study"
+      ],
+      "example": {
+        "ko": "미안해요, 잘 이해 못 했어요.",
+        "en": "Sorry, I didn't quite understand."
+      },
+      "polite_form": "이해해요"
+    },
+    {
+      "id": "w0293",
+      "hangul": "별로",
+      "english": "(not) really, (not) particularly; used with a negative",
+      "pos": "adverb",
+      "krdict_grade": "초급",
+      "importance_rank": 293,
+      "topic_tags": [
+        "opinions"
+      ],
+      "example": {
+        "ko": "저는 커피를 별로 안 좋아해요.",
+        "en": "I don't really like coffee."
+      }
+    },
+    {
+      "id": "w0294",
+      "hangul": "어렵다",
+      "english": "to be difficult",
+      "pos": "adjective",
+      "krdict_grade": "초급",
+      "importance_rank": 294,
+      "topic_tags": [
+        "opinions",
+        "study"
+      ],
+      "example": {
+        "ko": "한국어는 조금 어려워요.",
+        "en": "Korean is a little difficult."
+      },
+      "polite_form": "어려워요"
+    },
+    {
+      "id": "w0295",
+      "hangul": "쉽다",
+      "english": "to be easy",
+      "pos": "adjective",
+      "krdict_grade": "초급",
+      "importance_rank": 295,
+      "topic_tags": [
+        "opinions",
+        "study"
+      ],
+      "example": {
+        "ko": "이거 진짜 쉬워요.",
+        "en": "This is really easy."
+      },
+      "polite_form": "쉬워요"
+    },
+    {
+      "id": "w0296",
+      "hangul": "힘들다",
+      "english": "to be hard, tiring",
+      "pos": "adjective",
+      "krdict_grade": "초급",
+      "importance_rank": 296,
+      "topic_tags": [
+        "feelings",
+        "opinions"
+      ],
+      "example": {
+        "ko": "오늘 너무 힘들었어요.",
+        "en": "Today was really tiring."
+      },
+      "polite_form": "힘들어요"
+    },
+    {
+      "id": "w0297",
+      "hangul": "필요하다",
+      "english": "to be needed; to need (N이 필요해요)",
+      "pos": "adjective",
+      "krdict_grade": "초급",
+      "importance_rank": 297,
+      "topic_tags": [
+        "needs",
+        "shopping"
+      ],
+      "example": {
+        "ko": "지금 우산이 필요해요?",
+        "en": "Do you need an umbrella now?"
+      },
+      "polite_form": "필요해요"
+    },
+    {
+      "id": "w0298",
+      "hangul": "맵다",
+      "english": "to be spicy",
+      "pos": "adjective",
+      "krdict_grade": "초급",
+      "importance_rank": 298,
+      "topic_tags": [
+        "food",
+        "taste"
+      ],
+      "example": {
+        "ko": "이 음식은 너무 매워요.",
+        "en": "This food is too spicy."
+      },
+      "polite_form": "매워요"
+    },
+    {
+      "id": "w0299",
+      "hangul": "맛없다",
+      "english": "to taste bad",
+      "pos": "adjective",
+      "krdict_grade": "초급",
+      "importance_rank": 299,
+      "topic_tags": [
+        "food",
+        "taste"
+      ],
+      "example": {
+        "ko": "그 식당 음식은 맛없어요.",
+        "en": "The food at that restaurant isn't good."
+      },
+      "polite_form": "맛없어요"
+    },
+    {
+      "id": "w0300",
+      "hangul": "재미없다",
+      "english": "to be boring, not fun",
+      "pos": "adjective",
+      "krdict_grade": "초급",
+      "importance_rank": 300,
+      "topic_tags": [
+        "opinions",
+        "free time"
+      ],
+      "example": {
+        "ko": "그 드라마는 별로 재미없어요.",
+        "en": "That drama isn't very interesting."
+      },
+      "polite_form": "재미없어요"
+    },
+    {
+      "id": "w0301",
+      "hangul": "운전하다",
+      "english": "to drive",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 301,
+      "topic_tags": [
+        "transport",
+        "ability"
+      ],
+      "example": {
+        "ko": "저는 아직 운전 못 해요.",
+        "en": "I can't drive yet."
+      },
+      "polite_form": "운전해요"
+    },
+    {
+      "id": "w0302",
+      "hangul": "수영하다",
+      "english": "to swim",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 302,
+      "topic_tags": [
+        "sports",
+        "ability"
+      ],
+      "example": {
+        "ko": "바다에서 수영할 수 있어요?",
+        "en": "Can you swim in the sea?"
+      },
+      "polite_form": "수영해요"
+    },
+    {
+      "id": "w0303",
+      "hangul": "그리고",
+      "english": "and (between sentences)",
+      "pos": "conjunction",
+      "krdict_grade": "초급",
+      "importance_rank": 303,
+      "topic_tags": [
+        "linking"
+      ],
+      "example": {
+        "ko": "아침에 운동해요. 그리고 출근해요.",
+        "en": "I work out in the morning. Then I go to work."
+      }
+    },
+    {
+      "id": "w0304",
+      "hangul": "그래서",
+      "english": "so, therefore",
+      "pos": "conjunction",
+      "krdict_grade": "초급",
+      "importance_rank": 304,
+      "topic_tags": [
+        "linking"
+      ],
+      "example": {
+        "ko": "어제 피곤했어요. 그래서 일찍 잤어요.",
+        "en": "I was tired yesterday, so I went to bed early."
+      }
+    },
+    {
+      "id": "w0305",
+      "hangul": "그런데",
+      "english": "but; by the way (softer than 하지만, often shifts topic; spoken 근데)",
+      "pos": "conjunction",
+      "krdict_grade": "초급",
+      "importance_rank": 305,
+      "topic_tags": [
+        "linking"
+      ],
+      "example": {
+        "ko": "이 식당 맛있어요. 그런데 조금 멀어요.",
+        "en": "This restaurant is good, but it's a bit far."
+      }
+    },
+    {
+      "id": "w0306",
+      "hangul": "그럼",
+      "english": "then, in that case",
+      "pos": "conjunction",
+      "krdict_grade": "초급",
+      "importance_rank": 306,
+      "topic_tags": [
+        "linking",
+        "conversation"
+      ],
+      "example": {
+        "ko": "그럼 내일 만나요.",
+        "en": "See you tomorrow, then."
+      }
+    },
+    {
+      "id": "w0307",
+      "hangul": "먼저",
+      "english": "first, before (others)",
+      "pos": "adverb",
+      "krdict_grade": "초급",
+      "importance_rank": 307,
+      "topic_tags": [
+        "sequence"
+      ],
+      "example": {
+        "ko": "먼저 밥을 먹고 공부해요.",
+        "en": "I eat first, then study."
+      }
+    },
+    {
+      "id": "w0308",
+      "hangul": "다시",
+      "english": "again",
+      "pos": "adverb",
+      "krdict_grade": "초급",
+      "importance_rank": 308,
+      "topic_tags": [
+        "requests"
+      ],
+      "example": {
+        "ko": "내일 다시 전화할 거예요.",
+        "en": "I'll call again tomorrow."
+      }
+    },
+    {
+      "id": "w0309",
+      "hangul": "빨리",
+      "english": "quickly, fast",
+      "pos": "adverb",
+      "krdict_grade": "초급",
+      "importance_rank": 309,
+      "topic_tags": [
+        "requests",
+        "time"
+      ],
+      "example": {
+        "ko": "늦었어요. 빨리 가요!",
+        "en": "We're late. Let's go quickly!"
+      }
+    },
+    {
+      "id": "w0310",
+      "hangul": "늦다",
+      "english": "to be late",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 310,
+      "topic_tags": [
+        "time"
+      ],
+      "example": {
+        "ko": "버스가 안 와서 늦었어요.",
+        "en": "The bus didn't come, so I was late."
+      },
+      "polite_form": "늦어요"
+    },
+    {
+      "id": "w0311",
+      "hangul": "나가다",
+      "english": "to go out",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 311,
+      "topic_tags": [
+        "daily routine",
+        "movement"
+      ],
+      "example": {
+        "ko": "저녁에 친구 만나러 나가요.",
+        "en": "I'm going out this evening to meet a friend."
+      },
+      "polite_form": "나가요"
+    },
+    {
+      "id": "w0312",
+      "hangul": "들어가다",
+      "english": "to go in, to enter",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 312,
+      "topic_tags": [
+        "movement"
+      ],
+      "example": {
+        "ko": "먼저 들어가서 기다려요.",
+        "en": "I'll go in first and wait."
+      },
+      "polite_form": "들어가요"
+    },
+    {
+      "id": "w0313",
+      "hangul": "돌아오다",
+      "english": "to come back, to return",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 313,
+      "topic_tags": [
+        "movement",
+        "travel"
+      ],
+      "example": {
+        "ko": "남편이 내일 서울에서 돌아와요.",
+        "en": "My husband comes back from Seoul tomorrow."
+      },
+      "polite_form": "돌아와요"
+    },
+    {
+      "id": "w0314",
+      "hangul": "약",
+      "english": "medicine",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 314,
+      "topic_tags": [
+        "health"
+      ],
+      "example": {
+        "ko": "밥을 먹고 약을 먹었어요.",
+        "en": "I ate and then took my medicine."
+      }
+    },
+    {
+      "id": "w0315",
+      "hangul": "머리",
+      "english": "head; hair",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 315,
+      "topic_tags": [
+        "body",
+        "health"
+      ],
+      "example": {
+        "ko": "어제부터 머리가 아파요.",
+        "en": "I've had a headache since yesterday."
+      }
+    },
+    {
+      "id": "w0316",
+      "hangul": "배",
+      "english": "stomach, belly (also: pear; boat)",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 316,
+      "topic_tags": [
+        "body",
+        "health"
+      ],
+      "example": {
+        "ko": "배가 아파서 병원에 갔어요.",
+        "en": "My stomach hurt, so I went to the doctor."
+      }
+    },
+    {
+      "id": "w0317",
+      "hangul": "목",
+      "english": "throat; neck",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 317,
+      "topic_tags": [
+        "body",
+        "health"
+      ],
+      "example": {
+        "ko": "목이 아파서 물을 많이 마셔요.",
+        "en": "My throat hurts, so I'm drinking lots of water."
+      }
+    },
+    {
+      "id": "w0318",
+      "hangul": "감기",
+      "english": "a cold",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 318,
+      "topic_tags": [
+        "health"
+      ],
+      "example": {
+        "ko": "감기에 걸려서 집에서 쉬었어요.",
+        "en": "I caught a cold, so I rested at home."
+      }
+    },
+    {
+      "id": "w0319",
+      "hangul": "여기요",
+      "english": "excuse me! (calling staff); here you are (handing something over)",
+      "pos": "interjection",
+      "krdict_grade": "초급",
+      "importance_rank": 319,
+      "topic_tags": [
+        "restaurant",
+        "cafe",
+        "requests"
+      ],
+      "example": {
+        "ko": "여기요! 물 좀 더 주세요.",
+        "en": "Excuse me! Some more water, please."
+      }
+    },
+    {
+      "id": "w0320",
+      "hangul": "어서 오세요",
+      "english": "welcome (said by shop or restaurant staff when you come in)",
+      "pos": "expression",
+      "krdict_grade": "없음",
+      "importance_rank": 320,
+      "topic_tags": [
+        "shopping",
+        "restaurant",
+        "greetings"
+      ],
+      "example": {
+        "ko": "어서 오세요! 여기 앉으세요.",
+        "en": "Welcome! Please have a seat here."
+      }
+    },
+    {
+      "id": "w0321",
+      "hangul": "더",
+      "english": "more",
+      "pos": "adverb",
+      "krdict_grade": "초급",
+      "importance_rank": 321,
+      "topic_tags": [
+        "shopping",
+        "quantity"
+      ],
+      "example": {
+        "ko": "이거 하나 더 주세요.",
+        "en": "One more of these, please."
+      }
+    },
+    {
+      "id": "w0322",
+      "hangul": "천천히",
+      "english": "slowly",
+      "pos": "adverb",
+      "krdict_grade": "초급",
+      "importance_rank": 322,
+      "topic_tags": [
+        "communication",
+        "requests"
+      ],
+      "example": {
+        "ko": "천천히 오세요. 괜찮아요.",
+        "en": "Take your time. It's fine."
+      }
+    },
+    {
+      "id": "w0323",
+      "hangul": "도와주다",
+      "english": "to help",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 323,
+      "topic_tags": [
+        "requests"
+      ],
+      "example": {
+        "ko": "저 좀 도와주세요.",
+        "en": "Please help me."
+      },
+      "polite_form": "도와줘요"
+    },
+    {
+      "id": "w0324",
+      "hangul": "찾다",
+      "english": "to look for; to find",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 324,
+      "topic_tags": [
+        "shopping",
+        "directions"
+      ],
+      "example": {
+        "ko": "화장실을 찾아요. 어디에 있어요?",
+        "en": "I'm looking for the restroom. Where is it?"
+      },
+      "polite_form": "찾아요"
+    },
+    {
+      "id": "w0325",
+      "hangul": "시키다",
+      "english": "to order (food or drinks at a restaurant or café)",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 325,
+      "topic_tags": [
+        "restaurant",
+        "food"
+      ],
+      "example": {
+        "ko": "뭐 시킬까요? — 만두 시켜요.",
+        "en": "What shall we order? — Let's order dumplings."
+      },
+      "polite_form": "시켜요"
+    },
+    {
+      "id": "w0326",
+      "hangul": "이렇게",
+      "english": "like this, this way",
+      "pos": "adverb",
+      "krdict_grade": "초급",
+      "importance_rank": 326,
+      "topic_tags": [
+        "requests",
+        "communication"
+      ],
+      "example": {
+        "ko": "이렇게 해 주세요.",
+        "en": "Please do it like this."
+      }
+    },
+    {
+      "id": "w0327",
+      "hangul": "뜻",
+      "english": "meaning",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 327,
+      "topic_tags": [
+        "communication",
+        "study"
+      ],
+      "example": {
+        "ko": "이거 무슨 뜻이에요?",
+        "en": "What does this mean?"
+      }
+    },
+    {
+      "id": "w0328",
+      "hangul": "바꾸다",
+      "english": "to change, to exchange",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 328,
+      "topic_tags": [
+        "shopping"
+      ],
+      "example": {
+        "ko": "이 옷 바꿀 수 있어요?",
+        "en": "Can I exchange these clothes?"
+      },
+      "polite_form": "바꿔요"
+    },
+    {
+      "id": "w0329",
+      "hangul": "계산하다",
+      "english": "to pay (the bill)",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 329,
+      "topic_tags": [
+        "shopping",
+        "café"
+      ],
+      "example": {
+        "ko": "카드로 계산할 수 있어요?",
+        "en": "Can I pay by card?"
+      },
+      "polite_form": "계산해요"
+    },
+    {
+      "id": "w0330",
+      "hangul": "카드",
+      "english": "card (payment)",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 330,
+      "topic_tags": [
+        "shopping",
+        "money"
+      ],
+      "example": {
+        "ko": "카드 돼요?",
+        "en": "Do you take cards?"
+      }
+    },
+    {
+      "id": "w0331",
+      "hangul": "앉다",
+      "english": "to sit, to sit down",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 331,
+      "topic_tags": [
+        "café",
+        "everyday actions"
+      ],
+      "example": {
+        "ko": "같이 앉아서 이야기해요.",
+        "en": "Let's sit down and talk."
+      },
+      "polite_form": "앉아요"
+    },
+    {
+      "id": "w0332",
+      "hangul": "열다",
+      "english": "to open",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 332,
+      "topic_tags": [
+        "shopping",
+        "everyday actions"
+      ],
+      "example": {
+        "ko": "편의점은 밤에도 문을 열어요.",
+        "en": "Convenience stores are open at night too."
+      },
+      "polite_form": "열어요"
+    },
+    {
+      "id": "w0333",
+      "hangul": "닫다",
+      "english": "to close, to shut",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 333,
+      "topic_tags": [
+        "everyday actions"
+      ],
+      "example": {
+        "ko": "문 좀 닫아 주세요.",
+        "en": "Please close the door."
+      },
+      "polite_form": "닫아요"
+    },
+    {
+      "id": "w0334",
+      "hangul": "문",
+      "english": "door",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 334,
+      "topic_tags": [
+        "home",
+        "places"
+      ],
+      "example": {
+        "ko": "문 좀 열어 주세요.",
+        "en": "Could you open the door, please?"
+      }
+    },
+    {
+      "id": "w0335",
+      "hangul": "응",
+      "english": "yeah, uh-huh (casual yes; polite is 네)",
+      "pos": "interjection",
+      "krdict_grade": "초급",
+      "importance_rank": 335,
+      "topic_tags": [
+        "casual speech",
+        "answers"
+      ],
+      "example": {
+        "ko": "밥 먹었어? — 응, 먹었어.",
+        "en": "Did you eat? — Yeah, I did."
+      }
+    },
+    {
+      "id": "w0336",
+      "hangul": "아니",
+      "english": "no (casual 반말; polite is 아니요)",
+      "pos": "interjection",
+      "krdict_grade": "초급",
+      "importance_rank": 336,
+      "topic_tags": [
+        "casual speech",
+        "answers"
+      ],
+      "example": {
+        "ko": "너 학생이야? — 아니, 회사원이야.",
+        "en": "Are you a student? — No, I'm an office worker."
+      }
+    },
+    {
+      "id": "w0337",
+      "hangul": "안녕",
+      "english": "hi; bye (casual 반말 form of 안녕하세요; friends and children only)",
+      "pos": "interjection",
+      "krdict_grade": "초급",
+      "importance_rank": 337,
+      "topic_tags": [
+        "casual speech",
+        "greetings"
+      ],
+      "example": {
+        "ko": "안녕! 내일 또 봐.",
+        "en": "Bye! See you tomorrow."
+      }
+    },
+    {
+      "id": "w0338",
+      "hangul": "나",
+      "english": "I, me (casual)",
+      "pos": "pronoun",
+      "krdict_grade": "초급",
+      "importance_rank": 338,
+      "topic_tags": [
+        "casual speech",
+        "people"
+      ],
+      "example": {
+        "ko": "나 지금 집에 가.",
+        "en": "I'm going home now."
+      }
+    },
+    {
+      "id": "w0339",
+      "hangul": "너",
+      "english": "you (casual, close friends only)",
+      "pos": "pronoun",
+      "krdict_grade": "초급",
+      "importance_rank": 339,
+      "topic_tags": [
+        "casual speech",
+        "people"
+      ],
+      "example": {
+        "ko": "너 오늘 뭐 해?",
+        "en": "What are you doing today?"
+      }
+    },
+    {
+      "id": "w0340",
+      "hangul": "내",
+      "english": "my (casual 반말; polite is 제)",
+      "pos": "pronoun",
+      "krdict_grade": "초급",
+      "importance_rank": 340,
+      "topic_tags": [
+        "casual speech",
+        "people"
+      ],
+      "example": {
+        "ko": "이 사람은 내 동생이야.",
+        "en": "This is my younger sibling."
+      }
+    },
+    {
+      "id": "w0341",
+      "hangul": "야",
+      "english": "hey! (calling a close friend; casual)",
+      "pos": "interjection",
+      "krdict_grade": "초급",
+      "importance_rank": 341,
+      "topic_tags": [
+        "casual speech",
+        "friends"
+      ],
+      "example": {
+        "ko": "야, 빨리 와!",
+        "en": "Hey, come quick!"
+      }
+    },
+    {
+      "id": "w0342",
+      "hangul": "그냥",
+      "english": "just; for no reason",
+      "pos": "adverb",
+      "krdict_grade": "초급",
+      "importance_rank": 342,
+      "topic_tags": [
+        "conversation"
+      ],
+      "example": {
+        "ko": "왜 전화했어? — 그냥.",
+        "en": "Why did you call? — No reason."
+      }
+    },
+    {
+      "id": "w0343",
+      "hangul": "보고 싶다",
+      "english": "to miss (someone)",
+      "pos": "expression",
+      "krdict_grade": "없음",
+      "importance_rank": 343,
+      "topic_tags": [
+        "feelings",
+        "friends",
+        "family"
+      ],
+      "example": {
+        "ko": "엄마, 보고 싶어.",
+        "en": "Mom, I miss you."
+      },
+      "polite_form": "보고 싶어요"
+    },
+    {
+      "id": "w0344",
+      "hangul": "사랑하다",
+      "english": "to love",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 344,
+      "topic_tags": [
+        "feelings",
+        "family"
+      ],
+      "example": {
+        "ko": "엄마, 사랑해.",
+        "en": "Mom, I love you."
+      },
+      "polite_form": "사랑해요"
+    },
+    {
+      "id": "w0345",
+      "hangul": "친하다",
+      "english": "to be close (friends)",
+      "pos": "adjective",
+      "krdict_grade": "초급",
+      "importance_rank": 345,
+      "topic_tags": [
+        "friends",
+        "relationships"
+      ],
+      "example": {
+        "ko": "우리 진짜 친해.",
+        "en": "We're really close."
+      },
+      "polite_form": "친해요"
+    },
+    {
+      "id": "w0346",
+      "hangul": "졸리다",
+      "english": "to be sleepy",
+      "pos": "adjective",
+      "krdict_grade": "초급",
+      "importance_rank": 346,
+      "topic_tags": [
+        "feelings",
+        "body"
+      ],
+      "example": {
+        "ko": "나 지금 너무 졸려.",
+        "en": "I'm so sleepy right now."
+      },
+      "polite_form": "졸려요"
+    },
+    {
+      "id": "w0347",
+      "hangul": "심심하다",
+      "english": "to be bored",
+      "pos": "adjective",
+      "krdict_grade": "초급",
+      "importance_rank": 347,
+      "topic_tags": [
+        "feelings"
+      ],
+      "example": {
+        "ko": "심심해. 뭐 해?",
+        "en": "I'm bored. What are you doing?"
+      },
+      "polite_form": "심심해요"
+    },
+    {
+      "id": "w0348",
+      "hangul": "약속",
+      "english": "plans (to meet), appointment; promise",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 348,
+      "topic_tags": [
+        "plans",
+        "friends"
+      ],
+      "example": {
+        "ko": "오늘 저녁에 친구하고 약속이 있어요.",
+        "en": "I have plans with a friend this evening."
+      }
+    },
+    {
+      "id": "w0349",
+      "hangul": "생일",
+      "english": "birthday",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 349,
+      "topic_tags": [
+        "dates",
+        "celebrations"
+      ],
+      "example": {
+        "ko": "내일이 제 생일이에요.",
+        "en": "Tomorrow is my birthday."
+      }
+    },
+    {
+      "id": "w0350",
+      "hangul": "축하해요",
+      "english": "congratulations (polite; casual 축하해; 생일 축하해요 = happy birthday)",
+      "pos": "expression",
+      "krdict_grade": "초급",
+      "importance_rank": 350,
+      "topic_tags": [
+        "celebrations",
+        "social"
+      ],
+      "example": {
+        "ko": "생일 축하해요!",
+        "en": "Happy birthday!"
+      }
+    },
+    {
+      "id": "w0351",
+      "hangul": "연락하다",
+      "english": "to contact, to get in touch",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 351,
+      "topic_tags": [
+        "communication",
+        "plans"
+      ],
+      "example": {
+        "ko": "이따가 다시 연락할 거예요.",
+        "en": "I'll get in touch again later."
+      },
+      "polite_form": "연락해요"
+    },
+    {
+      "id": "w0352",
+      "hangul": "문자",
+      "english": "text message",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 352,
+      "topic_tags": [
+        "communication",
+        "phone"
+      ],
+      "example": {
+        "ko": "아까 제 문자 받았어요?",
+        "en": "Did you get my text earlier?"
+      }
+    },
+    {
+      "id": "w0353",
+      "hangul": "보내다",
+      "english": "to send",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 353,
+      "topic_tags": [
+        "communication",
+        "phone"
+      ],
+      "example": {
+        "ko": "사진 좀 보내 주세요.",
+        "en": "Please send me the photo."
+      },
+      "polite_form": "보내요"
+    },
+    {
+      "id": "w0354",
+      "hangul": "여보세요",
+      "english": "hello? (only on the phone)",
+      "pos": "interjection",
+      "krdict_grade": "초급",
+      "importance_rank": 354,
+      "topic_tags": [
+        "phone",
+        "greetings"
+      ],
+      "example": {
+        "ko": "여보세요? 민수 씨, 지금 어디예요?",
+        "en": "Hello? 민수, where are you now?"
+      }
+    },
+    {
+      "id": "w0355",
+      "hangul": "이따가",
+      "english": "in a little while, later today",
+      "pos": "adverb",
+      "krdict_grade": "초급",
+      "importance_rank": 355,
+      "topic_tags": [
+        "time",
+        "plans"
+      ],
+      "example": {
+        "ko": "이따가 카페에서 만나요.",
+        "en": "See you at the café in a bit."
+      }
+    },
+    {
+      "id": "w0356",
+      "hangul": "곧",
+      "english": "soon",
+      "pos": "adverb",
+      "krdict_grade": "초급",
+      "importance_rank": 356,
+      "topic_tags": [
+        "time"
+      ],
+      "example": {
+        "ko": "버스가 곧 와요.",
+        "en": "The bus is coming soon."
+      }
+    },
+    {
+      "id": "w0357",
+      "hangul": "바로",
+      "english": "right away; right (there)",
+      "pos": "adverb",
+      "krdict_grade": "초급",
+      "importance_rank": 357,
+      "topic_tags": [
+        "time",
+        "place"
+      ],
+      "example": {
+        "ko": "일이 끝나고 바로 집에 가요.",
+        "en": "When work finishes, I go straight home."
+      }
+    },
+    {
+      "id": "w0358",
+      "hangul": "그때",
+      "english": "then, at that time",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 358,
+      "topic_tags": [
+        "time",
+        "plans"
+      ],
+      "example": {
+        "ko": "토요일 세 시요? 그럼 그때 만나요.",
+        "en": "Saturday at three? Then let's meet then."
+      }
+    },
+    {
+      "id": "w0359",
+      "hangul": "아무거나",
+      "english": "anything (at all), whatever",
+      "pos": "pronoun",
+      "krdict_grade": "없음",
+      "importance_rank": 359,
+      "topic_tags": [
+        "conversation",
+        "food",
+        "plans"
+      ],
+      "example": {
+        "ko": "뭐 먹을까요? — 저는 아무거나 좋아요.",
+        "en": "What shall we eat? — Anything is fine with me."
+      }
+    },
+    {
+      "id": "w0360",
+      "hangul": "영화관",
+      "english": "cinema",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 360,
+      "topic_tags": [
+        "places",
+        "leisure"
+      ],
+      "example": {
+        "ko": "토요일에 영화관에 같이 갈까요?",
+        "en": "Shall we go to the cinema together on Saturday?"
+      }
+    },
+    {
+      "id": "w0361",
+      "hangul": "생각하다",
+      "english": "to think",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 361,
+      "topic_tags": [
+        "mind",
+        "conversation"
+      ],
+      "example": {
+        "ko": "지금 무슨 생각하고 있어요?",
+        "en": "What are you thinking about right now?"
+      },
+      "polite_form": "생각해요"
+    },
+    {
+      "id": "w0362",
+      "hangul": "준비하다",
+      "english": "to prepare, to get ready",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 362,
+      "topic_tags": [
+        "work",
+        "daily life"
+      ],
+      "example": {
+        "ko": "지금 회의를 준비하고 있어요.",
+        "en": "I'm getting ready for the meeting now."
+      },
+      "polite_form": "준비해요"
+    },
+    {
+      "id": "w0363",
+      "hangul": "시작하다",
+      "english": "to start, to begin",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 363,
+      "topic_tags": [
+        "time",
+        "daily life"
+      ],
+      "example": {
+        "ko": "수업이 아홉 시에 시작해요.",
+        "en": "Class starts at nine."
+      },
+      "polite_form": "시작해요"
+    },
+    {
+      "id": "w0364",
+      "hangul": "이제",
+      "english": "now (from this point on; 지금 = right now)",
+      "pos": "adverb",
+      "krdict_grade": "초급",
+      "importance_rank": 364,
+      "topic_tags": [
+        "time"
+      ],
+      "example": {
+        "ko": "이제 집에 가야 돼요.",
+        "en": "I have to go home now."
+      }
+    },
+    {
+      "id": "w0365",
+      "hangul": "쓰다",
+      "english": "to write; to use",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 365,
+      "topic_tags": [
+        "everyday actions"
+      ],
+      "example": {
+        "ko": "여기에 이름을 써 주세요.",
+        "en": "Please write your name here."
+      },
+      "polite_form": "써요"
+    },
+    {
+      "id": "w0366",
+      "hangul": "입다",
+      "english": "to wear, to put on (clothes)",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 366,
+      "topic_tags": [
+        "clothes",
+        "daily life"
+      ],
+      "example": {
+        "ko": "추워서 옷을 많이 입었어요.",
+        "en": "It was cold, so I put on lots of clothes."
+      },
+      "polite_form": "입어요"
+    },
+    {
+      "id": "w0367",
+      "hangul": "회의",
+      "english": "meeting",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 367,
+      "topic_tags": [
+        "work"
+      ],
+      "example": {
+        "ko": "오후 세 시에 회의가 있어요.",
+        "en": "I have a meeting at 3 p.m."
+      }
+    },
+    {
+      "id": "w0368",
+      "hangul": "수업",
+      "english": "class, lesson",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 368,
+      "topic_tags": [
+        "school",
+        "study"
+      ],
+      "example": {
+        "ko": "오늘 한국어 수업이 있어요.",
+        "en": "I have Korean class today."
+      }
+    },
+    {
+      "id": "w0369",
+      "hangul": "숙제",
+      "english": "homework",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 369,
+      "topic_tags": [
+        "school",
+        "study"
+      ],
+      "example": {
+        "ko": "저녁에 숙제해야 돼요.",
+        "en": "I have to do homework this evening."
+      }
+    },
+    {
+      "id": "w0370",
+      "hangul": "질문",
+      "english": "question",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 370,
+      "topic_tags": [
+        "school",
+        "conversation"
+      ],
+      "example": {
+        "ko": "선생님, 질문이 하나 있어요.",
+        "en": "Teacher, I have a question."
+      }
+    },
+    {
+      "id": "w0371",
+      "hangul": "물어보다",
+      "english": "to ask (a question, the way)",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 371,
+      "topic_tags": [
+        "communication"
+      ],
+      "example": {
+        "ko": "길을 몰라서 물어봤어요.",
+        "en": "I didn't know the way, so I asked."
+      },
+      "polite_form": "물어봐요"
+    },
+    {
+      "id": "w0372",
+      "hangul": "방",
+      "english": "room",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 372,
+      "topic_tags": [
+        "home"
+      ],
+      "example": {
+        "ko": "제 방이 너무 작아요.",
+        "en": "My room is too small."
+      }
+    },
+    {
+      "id": "w0373",
+      "hangul": "은행",
+      "english": "bank",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 373,
+      "topic_tags": [
+        "places",
+        "money"
+      ],
+      "example": {
+        "ko": "은행이 몇 시에 끝나요?",
+        "en": "What time does the bank close?"
+      }
+    },
+    {
+      "id": "w0374",
+      "hangul": "약국",
+      "english": "pharmacy",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 374,
+      "topic_tags": [
+        "places",
+        "health"
+      ],
+      "example": {
+        "ko": "근처에 약국이 있어요?",
+        "en": "Is there a pharmacy nearby?"
+      }
+    },
+    {
+      "id": "w0375",
+      "hangul": "하지만",
+      "english": "but, however (a clear contrast, at the start of a sentence)",
+      "pos": "conjunction",
+      "krdict_grade": "초급",
+      "importance_rank": 375,
+      "topic_tags": [
+        "connectors"
+      ],
+      "example": {
+        "ko": "이 식당은 비싸요. 하지만 정말 맛있어요.",
+        "en": "This restaurant is expensive. But it's really tasty."
+      }
+    },
+    {
+      "id": "w0376",
+      "hangul": "다",
+      "english": "all, everything",
+      "pos": "adverb",
+      "krdict_grade": "초급",
+      "importance_rank": 376,
+      "topic_tags": [
+        "quantity"
+      ],
+      "example": {
+        "ko": "숙제를 다 했어요.",
+        "en": "I did all my homework."
+      }
+    },
+    {
+      "id": "w0377",
+      "hangul": "제일",
+      "english": "the most; best",
+      "pos": "adverb",
+      "krdict_grade": "초급",
+      "importance_rank": 377,
+      "topic_tags": [
+        "comparison"
+      ],
+      "example": {
+        "ko": "저는 여름을 제일 좋아해요.",
+        "en": "I like summer the most."
+      }
+    },
+    {
+      "id": "w0378",
+      "hangul": "아주",
+      "english": "very (neutral, slightly bookish in speech; 진짜 and 너무 are more common when talking)",
+      "pos": "adverb",
+      "krdict_grade": "초급",
+      "importance_rank": 378,
+      "topic_tags": [
+        "degree"
+      ],
+      "example": {
+        "ko": "이 커피 아주 맛있어요.",
+        "en": "This coffee is very good."
+      }
+    },
+    {
+      "id": "w0379",
+      "hangul": "빠르다",
+      "english": "to be fast",
+      "pos": "adjective",
+      "krdict_grade": "초급",
+      "importance_rank": 379,
+      "topic_tags": [
+        "comparison",
+        "transport"
+      ],
+      "example": {
+        "ko": "지하철이 택시보다 빨라요.",
+        "en": "The subway is faster than a taxi."
+      },
+      "polite_form": "빨라요"
+    },
+    {
+      "id": "w0380",
+      "hangul": "같다",
+      "english": "to be the same; to be like",
+      "pos": "adjective",
+      "krdict_grade": "초급",
+      "importance_rank": 380,
+      "topic_tags": [
+        "comparison"
+      ],
+      "example": {
+        "ko": "제 시계하고 친구 시계가 같아요.",
+        "en": "My watch and my friend's watch are the same."
+      },
+      "polite_form": "같아요"
+    },
+    {
+      "id": "w0381",
+      "hangul": "다르다",
+      "english": "to be different",
+      "pos": "adjective",
+      "krdict_grade": "초급",
+      "importance_rank": 381,
+      "topic_tags": [
+        "comparison"
+      ],
+      "example": {
+        "ko": "한국어하고 영어는 많이 달라요.",
+        "en": "Korean and English are very different."
+      },
+      "polite_form": "달라요"
+    },
+    {
+      "id": "w0382",
+      "hangul": "길다",
+      "english": "to be long",
+      "pos": "adjective",
+      "krdict_grade": "초급",
+      "importance_rank": 382,
+      "topic_tags": [
+        "description",
+        "comparison"
+      ],
+      "example": {
+        "ko": "이 영화는 너무 길어요.",
+        "en": "This movie is too long."
+      },
+      "polite_form": "길어요"
+    },
+    {
+      "id": "w0383",
+      "hangul": "짧다",
+      "english": "to be short (length, time)",
+      "pos": "adjective",
+      "krdict_grade": "초급",
+      "importance_rank": 383,
+      "topic_tags": [
+        "description",
+        "comparison"
+      ],
+      "example": {
+        "ko": "점심시간이 너무 짧아요.",
+        "en": "The lunch break is too short."
+      },
+      "polite_form": "짧아요"
+    },
+    {
+      "id": "w0384",
+      "hangul": "깨끗하다",
+      "english": "to be clean",
+      "pos": "adjective",
+      "krdict_grade": "초급",
+      "importance_rank": 384,
+      "topic_tags": [
+        "description",
+        "home"
+      ],
+      "example": {
+        "ko": "제 방은 항상 깨끗해요.",
+        "en": "My room is always clean."
+      },
+      "polite_form": "깨끗해요"
+    },
+    {
+      "id": "w0385",
+      "hangul": "조용하다",
+      "english": "to be quiet",
+      "pos": "adjective",
+      "krdict_grade": "초급",
+      "importance_rank": 385,
+      "topic_tags": [
+        "description",
+        "places"
+      ],
+      "example": {
+        "ko": "이 카페는 조용해서 좋아요.",
+        "en": "I like this café because it's quiet."
+      },
+      "polite_form": "조용해요"
+    },
+    {
+      "id": "w0386",
+      "hangul": "시끄럽다",
+      "english": "to be noisy",
+      "pos": "adjective",
+      "krdict_grade": "초급",
+      "importance_rank": 386,
+      "topic_tags": [
+        "description",
+        "places"
+      ],
+      "example": {
+        "ko": "옆집이 너무 시끄러워요.",
+        "en": "The neighbours next door are so noisy."
+      },
+      "polite_form": "시끄러워요"
+    },
+    {
+      "id": "w0387",
+      "hangul": "친절하다",
+      "english": "to be kind, friendly",
+      "pos": "adjective",
+      "krdict_grade": "초급",
+      "importance_rank": 387,
+      "topic_tags": [
+        "people",
+        "description"
+      ],
+      "example": {
+        "ko": "제 한국어 선생님은 아주 친절해요.",
+        "en": "My Korean teacher is very kind."
+      },
+      "polite_form": "친절해요"
+    },
+    {
+      "id": "w0388",
+      "hangul": "멋있다",
+      "english": "to be cool, stylish, good-looking",
+      "pos": "adjective",
+      "krdict_grade": "초급",
+      "importance_rank": 388,
+      "topic_tags": [
+        "appearance",
+        "describing"
+      ],
+      "example": {
+        "ko": "그 안경 정말 멋있어요.",
+        "en": "Those glasses look really cool."
+      },
+      "polite_form": "멋있어요"
+    },
+    {
+      "id": "w0389",
+      "hangul": "예쁘다",
+      "english": "to be pretty",
+      "pos": "adjective",
+      "krdict_grade": "초급",
+      "importance_rank": 389,
+      "topic_tags": [
+        "appearance",
+        "shopping"
+      ],
+      "example": {
+        "ko": "그 옷 진짜 예뻐요.",
+        "en": "Those clothes are really pretty."
+      },
+      "polite_form": "예뻐요"
+    },
+    {
+      "id": "w0390",
+      "hangul": "시원하다",
+      "english": "to be cool, refreshing",
+      "pos": "adjective",
+      "krdict_grade": "초급",
+      "importance_rank": 390,
+      "topic_tags": [
+        "weather"
+      ],
+      "example": {
+        "ko": "가을에는 날씨가 시원해요.",
+        "en": "The weather is cool in autumn."
+      },
+      "polite_form": "시원해요"
+    },
+    {
+      "id": "w0391",
+      "hangul": "안경",
+      "english": "glasses",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 391,
+      "topic_tags": [
+        "belongings"
+      ],
+      "example": {
+        "ko": "이거 누구 안경이에요?",
+        "en": "Whose glasses are these?"
+      }
+    },
+    {
+      "id": "w0392",
+      "hangul": "표",
+      "english": "ticket",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 392,
+      "topic_tags": [
+        "transport",
+        "travel",
+        "leisure"
+      ],
+      "example": {
+        "ko": "영화 표를 벌써 샀어요.",
+        "en": "I've already bought the movie tickets."
+      }
+    },
+    {
+      "id": "w0393",
+      "hangul": "처음",
+      "english": "the first time; at first",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 393,
+      "topic_tags": [
+        "time",
+        "experience"
+      ],
+      "example": {
+        "ko": "한국에 처음 왔어요.",
+        "en": "It's my first time in Korea."
+      }
+    },
+    {
+      "id": "w0394",
+      "hangul": "한번",
+      "english": "once; (give it a) try",
+      "pos": "adverb",
+      "krdict_grade": "초급",
+      "importance_rank": 394,
+      "topic_tags": [
+        "experience"
+      ],
+      "example": {
+        "ko": "이거 한번 먹어 보세요.",
+        "en": "Give this a try."
+      }
+    },
+    {
+      "id": "w0395",
+      "hangul": "다음에",
+      "english": "next time (on another occasion)",
+      "pos": "adverb",
+      "krdict_grade": "없음",
+      "importance_rank": 395,
+      "topic_tags": [
+        "time",
+        "plans"
+      ],
+      "example": {
+        "ko": "오늘은 바빠요. 다음에 같이 가요.",
+        "en": "I'm busy today. Let's go together next time."
+      }
+    },
+    {
+      "id": "w0396",
+      "hangul": "기분",
+      "english": "mood, feeling",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 396,
+      "topic_tags": [
+        "feelings"
+      ],
+      "example": {
+        "ko": "오늘 기분이 정말 좋아요.",
+        "en": "I'm in a really good mood today."
+      }
+    },
+    {
+      "id": "w0397",
+      "hangul": "걱정하다",
+      "english": "to worry",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 397,
+      "topic_tags": [
+        "feelings"
+      ],
+      "example": {
+        "ko": "부모님이 항상 저를 걱정해요.",
+        "en": "My parents always worry about me."
+      },
+      "polite_form": "걱정해요"
+    },
+    {
+      "id": "w0398",
+      "hangul": "슬프다",
+      "english": "to be sad",
+      "pos": "adjective",
+      "krdict_grade": "초급",
+      "importance_rank": 398,
+      "topic_tags": [
+        "feelings"
+      ],
+      "example": {
+        "ko": "이 드라마는 너무 슬퍼요.",
+        "en": "This drama is so sad."
+      },
+      "polite_form": "슬퍼요"
+    },
+    {
+      "id": "w0399",
+      "hangul": "외국",
+      "english": "foreign country, abroad",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 399,
+      "topic_tags": [
+        "travel",
+        "countries"
+      ],
+      "example": {
+        "ko": "외국에 가 봤어요?",
+        "en": "Have you been abroad?"
+      }
+    },
+    {
+      "id": "w0400",
+      "hangul": "비행기",
+      "english": "airplane",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 400,
+      "topic_tags": [
+        "transport",
+        "travel"
+      ],
+      "example": {
+        "ko": "비행기를 처음 타 봤어요.",
+        "en": "I took a plane for the first time."
+      }
+    },
+    {
+      "id": "w0401",
+      "hangul": "공항",
+      "english": "airport",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 401,
+      "topic_tags": [
+        "places",
+        "travel"
+      ],
+      "example": {
+        "ko": "공항에 어떻게 가요?",
+        "en": "How do I get to the airport?"
+      }
+    },
+    {
+      "id": "w0402",
+      "hangul": "호텔",
+      "english": "hotel",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 402,
+      "topic_tags": [
+        "places",
+        "travel"
+      ],
+      "example": {
+        "ko": "이 호텔은 역에서 가까워요.",
+        "en": "This hotel is close to the station."
+      }
+    },
+    {
+      "id": "w0403",
+      "hangul": "예약하다",
+      "english": "to book, to reserve",
+      "pos": "verb",
+      "krdict_grade": "초급",
+      "importance_rank": 403,
+      "topic_tags": [
+        "travel",
+        "restaurants"
+      ],
+      "example": {
+        "ko": "토요일 저녁에 식당을 예약했어요.",
+        "en": "I booked a restaurant for Saturday evening."
+      },
+      "polite_form": "예약해요"
+    },
+    {
+      "id": "w0404",
+      "hangul": "시험",
+      "english": "exam, test",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 404,
+      "topic_tags": [
+        "school",
+        "study"
+      ],
+      "example": {
+        "ko": "다음 주에 한국어 시험이 있어요.",
+        "en": "I have a Korean exam next week."
+      }
+    },
+    {
+      "id": "w0405",
+      "hangul": "춤",
+      "english": "dance, dancing",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 405,
+      "topic_tags": [
+        "hobbies"
+      ],
+      "example": {
+        "ko": "저는 춤을 배우고 싶어요.",
+        "en": "I want to learn to dance."
+      }
+    },
+    {
+      "id": "w0406",
+      "hangul": "그림",
+      "english": "picture, drawing, painting",
+      "pos": "noun",
+      "krdict_grade": "초급",
+      "importance_rank": 406,
+      "topic_tags": [
+        "hobbies",
+        "art"
+      ],
+      "example": {
+        "ko": "그 카페에는 그림이 많아요.",
+        "en": "That café has a lot of paintings."
+      }
+    }
+  ]
+}

@@ -48,11 +48,11 @@ describe('loadBanks', () => {
 
   it('builds word, grammar and jamo lookups', () => {
     const dir = mkdtempSync(path.join(tmp, 'data-'));
-    writeFileSync(path.join(dir, 'words.json'), JSON.stringify({ version: 1, words: [{ id: 'w0031', hangul: '학생', english: 'student' }] }));
+    writeFileSync(path.join(dir, 'words.json'), JSON.stringify({ version: 1, words: [{ id: 'w0050', hangul: '학생', english: 'student' }] }));
     writeFileSync(path.join(dir, 'grammar.json'), JSON.stringify({ version: 1, grammar: [{ id: 'g003' }] }));
     const { ctx, missing } = loadBanks(dir);
     expect(missing).toEqual(['hangul.json']);
-    expect(ctx.words?.get('w0031')).toEqual({ hangul: '학생', english: 'student' });
+    expect(ctx.words?.get('w0050')).toEqual({ hangul: '학생', english: 'student' });
     expect(ctx.grammarIds).toEqual(new Set(['g003']));
     expect(ctx.jamoIds).toBeUndefined();
   });

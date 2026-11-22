@@ -84,16 +84,19 @@ export function validateCourseData(d: CourseData): Report {
   // ── Words
   const words = d.words.words;
   const wordIds = new Set<string>();
-  const byHangul = new Map<string, string>();
+  const byHangul = new Map<string, Word>();
   words.forEach((w, i) => {
     const at = `words[${i}] ${w.id}`;
     if (!/^w\d{4}$/.test(w.id)) err(`${at}: bad id`);
     if (wordIds.has(w.id)) err(`${at}: duplicate id`);
     wordIds.add(w.id);
     if (!w.hangul || hasLatin(w.hangul)) err(`${at}: hangul must be Korean only`);
+    // Homonyms (일 = one / day / work) are allowed when the meanings differ.
     const prev = byHangul.get(w.hangul);
-    if (prev) err(`${at}: "${w.hangul}" duplicates ${prev}`);
-    byHangul.set(w.hangul, w.id);
+    if (prev && prev.english.toLowerCase() === w.english.toLowerCase())
+      err(`${at}: "${w.hangul}" duplicates ${prev.id}`);
+    else if (prev) warn(`${at}: homonym of ${prev.id} ("${w.hangul}": ${prev.english} / ${w.english})`);
+    byHangul.set(w.hangul, w);
     if (!w.english) err(`${at}: missing english`);
     if (!GRADES.has(w.krdict_grade)) err(`${at}: krdict_grade must be one of ${[...GRADES].join('/')}`);
     if (w.importance_rank !== i + 1) err(`${at}: importance_rank ${w.importance_rank} should be ${i + 1} (file order)`);
