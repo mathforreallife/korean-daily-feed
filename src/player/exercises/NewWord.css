@@ -1,0 +1,53 @@
+/* NewWord exercise: word card plus the word inside an example sentence. */
+
+.new-word-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.new-word-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.new-word-en {
+  font-size: 1.1rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.new-word-sentence {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.new-word-sentence p {
+  margin: 0;
+}
+
+.new-word-highlight {
+  padding: 0 2px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: inherit;
+  font-weight: 700;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.new-word-tip {
+  margin: 0;
+  padding: 10px 14px;
+  border-left: 4px solid var(--accent);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: var(--surface);
+}

@@ -1,0 +1,69 @@
+/* tile_build. Shared .tile / .tile-row / .action-bar styles are in player.css. */
+
+.tile-build-prompt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.tile-build-prompt-text {
+  flex: 1 1 100%;
+  margin: 0;
+}
+
+.tile-build-prompt-en {
+  font-size: 1.25rem;
+  line-height: 1.45;
+  font-weight: 600;
+}
+
+.tile-build-slow {
+  font-size: 0.95rem;
+}
+
+.tile-build .tile[lang='ko'] {
+  font-family: var(--font-ko);
+  word-break: keep-all;
+}
+
+.tile-build .tile:disabled {
+  cursor: default;
+}
+
+.tile-build .tile:not(:disabled):active {
+  background: var(--surface);
+}
+
+.tile-build .tile:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.tile-build .tile-bank {
+  justify-content: center;
+}
+
+/* After answering: colour the built sentence. */
+.tile-build .answer-area.correct .tile {
+  border-color: var(--good);
+  background: color-mix(in srgb, var(--good) 14%, var(--bg));
+}
+
+.tile-build .answer-area.wrong .tile {
+  border-color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 14%, var(--bg));
+}
+
+.tile-build.is-answered .tile-bank {
+  opacity: 0.5;
+}
+
+.tile-build-answer {
+  margin: 0;
+}
+
+.tile-build-answer-label {
+  color: var(--muted);
+  font-weight: 600;
+}

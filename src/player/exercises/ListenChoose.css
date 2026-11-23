@@ -1,0 +1,39 @@
+/* ListenChoose exercise: big play button, slow button, English options. */
+
+.listen-choose-audio {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 8px 0;
+}
+
+.listen-choose-play.audio-button.large {
+  min-width: 88px;
+  min-height: 88px;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.listen-choose-play:active {
+  filter: brightness(0.88);
+}
+
+.listen-choose .audio-button:focus-visible,
+.listen-choose .choice:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.listen-choose-option {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.listen-choose-ko {
+  font-family: var(--font-ko);
+  color: var(--muted);
+  word-break: keep-all;
+}

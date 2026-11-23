@@ -1,0 +1,14 @@
+/* SpeakControls: self-grading buttons for the speaking exercises. */
+
+.speak-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.speak-controls-note {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+  text-align: center;
+}

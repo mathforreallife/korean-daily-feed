@@ -1,0 +1,88 @@
+/* match_pairs. Builds on the shared .tile style in player.css. */
+
+.match-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.match-column {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.match-pairs .match-item {
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 10px;
+  text-align: center;
+  overflow-wrap: anywhere;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s,
+    opacity 0.2s;
+}
+
+.match-pairs .match-item[lang='ko'] {
+  font-family: var(--font-ko);
+  font-size: 1.2rem;
+  word-break: keep-all;
+}
+
+.match-pairs .match-item:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.match-pairs .match-item.selected {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--bg));
+}
+
+.match-pairs .match-item.matched {
+  border-color: var(--good);
+  background: color-mix(in srgb, var(--good) 14%, var(--bg));
+  color: var(--good);
+  opacity: 0.75;
+  cursor: default;
+}
+
+.match-pairs .match-item.wrong {
+  border-color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 16%, var(--bg));
+  animation: match-shake 0.35s;
+}
+
+.match-pairs .match-item:disabled {
+  cursor: default;
+}
+
+.match-status {
+  min-height: 1.5em;
+  margin: 0;
+  text-align: center;
+}
+
+@keyframes match-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .match-pairs .match-item {
+    transition: none;
+  }
+  .match-pairs .match-item.wrong {
+    animation: none;
+  }
+}

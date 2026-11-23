@@ -1,0 +1,318 @@
+/* Lesson player: header, progress, flags, feedback bar, start and summary. */
+
+/* Full-screen while a lesson runs: no tab bar, so no room kept for it. */
+.app.lesson-fullscreen .app-main {
+  padding-bottom: 0;
+}
+
+.lesson-player {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: calc(100dvh - 16px - env(safe-area-inset-top));
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+}
+
+.lesson-player.has-feedback {
+  padding-bottom: 0;
+}
+
+.lesson-player-spacer {
+  flex: 1;
+}
+
+/* Header: close button and progress bar */
+
+.lesson-player-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lesson-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--tap);
+  height: var(--tap);
+  margin-left: -10px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.lesson-close:active {
+  background: var(--surface);
+}
+
+.lesson-close:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.lesson-progress {
+  flex: 1;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.lesson-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--good);
+  transition: width 0.3s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lesson-progress-fill {
+    transition: none;
+  }
+}
+
+.lesson-section-label {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.lesson-exercise {
+  min-width: 0;
+}
+
+/* Flag buttons */
+
+.flag-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.flag-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex: 1 1 auto;
+  min-height: var(--tap);
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.2;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.flag-button:active {
+  background: var(--surface);
+}
+
+.flag-button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.flag-button.pressed {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--bg));
+  color: var(--text);
+  font-weight: 600;
+  cursor: default;
+}
+
+/* Feedback bar: sticks to the bottom of the screen, above the safe area. */
+
+.feedback-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  margin: 4px calc(-16px - env(safe-area-inset-right)) 0 calc(-16px - env(safe-area-inset-left));
+  padding: 14px calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom))
+    calc(16px + env(safe-area-inset-left));
+  border-top: 2px solid var(--border);
+  background: var(--bg);
+}
+
+.feedback-bar.correct {
+  border-top-color: var(--good);
+  background: color-mix(in srgb, var(--good) 12%, var(--bg));
+}
+
+.feedback-bar.wrong {
+  border-top-color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 12%, var(--bg));
+}
+
+.feedback-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 60dvh;
+  overflow-y: auto;
+}
+
+.feedback-inner p {
+  margin: 0;
+}
+
+.feedback-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.feedback-bar.correct .feedback-title {
+  color: var(--good);
+}
+
+.feedback-bar.wrong .feedback-title {
+  color: var(--bad);
+}
+
+.feedback-answer .ko {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.feedback-label {
+  color: var(--muted);
+}
+
+.feedback-note,
+.feedback-tip {
+  font-size: 0.95rem;
+}
+
+.feedback-continue {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 6px;
+  flex: none;
+}
+
+/* Start screen */
+
+.lesson-start-kicker {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.lesson-start h1 {
+  margin: 0;
+}
+
+.lesson-start p {
+  margin: 0;
+}
+
+.lesson-start-facts,
+.lesson-summary-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 4px 0;
+}
+
+.lesson-start-facts > div,
+.lesson-summary-stats > div {
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.lesson-start-facts dt,
+.lesson-summary-stats dt {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.lesson-start-facts dd,
+.lesson-summary-stats dd {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+
+.lesson-summary-stats dd.lesson-summary-detail {
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.lesson-start-sections,
+.lesson-summary-words {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--border);
+}
+
+.lesson-start-sections li,
+.lesson-summary-words li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 2px;
+  border-bottom: 1px solid var(--border);
+}
+
+.lesson-start-note {
+  font-size: 0.9rem;
+}
+
+.lesson-start-button {
+  min-height: 52px;
+  margin-top: 8px;
+}
+
+/* Summary */
+
+.lesson-summary h1 {
+  margin: 0;
+}
+
+.lesson-summary h1:focus {
+  outline: none;
+}
+
+.lesson-summary p {
+  margin: 0;
+}
+
+.lesson-summary-heading {
+  margin: 8px 0 0;
+  font-size: 1.1rem;
+}
+
+.lesson-summary-ko {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+/* Loading / empty states on the lesson screen */
+
+.lesson-screen-state {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}

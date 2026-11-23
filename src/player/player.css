@@ -1,0 +1,170 @@
+/* Shared styles for the lesson player and exercises.
+   Exercise-specific styles live next to each exercise component. */
+
+.exercise {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.exercise-instruction {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+/* Big Korean text (word cards, prompts). */
+.ko-big {
+  font-family: var(--font-ko);
+  font-size: 1.9rem;
+  line-height: 1.3;
+  font-weight: 700;
+  word-break: keep-all;
+}
+
+.ko-sentence {
+  font-family: var(--font-ko);
+  font-size: 1.3rem;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+
+.en-gloss {
+  color: var(--muted);
+}
+
+/* A round play-audio button. */
+.audio-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--accent);
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.audio-button.large {
+  min-width: 72px;
+  min-height: 72px;
+  font-size: 1.4rem;
+}
+
+/* Answer choices (listen_choose, choose_form). */
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  width: 100%;
+  padding: 10px 16px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.choice.selected {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg));
+}
+
+.choice.correct {
+  border-color: var(--good);
+  background: color-mix(in srgb, var(--good) 14%, var(--bg));
+}
+
+.choice.wrong {
+  border-color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 14%, var(--bg));
+}
+
+.choice:disabled {
+  cursor: default;
+}
+
+/* Word tiles (tile_build, match_pairs). */
+.tile-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 56px;
+}
+
+/*
+ * Tall enough for one row of tiles even while empty, so placing the first
+ * tile does not push the bank down. One tile is 1.1rem x line-height 1.5,
+ * plus 16px padding and 6px border (see .tile); the row adds 12px padding and
+ * a 2px border (border-box). The extra 4px absorbs Korean font metrics.
+ */
+.tile-row.answer-area {
+  min-height: calc(1.1rem * 1.5 + 16px + 6px + 12px + 2px + 4px);
+  align-content: flex-start;
+  padding: 6px 0;
+  border-bottom: 2px solid var(--border);
+}
+
+.tile {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  min-width: var(--tap);
+  justify-content: center;
+  padding: 8px 14px;
+  border: 2px solid var(--border);
+  border-bottom-width: 4px;
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 1.1rem;
+  line-height: 1.5;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.tile.used {
+  visibility: hidden;
+}
+
+/* The bar at the bottom of an exercise: Check / Continue. */
+.action-bar {
+  display: flex;
+  gap: 12px;
+}
+
+.action-bar .button {
+  flex: 1;
+}
+
+/* Typed answers: 16px+ font so Safari does not zoom. */
+.answer-input {
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 14px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  font-family: var(--font-ko);
+  font-size: 1.2rem;
+}
+
+.answer-input:focus {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}

@@ -1,0 +1,61 @@
+/* translate_type. The input uses the shared .answer-input (16px+) from player.css. */
+
+.translate-type-prompt {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.45;
+  font-weight: 600;
+}
+
+.translate-type .answer-input {
+  color: var(--text);
+}
+
+.translate-type .answer-input::placeholder {
+  color: var(--muted);
+  font-family: var(--font-ui);
+}
+
+.translate-type .answer-input[readonly] {
+  background: var(--surface);
+}
+
+.translate-type-hint {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.translate-type-hint-toggle {
+  min-height: var(--tap);
+  padding: 8px 4px;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.translate-type-hint-toggle:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.translate-type-hint-text {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.translate-type-answer {
+  margin: 0;
+}
+
+.translate-type-answer-label {
+  color: var(--muted);
+  font-weight: 600;
+}

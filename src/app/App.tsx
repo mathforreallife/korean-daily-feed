@@ -1,8 +1,9 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { ROUTES, href } from './routes';
 import { useRoute } from './useRoute';
 import { useSession } from './useSession';
 import { HomeScreen } from '../screens/HomeScreen';
+import { LessonScreen } from '../screens/LessonScreen';
 import { LoginScreen } from '../screens/LoginScreen';
 import { NotFoundScreen } from '../screens/NotFoundScreen';
 import { PlaceholderScreen } from '../screens/PlaceholderScreen';
@@ -13,6 +14,8 @@ const NAV_IDS = ['home', 'review', 'hangul', 'words', 'settings'] as const;
 export function App() {
   const session = useSession();
   const route = useRoute();
+  // True while the lesson player runs: full screen, no tab bar.
+  const [lessonFullScreen, setLessonFullScreen] = useState(false);
   const meta = ROUTES.find((r) => r.id === route.id);
 
   useEffect(() => {
@@ -43,31 +46,39 @@ export function App() {
 
   let screen;
   if (route.id === 'home') screen = <HomeScreen />;
+  else if (route.id === 'lesson')
+    screen = (
+      <LessonScreen key={route.params.join('/')} params={route.params} onFullScreenChange={setLessonFullScreen} />
+    );
   else if (route.id === 'settings') screen = <SettingsScreen email={session.session.user.email} />;
   else if (route.id === 'not-found') screen = <NotFoundScreen />;
   else screen = <PlaceholderScreen title={meta?.title ?? ''} />;
 
+  const fullScreen = route.id === 'lesson' && lessonFullScreen;
+
   return (
-    <div className="app">
+    <div className={fullScreen ? 'app lesson-fullscreen' : 'app'}>
       <main className="app-main" id="main">
         {screen}
       </main>
-      <nav className="tabbar" aria-label="Main">
-        {NAV_IDS.map((id) => {
-          const r = ROUTES.find((x) => x.id === id)!;
-          const active = route.id === id;
-          return (
-            <a
-              key={id}
-              href={href(id)}
-              className={active ? 'tab active' : 'tab'}
-              aria-current={active ? 'page' : undefined}
-            >
-              {'tab' in r ? r.tab : r.title}
-            </a>
-          );
-        })}
-      </nav>
+      {!fullScreen && (
+        <nav className="tabbar" aria-label="Main">
+          {NAV_IDS.map((id) => {
+            const r = ROUTES.find((x) => x.id === id)!;
+            const active = route.id === id;
+            return (
+              <a
+                key={id}
+                href={href(id)}
+                className={active ? 'tab active' : 'tab'}
+                aria-current={active ? 'page' : undefined}
+              >
+                {'tab' in r ? r.tab : r.title}
+              </a>
+            );
+          })}
+        </nav>
+      )}
     </div>
   );
 }
