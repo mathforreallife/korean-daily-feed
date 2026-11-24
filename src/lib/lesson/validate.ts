@@ -9,7 +9,7 @@ import { jamoSimilarity } from '../grading/similarity.ts';
 import { findRomanization, isCleanKorean, isNFC } from '../text.ts';
 import lessonSchema from './lesson.schema.json' with { type: 'json' };
 import { ALLOWED_SKILLS, HANDS_FREE } from './types.ts';
-import type { Exercise, Lesson, TileBuildExercise } from './types.ts';
+import type { DialogueExercise, Exercise, Lesson, TileBuildExercise } from './types.ts';
 
 export { lessonSchema };
 
@@ -40,6 +40,10 @@ export const LESSON_LIMITS = {
   /** Section seconds may differ from minutes*60 by this fraction (warning). */
   sectionTolerance: 0.5,
   maxWritingShare: 0.2,
+  /** Practice over vocab: new_word exercises above this share of the time get a warning… */
+  maxNewWordShare: 0.25,
+  /** …and above this share an error. */
+  maxNewWordShareHard: 0.35,
   maxNewWords: 3,
   minSections: 2,
   maxSections: 5,
@@ -53,6 +57,12 @@ export const LESSON_LIMITS = {
   minLookAlike: 0.4,
   /** translate_type answers longer than this many syllables get a warning. */
   maxTypedSyllables: 12,
+  /** A dialogue has this many lines, at least one of them the learner's ('you'). */
+  minDialogueLines: 3,
+  maxDialogueLines: 8,
+  /** Each 'you' line offers this many replies. */
+  minReplyOptions: 2,
+  maxReplyOptions: 4,
 } as const;
 
 export const FORMAL_TIP_PREFIX = 'Formal way: ';
@@ -251,6 +261,17 @@ export function validateLessonRules(lesson: Lesson, ctx: LessonContext = {}): Le
   english('title', lesson.title);
   english('summary', lesson.summary);
 
+  // scenario: practice is built around a real-life situation (PLAN §16).
+  if (lesson.scenario) {
+    for (const key of ['title', 'setting'] as const) {
+      const value = lesson.scenario[key];
+      if (!value.trim()) err(`scenario.${key} is empty`);
+      english(`scenario.${key}`, value);
+    }
+  } else if (lesson.kind === 'daily' || lesson.kind === 'sample') {
+    warn(`scenario: a ${lesson.kind} lesson should be built around a real-life scenario (add scenario { title, setting })`);
+  }
+
   walkStrings(lesson, '', (path, s) => {
     if (!isNFC(s)) err(`${path}: not NFC Unicode ("${s}")`);
   });
@@ -312,6 +333,16 @@ export function validateLessonRules(lesson: Lesson, ctx: LessonContext = {}): Le
       `writing takes ${writing}s of ${total}s (${Math.round((writing / total) * 100)}%); at most ${L.maxWritingShare * 100}%`,
     );
   }
+  const newWordSecs = exercises.filter((e) => e.type === 'new_word').reduce((n, e) => n + e.est_seconds, 0);
+  if (total > 0) {
+    const share = newWordSecs / total;
+    const message =
+      `new_word exercises take ${newWordSecs}s of ${total}s (${Math.round(share * 100)}%); ` +
+      `keep them at most ${L.maxNewWordShare * 100}% (practice over vocab)`;
+    if (share > L.maxNewWordShareHard + EPS) err(`${message}; above ${L.maxNewWordShareHard * 100}% is an error`);
+    else if (share > L.maxNewWordShare + EPS) warn(message);
+  }
+  // A dialogue with skill "speaking" counts: the learner says every reply aloud.
   if (!exercises.some((e) => e.skill === 'speaking')) err(`the lesson needs at least one speaking exercise`);
   if (!exercises.some((e) => e.type === 'tile_build' || e.type === 'translate_type')) {
     err(`the lesson needs at least one tile_build or translate_type exercise`);
@@ -377,6 +408,9 @@ export function validateLessonRules(lesson: Lesson, ctx: LessonContext = {}): Le
     }
 
     switch (e.type) {
+      case 'dialogue':
+        checkDialogue(at, e);
+        break;
       case 'new_word': {
         korean(`${at} word.ko`, e.word.ko);
         english(`${at} word.en`, e.word.en);
@@ -491,6 +525,54 @@ export function validateLessonRules(lesson: Lesson, ctx: LessonContext = {}): Le
         err(`${(unknown as { id?: string }).id ?? '?'}: unknown exercise type`);
       }
     }
+  }
+
+  function checkDialogue(at: string, e: DialogueExercise): void {
+    english(`${at} scenario`, e.scenario);
+    const n = e.lines.length;
+    if (n < L.minDialogueLines || n > L.maxDialogueLines) {
+      err(`${at}: has ${n} lines (need ${L.minDialogueLines}–${L.maxDialogueLines})`);
+    }
+    if (!e.lines.some((line) => line.speaker === 'you')) err(`${at}: has no 'you' line (the learner needs at least one turn)`);
+    const exerciseRefs = new Set(e.refs.map(refKey));
+
+    e.lines.forEach((line, i) => {
+      const where = `${at} lines[${i}]`;
+      korean(`${where}.ko`, line.ko);
+      english(`${where}.en`, line.en);
+      if (line.speaker !== 'you') return;
+
+      const { options, answer } = line;
+      options.forEach((o, j) => korean(`${where}.options[${j}]`, o));
+      if (options.length < L.minReplyOptions || options.length > L.maxReplyOptions) {
+        err(`${where}: has ${options.length} options (need ${L.minReplyOptions}–${L.maxReplyOptions})`);
+      }
+      // Replies that differ only in spacing or punctuation are the same reply to the learner.
+      for (const d of duplicates(options, answerKey)) err(`${where}: option "${d}" appears twice`);
+      const right = options[answer];
+      if (!Number.isInteger(answer) || right === undefined) {
+        err(`${where}: answer ${answer} is out of range (0–${options.length - 1})`);
+      } else {
+        if (right !== line.ko) err(`${where}: options[${answer}] "${right}" must equal ko "${line.ko}"`);
+        options.forEach((o, j) => {
+          if (j === answer || answerKey(o) === answerKey(right)) return;
+          const sim = jamoSimilarity(o, line.ko);
+          if (sim < L.minLookAlike - EPS) {
+            err(
+              `${where}: options[${j}] "${o}" is not a look-alike of the right reply "${line.ko}" ` +
+                `(jamo similarity ${sim.toFixed(2)}, need ≥ ${L.minLookAlike})`,
+            );
+          }
+        });
+      }
+
+      const lineRefs = line.refs ?? [];
+      lineRefs.forEach((r, j) => {
+        checkRef(`${where}.refs[${j}]`, r);
+        if (!exerciseRefs.has(refKey(r))) err(`${where}: ref "${r}" is not in the exercise's refs`);
+      });
+      for (const d of duplicates(lineRefs, refKey)) err(`${where}: ref "${d}" is listed twice`);
+    });
   }
 
   function checkTiles(at: string, e: TileBuildExercise): void {

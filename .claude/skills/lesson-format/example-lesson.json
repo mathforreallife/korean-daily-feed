@@ -4,227 +4,282 @@
   "for_date": "2026-11-23",
   "kind": "sample",
   "unit_id": "u03",
-  "title": "Saying what you are",
-  "summary": "Use 이에요 to say what you or someone else is.",
-  "new_word_ids": ["w0050", "w0013", "w0014"],
-  "review_refs": ["word:w0001", "word:w0002", "word:w0005", "word:w0008", "word:w0010"],
-  "grammar_ids": ["g003"],
+  "title": "First day at work",
+  "summary": "Meet a new colleague: ask their name, say what you are and what you are not, and say “me too” with 저도.",
+  "scenario": {
+    "title": "First day at a new job: meeting colleagues",
+    "setting": "It's your first morning at a new office. Colleagues come over to say hello, ask about you and tell you about themselves."
+  },
+  "new_word_ids": ["w0047", "w0048"],
+  "review_refs": [
+    "word:w0001", "word:w0002", "word:w0005", "word:w0006", "word:w0008", "word:w0009", "word:w0010",
+    "word:w0013", "word:w0014", "word:w0015", "word:w0031", "grammar:g002", "grammar:g003"
+  ],
+  "grammar_ids": ["g009", "g008", "g010", "g007"],
   "sections": [
     {
       "id": "s1",
       "kind": "review",
-      "title": "Warm-up",
+      "title": "Warm-up: who's who at work",
       "minutes": 2,
       "exercises": [
         {
           "id": "e01",
           "type": "match_pairs",
           "skill": "reading",
-          "refs": ["word:w0001", "word:w0002", "word:w0005", "word:w0008"],
-          "est_seconds": 30,
+          "refs": ["word:w0008", "word:w0014", "word:w0015", "word:w0013", "word:w0031"],
+          "est_seconds": 35,
           "hands_free": false,
           "pairs": [
-            { "ko": "네", "en": "yes" },
-            { "ko": "아니요", "en": "no" },
-            { "ko": "감사합니다", "en": "thank you" },
-            { "ko": "안녕하세요", "en": "hello" }
+            { "ko": "반가워요", "en": "nice to meet you" },
+            { "ko": "회사원", "en": "office worker" },
+            { "ko": "의사", "en": "doctor" },
+            { "ko": "선생님", "en": "teacher" },
+            { "ko": "아니요", "en": "no" }
           ]
         },
         {
           "id": "e02",
           "type": "choose_form",
           "skill": "grammar",
-          "refs": ["word:w0010"],
+          "refs": ["grammar:g002", "word:w0015", "word:w0005"],
           "est_seconds": 25,
           "hands_free": false,
-          "sentence_ko": "안녕히 ___.",
-          "sentence_en": "Goodbye! (You are leaving. The other person stays.)",
-          "options": ["계세요", "가세요", "가요"],
-          "answer": 0,
-          "explanation": "안녕히 계세요 is said to someone who stays. 안녕히 가세요 is said to someone who leaves."
+          "instruction": "At the welcome lunch, someone says what they do. Choose the right ending.",
+          "sentence_ko": "저는 의사___.",
+          "sentence_en": "I'm a doctor.",
+          "options": ["이에요", "예요", "이예요"],
+          "answer": 1,
+          "explanation": "의사 ends in a vowel, so it takes 예요. 이에요 follows a consonant (회사원이에요), and 이예요 is a common misspelling.",
+          "formal_tip": "Formal way: 저는 의사입니다."
         },
         {
           "id": "e03",
           "type": "speak_repeat",
           "skill": "speaking",
-          "refs": ["word:w0010"],
-          "est_seconds": 25,
+          "refs": ["word:w0001", "word:w0008"],
+          "est_seconds": 20,
           "hands_free": true,
-          "ko": "안녕히 계세요.",
-          "en": "Goodbye. (to someone who stays)"
+          "ko": "안녕하세요. 반가워요.",
+          "en": "Hello. Nice to meet you."
         }
       ]
     },
     {
       "id": "s2",
       "kind": "new_words",
-      "title": "New words",
-      "minutes": 3,
+      "title": "Asking a name: 이름, 뭐",
+      "minutes": 1,
       "exercises": [
         {
           "id": "e04",
           "type": "new_word",
           "skill": "reading",
-          "refs": ["word:w0050", "grammar:g003"],
-          "est_seconds": 35,
+          "refs": ["word:w0047", "grammar:g009"],
+          "est_seconds": 30,
           "hands_free": false,
-          "word": { "id": "w0050", "ko": "학생", "en": "student" },
-          "sentence": { "ko": "저는 학생이에요.", "en": "I am a student." },
-          "tip": "학생 ends in a consonant, so it takes 이에요.",
-          "formal_tip": "Formal way: 저는 학생입니다."
+          "word": { "id": "w0047", "ko": "이름", "en": "name" },
+          "sentence": { "ko": "이름이 뭐예요?", "en": "What's your name?" },
+          "tip": "이름 ends in a consonant, so it takes 이: 이름이 뭐예요? Korean usually leaves out “your”.",
+          "formal_tip": "Formal way: 이름이 무엇입니까?"
         },
         {
           "id": "e05",
           "type": "new_word",
-          "skill": "reading",
-          "refs": ["word:w0013", "grammar:g003"],
-          "est_seconds": 35,
+          "skill": "listening",
+          "refs": ["word:w0048", "grammar:g009"],
+          "est_seconds": 30,
           "hands_free": false,
-          "word": { "id": "w0013", "ko": "선생님", "en": "teacher" },
-          "sentence": { "ko": "선생님이에요?", "en": "Are you a teacher?" },
-          "tip": "선생님 is also how you politely address a teacher, instead of saying “you”. Asking someone about themselves, 선생님이세요? is even more polite.",
-          "formal_tip": "Formal way: 선생님입니까?"
+          "word": { "id": "w0048", "ko": "뭐", "en": "what" },
+          "sentence": { "ko": "이거 뭐예요?", "en": "What's this?" },
+          "tip": "뭐 ends in a vowel, so it takes 예요: 뭐예요, never 뭐이에요. 이거 means “this thing”: handy for anything new on your desk."
         },
         {
           "id": "e06",
-          "type": "new_word",
-          "skill": "listening",
-          "refs": ["word:w0014", "grammar:g003"],
-          "est_seconds": 35,
-          "hands_free": false,
-          "word": { "id": "w0014", "ko": "회사원", "en": "office worker" },
-          "sentence": { "ko": "저는 회사원이에요.", "en": "I am an office worker." },
-          "formal_tip": "Formal way: 저는 회사원입니다."
-        },
-        {
-          "id": "e07",
           "type": "listen_choose",
           "skill": "listening",
-          "refs": ["word:w0050"],
-          "est_seconds": 25,
-          "hands_free": false,
-          "audio_ko": "학생이에요.",
-          "options": [
-            { "en": "I'm a student.", "ko": "학생이에요." },
-            { "en": "It's a school.", "ko": "학교예요." },
-            { "en": "It's a private academy.", "ko": "학원이에요." }
-          ],
-          "answer": 0
-        },
-        {
-          "id": "e08",
-          "type": "choose_form",
-          "skill": "grammar",
-          "refs": ["grammar:g003", "word:w0014"],
+          "refs": ["word:w0047", "word:w0048"],
           "est_seconds": 20,
           "hands_free": false,
-          "sentence_ko": "저는 회사원___.",
-          "sentence_en": "I am an office worker.",
-          "options": ["이에요", "예요", "에요"],
-          "answer": 0,
-          "explanation": "회사원 ends in a consonant (ㄴ), so it takes 이에요. 예요 follows a vowel, and 에요 is a common misspelling."
+          "audio_ko": "이름이 뭐예요?",
+          "options": [
+            { "ko": "이거 뭐예요?", "en": "What's this?" },
+            { "ko": "이름이 뭐예요?", "en": "What's your name?" },
+            { "ko": "이름이 뭐였어요?", "en": "What was the name?" }
+          ],
+          "answer": 1
         }
       ]
     },
     {
       "id": "s3",
       "kind": "practice",
-      "title": "Build and translate",
-      "minutes": 3,
+      "title": "Practice: introductions in different cases",
+      "minutes": 4,
       "exercises": [
+        {
+          "id": "e07",
+          "type": "choose_form",
+          "skill": "grammar",
+          "refs": ["grammar:g002", "grammar:g003", "grammar:g007", "word:w0006", "word:w0047"],
+          "est_seconds": 20,
+          "hands_free": false,
+          "instruction": "Your new colleague answers your question. Choose the right ending.",
+          "sentence_ko": "제 이름은 지수___.",
+          "sentence_en": "My name is 지수.",
+          "options": ["예요", "이에요", "에요"],
+          "answer": 0,
+          "explanation": "지수 ends in a vowel, so it takes 예요. A name that ends in a consonant, like 민준, takes 이에요: 민준이에요."
+        },
+        {
+          "id": "e08",
+          "type": "choose_form",
+          "skill": "grammar",
+          "refs": ["grammar:g008", "word:w0015", "word:w0005"],
+          "est_seconds": 20,
+          "hands_free": false,
+          "sentence_ko": "저는 의사___ 아니에요.",
+          "sentence_en": "I'm not a doctor.",
+          "options": ["이", "가", "를"],
+          "answer": 1,
+          "explanation": "의사 ends in a vowel, so it takes 가 before 아니에요. After a consonant it is 이: 회사원이 아니에요.",
+          "formal_tip": "Formal way: 저는 의사가 아닙니다."
+        },
         {
           "id": "e09",
           "type": "tile_build",
           "skill": "reading",
-          "refs": ["word:w0050", "word:w0008", "grammar:g003"],
-          "est_seconds": 45,
+          "refs": ["word:w0005", "word:w0008", "word:w0047", "word:w0048", "grammar:g009", "grammar:g010"],
+          "est_seconds": 40,
           "hands_free": false,
           "direction": "en_to_ko",
-          "prompt": "Hello, I am a student too.",
-          "answer_tiles": ["안녕하세요", "저도", "학생이에요"],
-          "distractor_tiles": ["안녕히", "저는", "학생예요"],
-          "answer_text": "안녕하세요, 저도 학생이에요."
+          "prompt": "Nice to meet you too. What's your name?",
+          "answer_tiles": ["저도", "반가워요", "이름이", "뭐예요"],
+          "distractor_tiles": ["제도", "이름을", "뭐이에요"],
+          "answer_text": "저도 반가워요. 이름이 뭐예요?",
+          "tip": "저도 is 저 + 도 (too). 도 replaces 는, so it is never 저는도."
         },
         {
           "id": "e10",
           "type": "tile_build",
           "skill": "reading",
-          "refs": ["word:w0013", "grammar:g003"],
+          "refs": ["grammar:g008", "word:w0010", "word:w0009"],
           "est_seconds": 40,
           "hands_free": false,
           "direction": "ko_to_en",
-          "prompt": "선생님이에요?",
-          "answer_tiles": ["Are", "you", "a", "teacher"],
-          "distractor_tiles": ["Is", "your", "an"],
-          "answer_text": "Are you a teacher?"
+          "prompt": "저는 한국 사람이 아니에요.",
+          "answer_tiles": ["I'm", "not", "Korean"],
+          "distractor_tiles": ["Korea", "You're", "too"],
+          "answer_text": "I'm not Korean."
         },
         {
           "id": "e11",
-          "type": "match_pairs",
-          "skill": "reading",
-          "refs": ["word:w0050", "word:w0013", "word:w0014", "word:w0001"],
-          "est_seconds": 30,
+          "type": "tile_build",
+          "skill": "grammar",
+          "refs": ["grammar:g010", "grammar:g008", "word:w0005", "word:w0010", "word:w0009"],
+          "est_seconds": 40,
           "hands_free": false,
-          "pairs": [
-            { "ko": "학생", "en": "student" },
-            { "ko": "선생님", "en": "teacher" },
-            { "ko": "회사원", "en": "office worker" },
-            { "ko": "네", "en": "yes" }
-          ]
+          "direction": "en_to_ko",
+          "instruction": "A colleague says she isn't Korean. Say you aren't either.",
+          "prompt": "I'm not Korean either.",
+          "answer_tiles": ["저도", "한국", "사람이", "아니에요"],
+          "distractor_tiles": ["제도", "사람가", "아니예요"],
+          "answer_text": "저도 한국 사람이 아니에요."
         },
         {
           "id": "e12",
           "type": "translate_type",
           "skill": "writing",
-          "refs": ["word:w0014", "grammar:g003"],
-          "est_seconds": 50,
+          "refs": ["grammar:g008", "word:w0013"],
+          "est_seconds": 45,
           "hands_free": false,
-          "prompt_en": "Are you an office worker?",
-          "answer_ko": "회사원이에요?",
-          "accepted_ko": ["회사원이세요?"],
-          "hint": "Ask with the same ending as a statement, plus a question mark."
+          "prompt_en": "I'm not a teacher.",
+          "answer_ko": "저는 선생님이 아니에요.",
+          "accepted_ko": ["선생님이 아니에요.", "저는 선생님 아니에요.", "선생님 아니에요."],
+          "hint": "선생님 ends in a consonant, so it takes 이.",
+          "formal_tip": "Formal way: 저는 선생님이 아닙니다."
         }
       ]
     },
     {
       "id": "s4",
       "kind": "speaking",
-      "title": "Say it",
-      "minutes": 2,
+      "title": "Role-play: meeting a colleague",
+      "minutes": 3,
       "exercises": [
         {
           "id": "e13",
-          "type": "speak_repeat",
+          "type": "dialogue",
           "skill": "speaking",
-          "refs": ["word:w0050", "grammar:g003"],
-          "est_seconds": 25,
-          "hands_free": true,
-          "ko": "저는 학생이에요.",
-          "en": "I am a student."
+          "refs": [
+            "word:w0005", "word:w0008", "word:w0047", "word:w0048", "grammar:g009", "grammar:g010",
+            "word:w0031", "word:w0010", "word:w0009", "grammar:g008", "word:w0002"
+          ],
+          "est_seconds": 100,
+          "hands_free": false,
+          "scenario": "A colleague comes over to your desk on your first morning.",
+          "lines": [
+            { "speaker": "them", "ko": "안녕하세요. 반가워요.", "en": "Hello. Nice to meet you." },
+            {
+              "speaker": "you",
+              "ko": "저도 반가워요. 이름이 뭐예요?",
+              "en": "Nice to meet you too. What's your name?",
+              "options": ["저도 반가워요. 이름이 뭐예요?", "저도 반가워요. 이름을 뭐예요?", "제도 반가워요. 이름이 뭐예요?"],
+              "answer": 0,
+              "refs": ["word:w0005", "word:w0008", "word:w0047", "word:w0048", "grammar:g009", "grammar:g010"]
+            },
+            { "speaker": "them", "ko": "제 이름은 지수예요. 한국 사람이에요?", "en": "My name is 지수. Are you Korean?" },
+            {
+              "speaker": "you",
+              "ko": "아니요, 한국 사람이 아니에요.",
+              "en": "No, I'm not Korean.",
+              "options": ["아니요, 한국 사람가 아니에요.", "아니요, 한국 사람이 아니에요.", "아니요, 한국 사람이 아니예요."],
+              "answer": 1,
+              "refs": ["word:w0031", "word:w0010", "word:w0009", "grammar:g008"]
+            },
+            { "speaker": "them", "ko": "아, 그래요? 한국어 잘해요!", "en": "Oh, really? Your Korean is good!" },
+            {
+              "speaker": "you",
+              "ko": "아니에요. 감사합니다.",
+              "en": "Not at all. Thank you.",
+              "options": ["아니예요. 감사합니다.", "아니에요. 감사하세요.", "아니에요. 감사합니다."],
+              "answer": 2,
+              "refs": ["word:w0002", "grammar:g008"]
+            }
+          ],
+          "tip": "아니에요 is also the modest answer to a compliment, like “not at all”. At work, people often ask more softly: 이름이 어떻게 되세요?"
         },
         {
           "id": "e14",
           "type": "speak_respond",
           "skill": "speaking",
-          "refs": ["word:w0013", "word:w0014", "word:w0002"],
+          "refs": ["word:w0015", "word:w0014", "word:w0031", "word:w0005", "grammar:g002", "grammar:g003", "grammar:g008"],
           "est_seconds": 35,
           "hands_free": false,
-          "prompt_ko": "선생님이에요?",
-          "prompt_en": "Are you a teacher? Say no, you are an office worker.",
-          "expected_ko": ["아니요, 회사원이에요.", "아니요, 저는 회사원이에요.", "아뇨, 회사원이에요.", "아뇨, 저는 회사원이에요."],
+          "prompt_ko": "의사예요?",
+          "prompt_en": "At lunch, someone from another company asks: are you a doctor? Say no, you're an office worker.",
+          "expected_ko": [
+            "아니요, 저는 회사원이에요.",
+            "아니요, 회사원이에요.",
+            "아뇨, 회사원이에요.",
+            "아뇨, 저는 회사원이에요.",
+            "아니요, 의사가 아니에요. 회사원이에요.",
+            "아니요, 저는 의사가 아니에요. 회사원이에요."
+          ],
           "model_answer_ko": "아니요, 저는 회사원이에요."
         },
         {
           "id": "e15",
           "type": "listen_repeat_chain",
           "skill": "speaking",
-          "refs": ["word:w0050", "word:w0013", "word:w0014"],
-          "est_seconds": 50,
+          "refs": ["word:w0047", "word:w0048", "grammar:g009", "grammar:g010", "grammar:g008"],
+          "est_seconds": 45,
           "hands_free": true,
           "steps": [
-            { "ko": "학생", "en": "student" },
-            { "ko": "선생님이에요?", "en": "Are you a teacher?" },
-            { "ko": "저는 회사원이에요.", "en": "I am an office worker." }
+            { "ko": "이름이 뭐예요?", "en": "What's your name?" },
+            { "ko": "저도 반가워요.", "en": "Nice to meet you too." },
+            { "ko": "저는 한국 사람이 아니에요.", "en": "I'm not Korean." },
+            { "ko": "저도 한국 사람이 아니에요.", "en": "I'm not Korean either." }
           ],
           "pause_seconds": 3
         }

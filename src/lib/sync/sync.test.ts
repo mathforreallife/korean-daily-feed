@@ -5,7 +5,7 @@ import type { Lesson } from '../lesson/types.ts';
 import { localDate } from '../review/index.ts';
 import { __setClientForTests } from './client.ts';
 import { FakeSupabase } from './fakeSupabase.ts';
-import { __resetDbForTests } from './idb.ts';
+import { OUTBOX, __resetDbForTests, withStores } from './idb.ts';
 import {
   flushOutbox,
   getAllProgress,
@@ -15,10 +15,11 @@ import {
   pullProgress,
   recordAttempt,
   recordFlag,
+  recordNote,
   setLessonStatus,
   startSync,
 } from './index.ts';
-import { __setAutoFlushForTests, readOutbox } from './outbox.ts';
+import { __setAutoFlushForTests, addToOutbox, readOutbox, type AttemptRow } from './outbox.ts';
 import { parseRef } from './refs.ts';
 
 let fake: FakeSupabase;
@@ -271,6 +272,23 @@ describe('flushOutbox', () => {
     expect(fake.callsTo('attempts')).toHaveLength(1);
   });
 
+  it('a flush asked for while one is finishing is not lost', async () => {
+    // A write lands just after the running flush took its last look at the outbox;
+    // the joined call must still get it sent without waiting for the next interval.
+    // fake-indexeddb runs its steps with setImmediate, so step at that granularity.
+    const { setImmediate } = globalThis as unknown as { setImmediate: (fn: () => void) => void };
+    const tick = () => new Promise<void>((resolve) => setImmediate(resolve));
+    for (let k = 0; k < 60; k++) {
+      await attempt(['word:w0001']);
+      const first = flushOutbox();
+      for (let i = 0; i < k; i++) await tick();
+      await attempt(['word:w0002']);
+      const joined = flushOutbox();
+      await Promise.all([first, joined]);
+      await vi.waitFor(async () => expect(await pendingCount()).toBe(0), { timeout: 1000 });
+    }
+  });
+
   it('a write triggers a background flush', async () => {
     __setAutoFlushForTests(true);
     await attempt(['word:w0001']);
@@ -423,5 +441,149 @@ describe('startSync', () => {
     vi.advanceTimersByTime(120_000);
     await settle();
     expect(getSession).toHaveBeenCalledTimes(4);
+  });
+});
+
+describe('PLAN §16: help, missed refs, detail, new flags and notes', () => {
+  const tomorrow = () => {
+    const d = new Date(`${today()}T12:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + 1);
+    return d.toISOString().slice(0, 10);
+  };
+
+  it('stores helped, missed_refs and detail on the attempt row', async () => {
+    await attempt(['word:w0001', 'word:w0002'], false, {
+      helped: true,
+      missedRefs: ['word:w0002'],
+      detail: { wrongPairs: [['가요', 'to go (honorific)']] },
+    });
+    const a = (await readOutbox())[0]!;
+    expect(a.kind === 'attempt' && a.row).toMatchObject({
+      helped: true,
+      missed_refs: ['word:w0002'],
+      detail: { wrongPairs: [['가요', 'to go (honorific)']] },
+    });
+    await flushOutbox();
+    expect(fake.tables.attempts![0]).toMatchObject({ helped: true, missed_refs: ['word:w0002'] });
+  });
+
+  it('defaults: helped false, missed_refs [], detail null', async () => {
+    await attempt(['word:w0001']);
+    const a = (await readOutbox())[0]!;
+    expect(a.kind === 'attempt' && a.row).toMatchObject({ helped: false, missed_refs: [], detail: null });
+  });
+
+  it('a too-big detail is replaced by a small marker rather than rejected by the server', async () => {
+    await attempt(['word:w0001'], true, { detail: { big: '가'.repeat(5000) } });
+    const a = (await readOutbox())[0]!;
+    expect(a.kind === 'attempt' && a.row.detail).toEqual({ truncated: true });
+  });
+
+  it('wrong with missedRefs: only the missed refs count as wrong, the rest as correct', async () => {
+    await attempt(['word:w0001', 'word:w0002', 'word:w0003'], false, { missedRefs: ['word:w0002'] });
+    expect(await getProgress('word:w0002')).toMatchObject({ box: 1, wrong_count: 1, correct_count: 0 });
+    expect(await getProgress('word:w0001')).toMatchObject({ box: 1, wrong_count: 0, correct_count: 1, days_correct: [today()] });
+    expect(await getProgress('word:w0003')).toMatchObject({ wrong_count: 0, correct_count: 1 });
+  });
+
+  it('a missed ref outside refs is tracked too; an item named twice is stepped once', async () => {
+    await attempt(['word:w0001'], false, { missedRefs: ['word:w0009', 'word:w0009'] });
+    expect(await getProgress('word:w0009')).toMatchObject({ wrong_count: 1 });
+    expect(await getProgress('word:w0001')).toMatchObject({ correct_count: 1 });
+    const progressOps = (await readOutbox()).filter((o) => o.kind === 'progress');
+    expect(progressOps).toHaveLength(2);
+  });
+
+  it('wrong without missedRefs, or correct with missedRefs: every ref gets the overall result', async () => {
+    await attempt(['word:w0001', 'word:w0002'], false, { missedRefs: [] });
+    expect(await getProgress('word:w0001')).toMatchObject({ wrong_count: 1 });
+    expect(await getProgress('word:w0002')).toMatchObject({ wrong_count: 1 });
+    await attempt(['word:w0003', 'word:w0004'], true, { missedRefs: ['word:w0004'] });
+    expect(await getProgress('word:w0004')).toMatchObject({ correct_count: 1, wrong_count: 0 });
+  });
+
+  it('a helped correct answer does not raise the box and is due tomorrow', async () => {
+    await attempt(['word:w0001'], true, { helped: true });
+    expect(await getProgress('word:w0001')).toMatchObject({ box: 0, correct_count: 1, days_correct: [], due_date: tomorrow() });
+  });
+
+  it('a helped placement answer never counts as known', async () => {
+    await attempt(['word:w0001'], true, { placement: true, helped: true });
+    expect(await getProgress('word:w0001')).toMatchObject({ box: 1, correct_count: 0, wrong_count: 1 });
+  });
+
+  it('recordFlag accepts challenging and not_needed', async () => {
+    await recordFlag(['word:w0001'], 'challenging');
+    expect(await getProgress('word:w0001')).toMatchObject({ box: 1, flag: 'challenging', due_date: tomorrow() });
+    await recordFlag(['word:w0002'], 'not_needed');
+    expect(await getProgress('word:w0002')).toMatchObject({ flag: 'not_needed' });
+    await flushOutbox();
+    expect(fake.tables.item_progress!.map((r) => r.flag).sort()).toEqual(['challenging', 'not_needed']);
+  });
+
+  it('older queued attempt rows are sent with the new columns filled in', async () => {
+    const legacy: AttemptRow = {
+      id: crypto.randomUUID(),
+      lesson_id: null,
+      exercise_id: 'e0',
+      item_ids: [],
+      skill: 'reading',
+      correct: true,
+      answer_given: '',
+      ms: 0,
+      created_at: new Date().toISOString(),
+    };
+    await withStores(OUTBOX, 'readwrite', (tx) => addToOutbox(tx, { kind: 'attempt', row: legacy }));
+    await attempt([], true, { lessonId: null, helped: true });
+    await flushOutbox();
+    const call = fake.callsTo('attempts', 'upsert')[0]!;
+    expect(call.rows).toHaveLength(2);
+    expect(call.rows[0]).toMatchObject({ helped: false, missed_refs: [], detail: null });
+    expect(call.rows[1]).toMatchObject({ helped: true });
+  });
+
+  it('recordNote queues a note and sends it once (idempotent re-send)', async () => {
+    await recordNote({ lessonId: 'L1', exerciseId: 'e3', refs: ['word:w0001', 'word:w0001'], kind: 'question', text: '  왜 "가세요"예요?  ' });
+    await recordNote({ lessonId: null, exerciseId: null, refs: [], kind: 'not_needed', text: '' });
+    const ops = await readOutbox();
+    expect(ops.map((o) => o.kind)).toEqual(['note', 'note']);
+    const n = ops[0]!;
+    expect(n.kind === 'note' && n.row).toMatchObject({
+      lesson_id: 'L1',
+      exercise_id: 'e3',
+      refs: ['word:w0001'],
+      kind: 'question',
+      text: '왜 "가세요"예요?',
+    });
+
+    fake.failures.push({ table: 'feedback_notes', status: 0, afterApply: true });
+    expect(await flushOutbox()).toMatchObject({ sent: 0, pending: 2 });
+    expect(await flushOutbox()).toEqual({ sent: 2, pending: 0 });
+    expect(fake.tables.feedback_notes).toHaveLength(2);
+    const calls = fake.callsTo('feedback_notes', 'upsert');
+    expect(calls).toHaveLength(2);
+    expect(calls[0]!.rows).toHaveLength(2); // consecutive notes go in one request
+    expect(calls[1]!.options).toMatchObject({ onConflict: 'id', ignoreDuplicates: true });
+  });
+
+  it('recordNote cuts the text to 1000 characters', async () => {
+    await recordNote({ lessonId: null, exerciseId: null, refs: [], kind: 'other', text: '가'.repeat(1200) });
+    const n = (await readOutbox())[0]!;
+    expect(n.kind === 'note' && Array.from(n.row.text)).toHaveLength(1000);
+  });
+
+  it('re-sends a note with lesson_id null when its lesson no longer exists', async () => {
+    fake.enforceFk = true;
+    await recordNote({ lessonId: 'gone', exerciseId: 'e1', refs: [], kind: 'problem', text: '틀렸어요' });
+    expect(await flushOutbox()).toEqual({ sent: 1, pending: 0 });
+    expect(fake.tables.feedback_notes).toEqual([expect.objectContaining({ lesson_id: null, kind: 'problem' })]);
+  });
+
+  it('notes keep their place in the queue between other writes', async () => {
+    await attempt(['word:w0001']);
+    await recordNote({ lessonId: null, exerciseId: null, refs: [], kind: 'other', text: '메모' });
+    await attempt(['word:w0002']);
+    await flushOutbox();
+    expect(fake.calls.map((c) => c.table)).toEqual(['attempts', 'item_progress', 'feedback_notes', 'attempts', 'item_progress']);
   });
 });

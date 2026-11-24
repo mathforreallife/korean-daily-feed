@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
 import { supabase } from './lib/supabase';
 import { flushOutbox, pullProgress, startSync } from './lib/sync/index.ts';
+import { startSettingsSync } from './lib/settings/index.ts';
 import './styles/global.css';
 
 createRoot(document.getElementById('root')!).render(
@@ -14,6 +15,10 @@ createRoot(document.getElementById('root')!).render(
 // Offline-first sync: send queued writes now, when back online, when the app
 // comes back to the foreground and every minute.
 startSync();
+
+// Load settings (voice, speed, keyboard, Gemini key) early, so speech uses the
+// chosen voice even before a screen that reads settings mounts.
+startSettingsSync();
 
 // Download progress once per signed-in session (also after logging in later),
 // and send anything queued while signed out.

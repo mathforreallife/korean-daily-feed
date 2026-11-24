@@ -17,6 +17,17 @@
   --tap: 44px;
   --tabbar-h: 56px;
 
+  /* Motion. Animations use these only inside prefers-reduced-motion: no-preference. */
+  --motion-fast: 150ms;
+  --motion-base: 250ms;
+  --motion-slow: 350ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Extra celebration colours (confetti), used next to --accent and --good. */
+  --celebrate-gold: #e0a100;
+  --celebrate-pink: #d6457f;
+
   --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-ko: 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', system-ui, sans-serif;
 
@@ -34,6 +45,8 @@
     --accent-text: #0d1020;
     --good: #4cc47f;
     --bad: #ff7a6e;
+    --celebrate-gold: #ffc940;
+    --celebrate-pink: #ff7eb0;
   }
 }
 
@@ -259,4 +272,24 @@ a {
 .tab.active {
   color: var(--accent);
   font-weight: 700;
+}
+
+/* Motion: small press feedback on buttons and tabs. None under reduced motion. */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Slide-ins and shakes must never cause a sideways scroll. clip (not hidden)
+     keeps position: sticky working and stays inside the 16px page gutter. */
+  .app-main {
+    overflow-x: clip;
+  }
+
+  .button,
+  .tab {
+    transition: transform var(--motion-fast) var(--ease-out);
+  }
+
+  .button:not(:disabled):active,
+  .tab:active {
+    transform: scale(0.97);
+  }
 }

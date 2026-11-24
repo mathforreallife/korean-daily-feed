@@ -55,6 +55,49 @@ export async function mockSupabase(page: Page) {
   });
 }
 
+/** Every write the app sent to the mocked Supabase REST API, by table. */
+export interface SupabaseWrites {
+  /** POST bodies (one entry per row), keyed by table name, e.g. 'attempts', 'item_progress', 'feedback_notes'. */
+  posts: Record<string, Record<string, unknown>[]>;
+  /** PATCH bodies, keyed by table name. */
+  patches: Record<string, Record<string, unknown>[]>;
+  /** Rows POSTed to one table (empty if none). */
+  rows(table: string): Record<string, unknown>[];
+}
+
+/**
+ * Records POSTs and PATCHes to /rest/v1/* (attempts, item_progress, feedback_notes, settings, …)
+ * and answers like PostgREST. Call after signedIn()/mockSupabase() so this route wins for /rest/v1/.
+ */
+export async function recordSupabaseWrites(page: Page): Promise<SupabaseWrites> {
+  const writes: SupabaseWrites = {
+    posts: {},
+    patches: {},
+    rows(table) {
+      return this.posts[table] ?? [];
+    },
+  };
+  await page.route(`${FAKE_SUPABASE_URL}/rest/v1/**`, async (route) => {
+    const req = route.request();
+    const table = new URL(req.url()).pathname.replace('/rest/v1/', '');
+    const method = req.method();
+    if (method === 'POST' || method === 'PATCH') {
+      let body: unknown;
+      try {
+        body = req.postDataJSON();
+      } catch {
+        body = null;
+      }
+      const rows = (Array.isArray(body) ? body : body ? [body] : []) as Record<string, unknown>[];
+      const store = method === 'POST' ? writes.posts : writes.patches;
+      (store[table] ??= []).push(...rows);
+      return route.fulfill(method === 'POST' ? { status: 201, body: '' } : { status: 204, body: '' });
+    }
+    return route.fulfill({ json: [] });
+  });
+  return writes;
+}
+
 /** Starts the page already logged in (a stored session), like a returning user. */
 export async function signedIn(page: Page) {
   await mockSupabase(page);

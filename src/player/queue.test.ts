@@ -10,6 +10,7 @@ import {
   markKnown,
   progress,
   queueStats,
+  skipRef,
   type PlayerQueue,
 } from './queue.ts';
 
@@ -198,5 +199,80 @@ describe('queueStats', () => {
     expect(answerCurrent(q, false)).toBe(q);
     expect(markKnown(q, false)).toBe(q);
     expect(advance(q).index).toBe(1);
+  });
+});
+
+describe('focused retry', () => {
+  const retry = (id: string, refs: string[]): Exercise =>
+    ({ ...choose(id), refs }) as Exercise;
+
+  it('queues the focused retries instead of the whole exercise, each once', () => {
+    let q = createQueue(lesson([choose('e01'), choose('e02')]));
+    q = answerCurrent(q, false, [retry('e01-r1', ['word:w0001']), retry('e01-r2', ['word:w0002'])]);
+    expect(ids(q)).toEqual(['e01#0', 'e02#0', 'e01-r1#1', 'e01-r2#1']);
+    expect(q.items.slice(2).every((it) => it.sourceId === 'e01' && it.attempt === 1)).toBe(true);
+    expect(q.firstTry).toEqual({ e01: false });
+  });
+
+  it('falls back to the whole exercise when focusedRetry is empty', () => {
+    const q = answerCurrent(createQueue(lesson([choose('e01')])), false, []);
+    expect(ids(q)).toEqual(['e01#0', 'e01#1']);
+  });
+
+  it('ignores focusedRetry on a right answer', () => {
+    const q = answerCurrent(createQueue(lesson([choose('e01')])), true, [retry('e01-r1', [])]);
+    expect(ids(q)).toEqual(['e01#0']);
+  });
+
+  it('drops duplicate retry ids', () => {
+    const q = answerCurrent(createQueue(lesson([choose('e01')])), false, [retry('e01-r1', []), retry('e01-r1', [])]);
+    expect(ids(q)).toEqual(['e01#0', 'e01-r1#1']);
+  });
+
+  it('a wrong focused retry is not queued again', () => {
+    let q = advance(answerCurrent(createQueue(lesson([choose('e01')])), false, [retry('e01-r1', [])]));
+    expect(currentItem(q)?.key).toBe('e01-r1#1');
+    q = answerCurrent(q, false, [retry('e01-r1-r1', [])]);
+    expect(ids(q)).toEqual(['e01#0', 'e01-r1#1']);
+  });
+
+  it('Already know drops pending focused retries of the exercise', () => {
+    let q = createQueue(lesson([choose('e01'), choose('e02')]));
+    q = answerCurrent(q, false, [retry('e01-r1', [])]);
+    q = markKnown(q, true);
+    expect(ids(q)).toEqual(['e01#0', 'e02#0']);
+  });
+
+  it('queueStats counts focused retries as retried, not as first tries', () => {
+    let q = createQueue(lesson([choose('e01')]));
+    q = advance(answerCurrent(q, false, [retry('e01-r1', []), retry('e01-r2', [])]));
+    q = step(step(q, true), true);
+    expect(isDone(q)).toBe(true);
+    const s = queueStats(q);
+    expect(s.firstTries).toBe(1);
+    expect(s.accuracy).toBe(0);
+    expect(s.retried).toBe(2);
+  });
+});
+
+describe('skipRef (I don’t need this word)', () => {
+  it('drops every remaining item that uses the ref and counts first tries as skipped', () => {
+    const a = { ...choose('e02'), refs: ['word:w0002'] } as Exercise;
+    const b = { ...choose('e03'), refs: ['word:w0002', 'word:w0003'] } as Exercise;
+    const c = { ...choose('e04'), refs: ['word:w0004'] } as Exercise;
+    let q = createQueue(lesson([choose('e01'), a, b, c]));
+    q = step(q, true);
+    q = answerCurrent(q, false); // e02 wrong: re-queued
+    expect(ids(q)).toEqual(['e01#0', 'e02#0', 'e03#0', 'e04#0', 'e02#1']);
+    q = skipRef(q, 'word:w0002');
+    // The current (answered) item stays; later ones using the word go.
+    expect(ids(q)).toEqual(['e01#0', 'e02#0', 'e04#0']);
+    expect(q.skipped).toEqual(['e03']);
+    expect(currentItem(q)?.exercise.id).toBe('e02');
+  });
+
+  it('returns the same queue when nothing uses the ref', () => {
+    const q = createQueue(lesson([choose('e01')]));
+    expect(skipRef(q, 'word:w9999')).toBe(q);
   });
 });

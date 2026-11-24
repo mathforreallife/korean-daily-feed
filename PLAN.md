@@ -228,3 +228,24 @@ The browser uses the anon key and her login. The generator uses the service-role
 - Automating, logging into or scraping Duolingo, Busuu or any other app. Ad watching.
 - Other languages, other users, payments.
 - Handwriting recognition (replaced by typing).
+
+## 16. Changes after the first demo (2026-11-23)
+These come from the learner's feedback after playing the demo lesson. They override earlier sections where they differ.
+- **Practice over vocab.** Every lesson is built around a real-life **scenario** (`lesson.scenario`): ordering at a café, meeting a colleague, asking directions… Most of the time goes to using known words in new situations, tenses, persons and particles. New words stay at 3 or fewer and get only a small share of the time. A new exercise type, **`dialogue`**, is a short role-play: the learner picks their reply among look-alikes (exactly one correct), hears it, and says it.
+- **A fourth feedback button: "Challenging".** It means "this is hard for me", unlike "Practise more next time", which means "give me more reps". The item comes back tomorrow, and the generator breaks it into smaller steps with more support.
+- **Help button** on every exercise. The first tap gives a hint; the second shows the answer. An answer given with help counts as "not yet known": the box doesn't go up and the item is due tomorrow. Attempts store `helped`.
+- **"More" in the feedback bar.**
+  - *What does this mean?*: a word-by-word breakdown from the word bank, plus grammar notes.
+  - *I don't need this word*: flag `not_needed`; it is skipped for the rest of the lesson, and the generator stops using it.
+  - *Ask a question*: a typed note; the next lesson answers it in a tip.
+  - *Report a problem* with the exercise.
+  - *Play slower.*
+  - Notes are stored in `feedback_notes`, and the generator marks them handled.
+- **Review only what was missed.**
+  - At the end of a lesson, the player repeats only the specific missed parts. For example, a mismatched pair becomes a small focused exercise, instead of repeating the whole match exercise.
+  - Each night, `gen:context` lists every specific missed exercise (the exercise, what was answered and which refs were missed), and the next lesson works on exactly those.
+- **Voice.** The app picks the best Korean voice available (enhanced, premium or natural first). Settings has a voice picker with a preview and a speed slider, plus how-to notes for installing a better voice on iPhone and Windows.
+- **Animations.** Transitions between exercises, feedback for right and wrong answers, tile movement and a celebration at the end. All are turned off under `prefers-reduced-motion`.
+- **PC keyboard** (step 7, built now): an on-screen 2-beolsik keyboard under Korean text fields on devices with a mouse and no touch, plus mapping of the physical keyboard.
+- **Romanization.** None at all, and no toggle (CLAUDE.md wins over §3).
+- **New words on in-between days.** 2 (best guess; confirm with the learner).

@@ -255,8 +255,8 @@ describe('applyAttempt: mastery and due dates', () => {
       if (r < 0.75) p = ok(p, day, skills[i % 3]);
       else if (r < 0.9) p = bad(p, day);
       else {
-        const flags: Flag[] = ['too_easy', 'practise_more'];
-        p = applyFlag(p, flags[i % 2] ?? 'too_easy', day, ts(day));
+        const flags: Flag[] = ['too_easy', 'practise_more', 'challenging', 'not_needed'];
+        p = applyFlag(p, flags[i % 4] ?? 'too_easy', day, ts(day));
       }
       expect(consistent(p), `step ${i}`).toBe(true);
       expect(p.box).toBeGreaterThanOrEqual(0);
@@ -306,7 +306,7 @@ describe('applyFlag edge cases', () => {
     expect(p.mastered_at).toBe(ts(D1));
   });
   it('flags do not count as attempts', () => {
-    for (const f of ['known', 'too_easy', 'practise_more'] as const) {
+    for (const f of ['known', 'too_easy', 'practise_more', 'challenging', 'not_needed'] as const) {
       const p = applyFlag(prog({ correct_count: 2, wrong_count: 1 }), f, D1, ts(D1));
       expect(p.correct_count).toBe(2);
       expect(p.wrong_count).toBe(1);
@@ -334,7 +334,7 @@ describe('applyFlag edge cases', () => {
   it('does not mutate its input for any flag', () => {
     const p = prog({ box: 3, days_correct: ['2026-11-01'], skills_correct: ['reading'] });
     const copy = structuredClone(p);
-    for (const f of ['known', 'too_easy', 'practise_more'] as const) applyFlag(p, f, D1, ts(D1));
+    for (const f of ['known', 'too_easy', 'practise_more', 'challenging', 'not_needed'] as const) applyFlag(p, f, D1, ts(D1));
     applyPlacement(p, true, D1, ts(D1));
     applyPlacement(p, false, D1, ts(D1));
     expect(p).toEqual(copy);

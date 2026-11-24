@@ -68,13 +68,15 @@ describe('every public table', () => {
 });
 
 describe('anonymous visitors', () => {
-  for (const t of ['words', 'grammar_points', 'lessons', 'settings', 'attempts', 'learner_summary', 'item_progress', 'my_words', 'generator_runs']) {
+  for (const t of ['words', 'grammar_points', 'lessons', 'settings', 'attempts', 'learner_summary', 'item_progress', 'my_words', 'generator_runs', 'feedback_notes']) {
     it(`cannot read ${t}`, async () => {
       expect(denied(await as('anon', null, `select * from ${t}`))).toBe(true);
     });
   }
   it('cannot write', async () => {
     expect((await as('anon', null, `insert into settings (user_id) values ('${A}')`)).error).toBeDefined();
+    expect((await as('anon', null,
+      `insert into feedback_notes (id, user_id, kind, text) values (gen_random_uuid(), '${A}', 'question', 'x')`)).error).toBeDefined();
   });
 });
 
@@ -125,6 +127,83 @@ describe('the signed-in learner', () => {
     expect((await as('authenticated', A, 'select summary from learner_summary')).rows).toEqual([{ summary: 'A summary' }]);
     expect(denied(await as('authenticated', A, `update learner_summary set summary = 'x' returning user_id`))).toBe(true);
     expect((await as('authenticated', A, `insert into generator_runs (user_id, status) values ('${A}', 'ok')`)).error).toBeDefined();
+  });
+});
+
+describe('feedback (0003)', () => {
+  const note = (uid: string, id: string, extra = '') =>
+    as('authenticated', uid,
+      `insert into feedback_notes (id, lesson_id, exercise_id, refs, kind, text${extra ? ', handled_at' : ''})
+       values ('${id}', 'L-A', 'e01', '{word:w0001}', 'question', '이게 뭐예요?'${extra}) returning user_id`);
+  const NA = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  const NB = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+
+  it('the owner can add and read their own notes only', async () => {
+    expect((await note(A, NA)).rows).toEqual([{ user_id: A }]);
+    expect((await as('authenticated', B,
+      `insert into feedback_notes (id, kind, text) values ('${NB}', 'problem', '')`)).error).toBeUndefined();
+    expect((await as('authenticated', A, 'select id, kind, handled_at from feedback_notes')).rows).toEqual([
+      { id: NA, kind: 'question', handled_at: null },
+    ]);
+    expect((await as('authenticated', B, 'select id from feedback_notes')).rows).toEqual([{ id: NB }]);
+  });
+
+  it('cannot add notes for someone else, or with a bad kind or a too-long text', async () => {
+    expect((await as('authenticated', A,
+      `insert into feedback_notes (id, user_id, kind, text) values (gen_random_uuid(), '${B}', 'other', 'x')`)).error).toBeDefined();
+    expect((await as('authenticated', A,
+      `insert into feedback_notes (id, kind, text) values (gen_random_uuid(), 'rant', 'x')`)).error).toBeDefined();
+    expect((await as('authenticated', A,
+      `insert into feedback_notes (id, kind, text) values (gen_random_uuid(), 'other', repeat('가', 1001))`)).error).toBeDefined();
+    expect((await as('authenticated', A,
+      `insert into feedback_notes (id, kind, text) values (gen_random_uuid(), 'other', repeat('가', 1000)) returning id`)).rows).toHaveLength(1);
+  });
+
+  it('a re-sent note is ignored, not duplicated', async () => {
+    const r = await as('authenticated', A,
+      `insert into feedback_notes (id, kind, text) values ('${NA}', 'question', 'again') on conflict (id) do nothing returning id`);
+    expect(r.error).toBeUndefined();
+    expect(r.rows).toHaveLength(0);
+  });
+
+  it('the owner cannot mark notes handled, edit or delete them', async () => {
+    expect((await note(A, crypto.randomUUID(), ', now()')).error).toBeDefined();
+    expect(denied(await as('authenticated', A, `update feedback_notes set handled_at = now() returning id`))).toBe(true);
+    expect(denied(await as('authenticated', A, `update feedback_notes set text = 'x' returning id`))).toBe(true);
+    expect(denied(await as('authenticated', A, 'delete from feedback_notes returning id'))).toBe(true);
+  });
+
+  it('the generator (service role) marks notes handled', async () => {
+    const run = await as('service_role', null, `insert into generator_runs (user_id, status) values ('${A}', 'ok') returning id`);
+    const runId = run.rows?.[0]?.id as string;
+    const r = await as('service_role', null,
+      `update feedback_notes set handled_at = now(), handled_by = '${runId}' where id = '${NA}' returning id`);
+    expect(r.rows).toEqual([{ id: NA }]);
+    const seen = await as('authenticated', A, `select handled_by from feedback_notes where id = '${NA}'`);
+    expect(seen.rows).toEqual([{ handled_by: runId }]);
+  });
+
+  it('accepts the new item flags and rejects unknown ones', async () => {
+    for (const [i, f] of ['known', 'too_easy', 'practise_more', 'challenging', 'not_needed'].entries()) {
+      const r = await as('authenticated', A,
+        `insert into item_progress (item_type, item_id, flag, flag_at) values ('grammar', 'g10${i}', '${f}', now()) returning flag`);
+      expect(r.rows, f).toEqual([{ flag: f }]);
+    }
+    expect((await as('authenticated', A,
+      `insert into item_progress (item_type, item_id, flag) values ('grammar', 'g199', 'hard')`)).error).toBeDefined();
+  });
+
+  it('attempts store helped, missed_refs and detail (with sensible defaults)', async () => {
+    const r = await as('authenticated', A,
+      `insert into attempts (id, lesson_id, exercise_id, item_ids, skill, correct, helped, missed_refs, detail)
+       values (gen_random_uuid(), 'L-A', 'e02', '{word:w0001,word:w0002}', 'reading', false, true, '{word:w0002}',
+               '{"tried":[["네","no"]]}') returning helped, missed_refs, detail`);
+    expect(r.rows).toEqual([{ helped: true, missed_refs: ['word:w0002'], detail: { tried: [['네', 'no']] } }]);
+    const d = await as('authenticated', A,
+      `insert into attempts (id, skill, correct) values (gen_random_uuid(), 'reading', true) returning helped, missed_refs, detail`);
+    expect(d.rows).toEqual([{ helped: false, missed_refs: [], detail: null }]);
+    expect((await as('authenticated', A,
+      `insert into attempts (id, skill, correct, detail) values (gen_random_uuid(), 'reading', true, '[1]')`)).error).toBeDefined();
   });
 });
 

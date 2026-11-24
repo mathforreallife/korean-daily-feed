@@ -1,0 +1,169 @@
+/* Dialogue exercise: a chat-like role-play. Their lines on the left, yours on the right. */
+
+.dialogue-scenario {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.dialogue-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* While the dialogue runs, the chat has a fixed share of the screen and
+   scrolls inside it (see .chat-layout in LessonPlayer.css). */
+.lesson-player.chat-layout .dialogue-scroll {
+  flex: 1;
+  min-height: 160px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* Room for focus rings, which the scroll box would clip. */
+  margin: -4px;
+  padding: 4px;
+}
+
+.dialogue-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dialogue-line {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.dialogue-line p {
+  margin: 0;
+}
+
+.dialogue-line.them {
+  align-items: flex-start;
+  padding-right: 32px;
+}
+
+.dialogue-line.you.answered {
+  align-items: flex-end;
+  padding-left: 32px;
+  text-align: right;
+}
+
+.dialogue-bubble {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 6px 6px 6px 14px;
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+}
+
+.dialogue-line.them .dialogue-bubble {
+  border-bottom-left-radius: 6px;
+}
+
+.dialogue-line.you .dialogue-bubble {
+  border-bottom-right-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg));
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+}
+
+.dialogue-line.you.correct .dialogue-bubble {
+  border-color: var(--good);
+  background: color-mix(in srgb, var(--good) 14%, var(--bg));
+}
+
+.dialogue-line.you.wrong .dialogue-bubble {
+  border-color: var(--bad);
+}
+
+.dialogue-ko {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-ko);
+  font-size: 1.2rem;
+  line-height: 1.45;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.dialogue-play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.dialogue-play:active {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.dialogue-play:focus-visible,
+.dialogue-options .choice:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.dialogue-en {
+  padding: 0 6px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.dialogue-turn-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.dialogue-options .choice {
+  font-family: var(--font-ko);
+  font-size: 1.1rem;
+}
+
+.dialogue-wrong-choice {
+  padding: 0 6px;
+  color: var(--bad);
+  font-family: var(--font-ko);
+}
+
+.dialogue-say {
+  padding: 0 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.dialogue-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

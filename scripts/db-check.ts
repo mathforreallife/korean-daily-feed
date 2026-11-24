@@ -38,6 +38,7 @@ const TABLES = [
   'attempts',
   'learner_summary',
   'settings',
+  'feedback_notes',
 ];
 
 console.log('Database');

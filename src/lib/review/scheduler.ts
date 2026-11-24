@@ -7,7 +7,7 @@
 import { addDays, daysBetween } from './dates.ts';
 
 export type Skill = 'reading' | 'listening' | 'writing' | 'speaking' | 'grammar';
-export type Flag = 'known' | 'too_easy' | 'practise_more';
+export type Flag = 'known' | 'too_easy' | 'practise_more' | 'challenging' | 'not_needed';
 
 export interface Progress {
   box: number;
@@ -29,8 +29,15 @@ export const MAX_BOX = INTERVALS.length - 1;
 
 /** Days until review for an item flagged "Already know". */
 const KNOWN_INTERVAL = 30;
-/** Correct days needed (after a "Practise more" flag) before the flag is cleared. */
+/** Days until an item flagged "I don't need this word" comes up again (it is also left out of dueQueue). */
+const NOT_NEEDED_INTERVAL = 365;
+/** Correct days needed (after a "Practise more" or "Challenging" flag) before the flag is cleared. */
 const PRACTISE_MORE_CLEAR_DAYS = 2;
+
+/** Flags that a run of correct days clears again. */
+function isClearableFlag(flag: Flag | null): boolean {
+  return flag === 'practise_more' || flag === 'challenging';
+}
 
 function clampBox(box: number): number {
   return Math.max(0, Math.min(MAX_BOX, box));
@@ -81,6 +88,8 @@ export interface AttemptInput {
   skill: Skill;
   today: string;
   nowIso: string;
+  /** True when the learner used Help (a hint or the answer) on this exercise. */
+  helped?: boolean;
 }
 
 /**
@@ -90,12 +99,16 @@ export interface AttemptInput {
  * - Correct: the box rises by 1 only on the first correct answer of the day, so
  *   several correct answers in one lesson never jump several boxes. Until the
  *   item is mastered it stays due every day; after that it waits INTERVALS[box].
+ * - Correct with Help (PLAN §16): counts as "not yet known". correct_count goes
+ *   up, but the box stays, today is not a correct day, the skill is not added,
+ *   and the item is due tomorrow.
+ * - Wrong with Help: the same as wrong.
  * Flags are kept (the generator reads them by flag_at), except that a
- * "practise_more" flag is cleared once the item has been answered correctly on
- * 2 different days since the flag.
+ * "practise_more" or "challenging" flag is cleared once the item has been
+ * answered correctly (without help) on 2 different days since the flag.
  */
 export function applyAttempt(p: Progress, input: AttemptInput): Progress {
-  const { correct, skill, today, nowIso } = input;
+  const { correct, skill, today, nowIso, helped = false } = input;
 
   if (!correct) {
     return {
@@ -106,6 +119,15 @@ export function applyAttempt(p: Progress, input: AttemptInput): Progress {
       mastered_at: null,
       days_correct: [],
       skills_correct: [],
+      last_seen: nowIso,
+    };
+  }
+
+  if (helped) {
+    return {
+      ...p,
+      correct_count: p.correct_count + 1,
+      due_date: addDays(today, 1),
       last_seen: nowIso,
     };
   }
@@ -122,22 +144,26 @@ export function applyAttempt(p: Progress, input: AttemptInput): Progress {
   next = { ...next, due_date: nextDue(next, today) };
   next = withMasteredAt(next, nowIso);
 
-  // "Practise more" sets days_correct to [] when applied, and a mistake empties
-  // it again, so days_correct holds only correct days since the flag (since the
-  // latest mistake, if there was one after the flag).
-  if (next.flag === 'practise_more' && new Set(next.days_correct).size >= PRACTISE_MORE_CLEAR_DAYS) {
+  // "Practise more" / "Challenging" set days_correct to [] when applied, and a
+  // mistake empties it again, so days_correct holds only correct days since the
+  // flag (since the latest mistake, if there was one after the flag).
+  if (isClearableFlag(next.flag) && new Set(next.days_correct).size >= PRACTISE_MORE_CLEAR_DAYS) {
     next = { ...next, flag: null };
   }
   return next;
 }
 
 /**
- * Apply one of the three item buttons.
+ * Apply one of the item buttons (or "I don't need this word" from More).
  * - known ("Already know"): box 6, mastered, next look in 30 days.
  * - too_easy: up 2 boxes; daily until mastered, else INTERVALS[box].
  * - practise_more: box 1, due today (top of the queue), not mastered. The
  *   mastery streak restarts too, so mastered_at = null stays consistent with
  *   isMastered() and the flag-clearing count starts from the flag.
+ * - challenging ("this is hard for me"): like practise_more, but due tomorrow
+ *   (the generator rebuilds it in smaller steps for the next lesson).
+ * - not_needed ("I don't need this word"): box kept, next look in a year, and
+ *   left out of dueQueue like "known".
  */
 export function applyFlag(p: Progress, flag: Flag, today: string, nowIso: string): Progress {
   const flagged = { ...p, flag, flag_at: nowIso };
@@ -162,6 +188,17 @@ export function applyFlag(p: Progress, flag: Flag, today: string, nowIso: string
         days_correct: [],
         skills_correct: [],
       };
+    case 'challenging':
+      return {
+        ...flagged,
+        box: 1,
+        due_date: addDays(today, 1),
+        mastered_at: null,
+        days_correct: [],
+        skills_correct: [],
+      };
+    case 'not_needed':
+      return { ...flagged, due_date: addDays(today, NOT_NEEDED_INTERVAL) };
   }
 }
 
@@ -222,21 +259,30 @@ export interface QueueItem {
   p: Progress;
 }
 
+/** Queue rank by flag: practise_more first, then challenging, then the rest. */
+function flagRank(flag: Flag | null): number {
+  if (flag === 'practise_more') return 0;
+  if (flag === 'challenging') return 1;
+  return 2;
+}
+
 /**
- * Items due today or earlier, excluding "Already know" items. Order:
- * 1. "practise_more" first, most recently flagged first;
+ * Items due today or earlier, excluding "Already know" and "not needed" items. Order:
+ * 1. "practise_more" first, then "challenging", each most recently flagged first;
  * 2. then the most overdue;
  * 3. then the lower box;
  * 4. then by key, so the order is stable.
  * At most `limit` items are returned.
  */
 export function dueQueue<T extends QueueItem>(items: readonly T[], today: string, limit: number): T[] {
-  const due = items.filter((it) => it.p.flag !== 'known' && daysBetween(it.p.due_date, today) >= 0);
+  const due = items.filter(
+    (it) => it.p.flag !== 'known' && it.p.flag !== 'not_needed' && daysBetween(it.p.due_date, today) >= 0,
+  );
   due.sort((a, b) => {
-    const pa = a.p.flag === 'practise_more';
-    const pb = b.p.flag === 'practise_more';
-    if (pa !== pb) return pa ? -1 : 1;
-    if (pa && pb) {
+    const ra = flagRank(a.p.flag);
+    const rb = flagRank(b.p.flag);
+    if (ra !== rb) return ra - rb;
+    if (ra < 2) {
       const fa = timestampMs(a.p.flag_at);
       const fb = timestampMs(b.p.flag_at);
       if (fa !== fb) return fa > fb ? -1 : 1;

@@ -17,6 +17,25 @@ export interface AttemptRow {
   answer_given: string;
   ms: number;
   created_at: string;
+  /** Help was used (PLAN §16). Optional only because rows queued by an older app version lack it. */
+  helped?: boolean;
+  /** The specific refs missed inside the exercise. */
+  missed_refs?: string[];
+  /** Extra detail for the nightly generator (a JSON object), or null. */
+  detail?: Record<string, unknown> | null;
+}
+
+export type NoteKind = 'question' | 'problem' | 'not_needed' | 'other';
+
+/** A feedback_notes row, without user_id (the server fills it from auth.uid()). */
+export interface NoteRow {
+  id: string;
+  lesson_id: string | null;
+  exercise_id: string | null;
+  refs: string[];
+  kind: NoteKind;
+  text: string;
+  created_at: string;
 }
 
 /** A full item_progress row, without user_id (the server fills it from auth.uid()). */
@@ -26,6 +45,7 @@ export type LessonStatusUpdate = 'started' | 'completed';
 
 export type OutboxOp =
   | { kind: 'attempt'; row: AttemptRow }
+  | { kind: 'note'; row: NoteRow }
   | { kind: 'progress'; ref: string; row: ProgressRow }
   | { kind: 'lesson_status'; lessonId: string; status: LessonStatusUpdate; at: string };
 
@@ -79,8 +99,19 @@ async function attempt(run: () => PromiseLike<PostgrestLikeResult>): Promise<{ o
   }
 }
 
+/** Fill the columns older queued rows lack, so a batch never sends null into a not-null column. */
+function fullAttemptRow(r: AttemptRow): Required<AttemptRow> {
+  return { ...r, helped: r.helped ?? false, missed_refs: r.missed_refs ?? [], detail: r.detail ?? null };
+}
+
 function sendAttempts(client: SupabaseClient, rows: AttemptRow[]) {
-  return attempt(() => client.from('attempts').upsert(rows, { onConflict: 'id', ignoreDuplicates: true }));
+  return attempt(() =>
+    client.from('attempts').upsert(rows.map(fullAttemptRow), { onConflict: 'id', ignoreDuplicates: true }),
+  );
+}
+
+function sendNotes(client: SupabaseClient, rows: NoteRow[]) {
+  return attempt(() => client.from('feedback_notes').upsert(rows, { onConflict: 'id', ignoreDuplicates: true }));
 }
 
 function sendProgress(client: SupabaseClient, rows: ProgressRow[]) {
@@ -106,21 +137,24 @@ function sendLessonStatus(client: SupabaseClient, op: Extract<OutboxOp, { kind: 
   });
 }
 
-type Group =
-  | { kind: 'attempt'; ops: Extract<StoredOp, { kind: 'attempt' }>[] }
-  | { kind: 'progress'; ops: Extract<StoredOp, { kind: 'progress' }>[] }
-  | { kind: 'lesson_status'; ops: Extract<StoredOp, { kind: 'lesson_status' }>[] };
+type GroupOf<K extends OutboxOp['kind']> = { kind: K; ops: Extract<StoredOp, { kind: K }>[] };
+type Group = GroupOf<'attempt'> | GroupOf<'note'> | GroupOf<'progress'> | GroupOf<'lesson_status'>;
 
-/** Consecutive attempts / progress ops go in one request; lesson status ops one by one. */
+function single(op: StoredOp): Group {
+  // The cast is safe: op.kind and op are the same variant.
+  return { kind: op.kind, ops: [op] } as Group;
+}
+
+/** Consecutive attempts / notes / progress ops go in one request; lesson status ops one by one. */
 function groupOps(ops: readonly StoredOp[]): Group[] {
   const groups: Group[] = [];
   for (const op of ops) {
     const last = groups[groups.length - 1];
-    if (op.kind === 'attempt' && last?.kind === 'attempt' && last.ops.length < BATCH) last.ops.push(op);
-    else if (op.kind === 'progress' && last?.kind === 'progress' && last.ops.length < BATCH) last.ops.push(op);
-    else if (op.kind === 'attempt') groups.push({ kind: 'attempt', ops: [op] });
-    else if (op.kind === 'progress') groups.push({ kind: 'progress', ops: [op] });
-    else groups.push({ kind: 'lesson_status', ops: [op] });
+    if (op.kind !== 'lesson_status' && last?.kind === op.kind && last.ops.length < BATCH) {
+      (last.ops as StoredOp[]).push(op);
+    } else {
+      groups.push(single(op));
+    }
   }
   return groups;
 }
@@ -129,6 +163,8 @@ async function sendGroup(client: SupabaseClient, g: Group): Promise<{ outcome: O
   switch (g.kind) {
     case 'attempt':
       return sendAttempts(client, g.ops.map((o) => o.row));
+    case 'note':
+      return sendNotes(client, g.ops.map((o) => o.row));
     case 'progress':
       return sendProgress(client, g.ops.map((o) => o.row));
     case 'lesson_status': {
@@ -138,24 +174,21 @@ async function sendGroup(client: SupabaseClient, g: Group): Promise<{ outcome: O
   }
 }
 
-function single(op: StoredOp): Group {
-  if (op.kind === 'attempt') return { kind: 'attempt', ops: [op] };
-  if (op.kind === 'progress') return { kind: 'progress', ops: [op] };
-  return { kind: 'lesson_status', ops: [op] };
-}
-
 function logDrop(op: StoredOp, res: PostgrestLikeResult | null): void {
   console.warn('[sync] dropping an op the server rejected', { kind: op.kind, seq: op.seq, status: res?.status, error: res?.error });
 }
 
 /**
- * Decide on one op the server rejected with a non-retryable 4xx. An attempt
- * whose lesson no longer exists on the server (foreign-key error 23503) is
+ * Decide on one op the server rejected with a non-retryable 4xx. An attempt or
+ * note whose lesson no longer exists on the server (foreign-key error 23503) is
  * re-sent with lesson_id null rather than lost; anything else is dropped.
  */
 async function resolveRejected(client: SupabaseClient, op: StoredOp, res: PostgrestLikeResult | null): Promise<Outcome> {
-  if (op.kind === 'attempt' && op.row.lesson_id !== null && res?.error?.code === '23503') {
-    const retry = await sendAttempts(client, [{ ...op.row, lesson_id: null }]);
+  if ((op.kind === 'attempt' || op.kind === 'note') && op.row.lesson_id !== null && res?.error?.code === '23503') {
+    const retry =
+      op.kind === 'attempt'
+        ? await sendAttempts(client, [{ ...op.row, lesson_id: null }])
+        : await sendNotes(client, [{ ...op.row, lesson_id: null }]);
     if (retry.outcome !== 'drop') return retry.outcome;
     res = retry.res;
   }
@@ -235,7 +268,8 @@ async function runFlush(): Promise<FlushResult> {
 
 /**
  * Send queued writes in order. Only one flush runs at a time; a call during a
- * flush joins it (and makes it look at the outbox once more before finishing).
+ * flush joins it (and makes it look at the outbox once more before finishing,
+ * or start a new flush if it came too late for that).
  * Skipped (sent 0) when Supabase isn't configured or nobody is signed in.
  */
 export function flushOutbox(): Promise<FlushResult> {
@@ -245,6 +279,12 @@ export function flushOutbox(): Promise<FlushResult> {
   }
   const p = exclusive(runFlush).finally(() => {
     flushing = null;
+    // A call that joined after the flush's last look at the outbox (while it was
+    // counting what is left) would otherwise wait for the next interval: run again.
+    if (rerun) {
+      rerun = false;
+      flushOutbox().catch((err: unknown) => console.warn('[sync] flush failed', err));
+    }
   });
   flushing = p;
   return p;

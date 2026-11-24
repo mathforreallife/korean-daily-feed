@@ -13,7 +13,7 @@ import {
 import { getClient, hasSession } from './client.ts';
 import { PROGRESS, OUTBOX, req, withStores } from './idb.ts';
 import { addToOutbox, exclusive, readOutbox, triggerFlush, type AttemptRow } from './outbox.ts';
-import { parseRef, toRef, type ItemType } from './refs.ts';
+import { parseRef, toRef, type ItemKey, type ItemType } from './refs.ts';
 
 export interface AttemptInput {
   lessonId: string | null;
@@ -24,6 +24,38 @@ export interface AttemptInput {
   answer: string;
   ms: number;
   placement?: boolean;
+  /** Help (a hint or the answer) was used: a correct answer then counts as "not yet known". */
+  helped?: boolean;
+  /**
+   * The specific refs missed inside the exercise. When the answer is wrong and
+   * this is non-empty, only these refs get the wrong answer; the exercise's
+   * other refs count as correct.
+   */
+  missedRefs?: string[];
+  /** Extra detail for the nightly generator (a JSON object, kept small). */
+  detail?: Record<string, unknown>;
+}
+
+/** Largest detail object stored, in UTF-8 bytes of its JSON (the server allows 8000 in its own format). */
+const MAX_DETAIL_BYTES = 6000;
+
+/** A JSON-safe copy of `detail`, or a small marker when it is too big / not serialisable. */
+function safeDetail(detail: Record<string, unknown> | undefined): Record<string, unknown> | null {
+  if (!detail) return null;
+  try {
+    const json = JSON.stringify(detail);
+    if (new TextEncoder().encode(json).length > MAX_DETAIL_BYTES) return { truncated: true };
+    const copy: unknown = JSON.parse(json);
+    return copy !== null && typeof copy === 'object' && !Array.isArray(copy) ? (copy as Record<string, unknown>) : null;
+  } catch {
+    return { truncated: true };
+  }
+}
+
+/** The canonical form of a ref, or null when it is malformed. */
+function canonicalRef(ref: string): string | null {
+  const key = parseRef(ref);
+  return key ? toRef(key) : null;
 }
 
 function warnBadRef(ref: string): void {
@@ -36,34 +68,45 @@ function warnBadRef(ref: string): void {
  */
 async function updateProgress(
   refs: readonly string[],
-  step: (p: Progress) => Progress,
+  step: (p: Progress, ref: string) => Progress,
   nowIso: string,
   today: string,
   extra?: (tx: IDBTransaction) => void,
 ): Promise<void> {
-  const unique = [...new Set(refs)];
+  // One step per item, even when two spellings of a ref name the same item.
+  const keys = new Map<string, ItemKey>();
+  for (const ref of new Set(refs)) {
+    const key = parseRef(ref);
+    if (key) keys.set(toRef(key), key);
+    else warnBadRef(ref);
+  }
   await withStores([PROGRESS, OUTBOX], 'readwrite', async (tx) => {
     extra?.(tx);
     const store = tx.objectStore(PROGRESS);
-    for (const ref of unique) {
-      const key = parseRef(ref);
-      if (!key) {
-        warnBadRef(ref);
-        continue;
-      }
-      const canonical = toRef(key);
+    for (const [canonical, key] of keys) {
       const current = (await req(store.get(canonical))) as Progress | undefined;
-      const next = step(current ?? newProgress(today, nowIso));
+      const next = step(current ?? newProgress(today, nowIso), canonical);
       store.put(next, canonical);
       addToOutbox(tx, { kind: 'progress', ref: canonical, row: { ...key, ...next } });
     }
   });
 }
 
+/**
+ * Store one answer and update each ref's progress.
+ * - Wrong with missedRefs: only the missed refs get the wrong answer; the
+ *   exercise's other refs count as correct (e.g. one mismatched pair).
+ *   Missed refs that are not among `refs` are tracked too.
+ * - Otherwise every ref gets the same result.
+ * - helped is passed to the scheduler (a helped correct answer doesn't raise
+ *   the box). A helped placement answer never counts as known.
+ */
 export async function recordAttempt(a: AttemptInput): Promise<void> {
   const now = new Date();
   const nowIso = now.toISOString();
   const today = localDate(now);
+  const helped = a.helped === true;
+  const missedRefs = [...new Set(a.missedRefs ?? [])];
   const row: AttemptRow = {
     id: crypto.randomUUID(),
     lesson_id: a.lessonId,
@@ -74,11 +117,20 @@ export async function recordAttempt(a: AttemptInput): Promise<void> {
     answer_given: a.answer,
     ms: Number.isFinite(a.ms) ? Math.max(0, Math.round(a.ms)) : 0,
     created_at: nowIso,
+    helped,
+    missed_refs: missedRefs,
+    detail: safeDetail(a.detail),
   };
+
+  const partial = !a.correct && missedRefs.length > 0;
+  const missed = new Set(missedRefs.map(canonicalRef).filter((r): r is string => r !== null));
+  const refs = partial ? [...a.refs, ...missedRefs] : a.refs;
+  const correctFor = (ref: string) => (partial ? !missed.has(ref) : a.correct);
+
   const step = a.placement
-    ? (p: Progress) => applyPlacement(p, a.correct, today, nowIso)
-    : (p: Progress) => applyAttempt(p, { correct: a.correct, skill: a.skill, today, nowIso });
-  await updateProgress(a.refs, step, nowIso, today, (tx) => addToOutbox(tx, { kind: 'attempt', row }));
+    ? (p: Progress, ref: string) => applyPlacement(p, correctFor(ref) && !helped, today, nowIso)
+    : (p: Progress, ref: string) => applyAttempt(p, { correct: correctFor(ref), skill: a.skill, today, nowIso, helped });
+  await updateProgress(refs, step, nowIso, today, (tx) => addToOutbox(tx, { kind: 'attempt', row }));
   triggerFlush();
 }
 

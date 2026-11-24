@@ -9,8 +9,10 @@ import { TranslateType } from './TranslateType.tsx';
 import { SpeakRepeat } from './SpeakRepeat.tsx';
 import { SpeakRespond } from './SpeakRespond.tsx';
 import { ListenRepeatChain } from './ListenRepeatChain.tsx';
+import { Dialogue } from './Dialogue.tsx';
 
 export const EXERCISES: ExerciseRegistry = {
+  dialogue: Dialogue,
   new_word: NewWord,
   listen_choose: ListenChoose,
   choose_form: ChooseForm,

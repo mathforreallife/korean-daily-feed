@@ -1,3 +1,4 @@
+import { Celebration } from './Celebration.tsx';
 import type { QueueStats } from './queue.ts';
 
 export interface LessonSummaryProps {
@@ -25,16 +26,13 @@ export function LessonSummary({ title, stats, newWords, timeMs, onDone }: Lesson
         Lesson done
       </h1>
       <p className="muted">{title}</p>
+      {/* A direct child of the section (see Celebration.tsx): the badge shows the first-try accuracy. */}
+      <Celebration accuracy={stats.accuracy} />
 
       <dl className="lesson-summary-stats">
         <div>
-          <dt>First-try accuracy</dt>
-          <dd>{stats.accuracy === null ? '–' : `${stats.accuracy}%`}</dd>
-          {stats.firstTries > 0 && (
-            <dd className="muted lesson-summary-detail">
-              {stats.firstTryCorrect} of {stats.firstTries} right first time
-            </dd>
-          )}
+          <dt>Right first time</dt>
+          <dd>{stats.firstTries > 0 ? `${stats.firstTryCorrect} of ${stats.firstTries}` : '–'}</dd>
         </div>
         <div>
           <dt>Time</dt>

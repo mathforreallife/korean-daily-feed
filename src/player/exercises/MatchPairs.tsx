@@ -1,12 +1,14 @@
 // match_pairs: tap a Korean item and its English meaning (PLAN §9).
 // A right pair turns green and is disabled; a wrong pair flashes red and
 // counts a mistake. When all are matched the exercise reports
-// { correct: mistakes === 0, answer: 'mistakes:N' }.
+// { correct: mistakes === 0, answer: 'mistakes:N' }, plus the mismatched
+// pairs (missedRefs, detail) and one small listen_choose per mismatched pair
+// for the end-of-lesson review (focusedRetry).
 import { useEffect, useState } from 'react';
 import { DEFAULT_INSTRUCTIONS, type ExerciseProps } from '../contract.ts';
 import type { MatchPairsExercise } from '../../lib/lesson/types.ts';
 import { speak } from '../../lib/audio/speak.ts';
-import { initPairs, isComplete, pairsReducer, type PairsAction, type PairsState } from './pairs.ts';
+import { initPairs, isComplete, pairsReducer, pairsReview, type PairsAction, type PairsState } from './pairs.ts';
 import './MatchPairs.css';
 
 const WRONG_FLASH_MS = 700;
@@ -26,7 +28,19 @@ export function MatchPairs({ exercise, onAnswer, answered }: ExerciseProps<Match
     const next = pairsReducer(state, action);
     setState(next);
     if (next !== state && isComplete(next)) {
-      onAnswer({ correct: next.mistakes === 0, answer: `mistakes:${next.mistakes}` });
+      const correct = next.mistakes === 0;
+      if (correct) {
+        onAnswer({ correct, answer: 'mistakes:0' });
+        return;
+      }
+      const review = pairsReview(exercise, next);
+      onAnswer({
+        correct,
+        answer: `mistakes:${next.mistakes}`,
+        ...(review.missedRefs ? { missedRefs: review.missedRefs } : {}),
+        detail: review.detail,
+        ...(review.focusedRetry.length > 0 ? { focusedRetry: review.focusedRetry } : {}),
+      });
     }
   }
 

@@ -1,0 +1,225 @@
+/* On-screen 2-beolsik keyboard (PC only). Keys are at least 44px tall; on a
+   narrow desktop window they may get narrower than 44px, which is fine with a mouse. */
+
+.korean-keyboard {
+  --kk-gap: 6px;
+  --kk-key-bg: var(--bg);
+  --kk-fn-bg: color-mix(in srgb, var(--border) 55%, var(--surface));
+  --kk-shadow: color-mix(in srgb, var(--border) 80%, var(--text) 20%);
+  display: flex;
+  flex-direction: column;
+  gap: var(--kk-gap);
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.kk-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kk-gap);
+}
+
+.kk-row {
+  display: flex;
+  justify-content: center;
+  gap: var(--kk-gap);
+}
+
+.kk-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: 1px solid var(--border);
+  border-bottom-width: 3px;
+  border-bottom-color: var(--kk-shadow);
+  border-radius: 8px;
+  background: var(--kk-key-bg);
+  color: var(--text);
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.kk-key:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+}
+
+.kk-key:active {
+  border-bottom-width: 1px;
+  transform: translateY(2px);
+  background: color-mix(in srgb, var(--accent) 14%, var(--kk-key-bg));
+}
+
+/* Letter keys: ten per row width, so all three rows line up. */
+.kk-letter {
+  flex: 0 0 calc((100% - 9 * var(--kk-gap)) / 10);
+  font-family: var(--font-ko);
+  font-size: 1.3rem;
+}
+
+.kk-key-shifted {
+  color: var(--accent);
+  font-weight: 700;
+  background: color-mix(in srgb, var(--accent) 10%, var(--kk-key-bg));
+}
+
+.kk-fn {
+  background: var(--kk-fn-bg);
+  color: var(--text);
+}
+
+.kk-shift,
+.kk-backspace {
+  flex: 0 0 calc((100% - 9 * var(--kk-gap)) / 10 * 1.6);
+}
+
+.kk-shift {
+  position: relative;
+}
+
+.kk-shift.on {
+  background: color-mix(in srgb, var(--accent) 18%, var(--kk-key-bg));
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.kk-lock-dot {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.kk-space {
+  flex: 1 1 auto;
+}
+
+.kk-space-bar {
+  width: 40%;
+  max-width: 120px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--muted);
+  opacity: 0.5;
+}
+
+.kk-enter {
+  flex: 0 0 calc((100% - 9 * var(--kk-gap)) / 10 * 2);
+  background: var(--accent);
+  border-color: var(--accent);
+  border-bottom-color: color-mix(in srgb, var(--accent) 70%, #000);
+  color: var(--accent-text);
+}
+
+.kk-enter:hover {
+  border-color: var(--accent);
+}
+
+.kk-enter:active {
+  background: color-mix(in srgb, var(--accent) 85%, #000);
+}
+
+.kk-footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 2px;
+}
+
+.kk-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: var(--tap);
+  min-width: var(--tap);
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.95rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.kk-chip-ko {
+  font-family: var(--font-ko);
+}
+
+.kk-chip.on .kk-chip-ko,
+.kk-chip:not(.on) .kk-chip-en {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.kk-chip.on {
+  border-color: var(--accent);
+}
+
+.kk-chip-sep {
+  opacity: 0.5;
+}
+
+.kk-footer-note {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.kk-key:focus-visible,
+.kk-chip:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .korean-keyboard {
+    animation: kk-appear var(--motion-base) var(--ease-out) both;
+  }
+
+  .kk-key {
+    transition:
+      background-color var(--motion-fast) var(--ease-out),
+      border-color var(--motion-fast) var(--ease-out),
+      color var(--motion-fast) var(--ease-out);
+  }
+
+  .kk-key-flash {
+    animation: kk-flash 320ms var(--ease-out);
+  }
+
+  @keyframes kk-appear {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes kk-flash {
+    from {
+      background: color-mix(in srgb, var(--accent) 35%, var(--kk-key-bg));
+      border-color: var(--accent);
+    }
+  }
+}
+
+/* Without motion, a physical press still shows which key it was (no animation). */
+@media (prefers-reduced-motion: reduce) {
+  .kk-key-flash {
+    border-color: var(--accent);
+  }
+}

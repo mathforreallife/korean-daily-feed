@@ -22,7 +22,8 @@
   transition:
     border-color 0.15s,
     background-color 0.15s,
-    opacity 0.2s;
+    opacity 0.2s,
+    transform 0.12s;
 }
 
 .match-pairs .match-item[lang='ko'] {
@@ -52,7 +53,7 @@
 .match-pairs .match-item.wrong {
   border-color: var(--bad);
   background: color-mix(in srgb, var(--bad) 16%, var(--bg));
-  animation: match-shake 0.35s;
+  /* The shake and the matched pulse are in ../motion.css. */
 }
 
 .match-pairs .match-item:disabled {
@@ -65,24 +66,8 @@
   text-align: center;
 }
 
-@keyframes match-shake {
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-  25% {
-    transform: translateX(-4px);
-  }
-  75% {
-    transform: translateX(4px);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .match-pairs .match-item {
     transition: none;
-  }
-  .match-pairs .match-item.wrong {
-    animation: none;
   }
 }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import type { Exercise } from '../lib/lesson/types.ts';
 import { correctAnswerParts, type ExerciseResult } from './contract.ts';
+import { LangText } from './LangText.tsx';
 
 const FORMAL_PREFIX = 'Formal way:';
 
@@ -8,8 +9,18 @@ export interface FeedbackBarProps {
   exercise: Exercise;
   result: ExerciseResult;
   onContinue: () => void;
-  /** The three flag buttons, shown above Continue. */
+  /** The four flag buttons, shown above Continue. */
   flags?: ReactNode;
+  /** Opens the More sheet. The More button is hidden when absent. */
+  onMore?: () => void;
+}
+
+/** The title after an answer, taking Help into account. */
+function titleFor(result: ExerciseResult): string {
+  const level = result.detail?.help_level;
+  if (result.helped && level === 2) return 'Answered with help';
+  if (result.correct) return result.helped ? 'Correct, with a hint' : 'Correct!';
+  return 'Not quite';
 }
 
 /** Shows a "Formal way: ..." tip with the prefix in bold. */
@@ -29,7 +40,7 @@ function FormalTip({ text }: { text: string }) {
  * The bar shown after an answer: right/wrong, the correct answer, tips and
  * Continue. A new_word card has no right/wrong, so it only shows its tips.
  */
-export function FeedbackBar({ exercise, result, onContinue, flags }: FeedbackBarProps) {
+export function FeedbackBar({ exercise, result, onContinue, flags, onMore }: FeedbackBarProps) {
   const isNewWord = exercise.type === 'new_word';
   const state = isNewWord ? 'info' : result.correct ? 'correct' : 'wrong';
   const continueRef = useRef<HTMLButtonElement>(null);
@@ -39,7 +50,9 @@ export function FeedbackBar({ exercise, result, onContinue, flags }: FeedbackBar
     function onKey(e: globalThis.KeyboardEvent) {
       if (e.key !== 'Enter' || e.repeat || e.defaultPrevented || e.isComposing) return;
       const target = e.target instanceof Element ? e.target : null;
-      if (target?.closest('button, a, input, textarea, select, [contenteditable="true"]')) return;
+      if (target?.closest('button, a, input, textarea, select, [contenteditable="true"], [role="dialog"]')) return;
+      // A sheet (More) is open over the bar.
+      if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
       e.preventDefault();
       continueRef.current?.click();
     }
@@ -58,31 +71,40 @@ export function FeedbackBar({ exercise, result, onContinue, flags }: FeedbackBar
         {state !== 'info' && (
           <p className="feedback-title">
             <FeedbackIcon correct={state === 'correct'} />
-            {state === 'correct' ? 'Correct!' : 'Not quite'}
+            {titleFor(result)}
           </p>
         )}
         {state === 'wrong' && (
           <p className="feedback-answer">
             <span className="feedback-label">Correct answer:</span>{' '}
             <span className="feedback-answer-text">
-              {correctAnswerParts(exercise).map((part, i) =>
-                part.lang === 'ko' ? (
-                  <span key={i} lang="ko" className="ko">
-                    {part.text}
-                  </span>
-                ) : (
-                  <span key={i} lang="en">
-                    {part.text}
-                  </span>
-                ),
-              )}
+              <LangText parts={correctAnswerParts(exercise)} />
             </span>
           </p>
         )}
         {result.note && <p className="feedback-note">{result.note}</p>}
         {!isNewWord && exercise.tip && <p className="feedback-tip">{exercise.tip}</p>}
         {exercise.formal_tip && <FormalTip text={exercise.formal_tip} />}
+      </div>
+      {/* Outside the scrolling text, so a long answer or tip never pushes the
+          buttons out of reach. */}
+      <div className="feedback-actions">
         {flags}
+        {onMore && (
+          <button
+            type="button"
+            className="button feedback-more"
+            aria-haspopup="dialog"
+            onClick={(e) => {
+              // Safari does not focus a tapped button. Focus it so the sheet can give focus back on close.
+              e.currentTarget.focus();
+              onMore();
+            }}
+          >
+            <MoreIcon />
+            More
+          </button>
+        )}
         <button
           type="button"
           ref={continueRef}
@@ -114,6 +136,16 @@ function FeedbackIcon({ correct }: { correct: boolean }) {
       ) : (
         <path d="M8.5 8.5l7 7M15.5 8.5l-7 7" fill="none" stroke="var(--bg)" strokeWidth="2.4" strokeLinecap="round" />
       )}
+    </svg>
+  );
+}
+
+function MoreIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <circle cx="5" cy="12" r="2" fill="currentColor" />
+      <circle cx="12" cy="12" r="2" fill="currentColor" />
+      <circle cx="19" cy="12" r="2" fill="currentColor" />
     </svg>
   );
 }

@@ -2,6 +2,7 @@ import type { Lesson } from '../lib/lesson/types.ts';
 import { unlockAudio } from '../lib/audio/speak.ts';
 import { setLessonStatus } from '../lib/sync/index.ts';
 import { href } from '../app/routes.ts';
+import { ScenarioCard } from './ScenarioCard.tsx';
 import './LessonPlayer.css';
 
 export interface LessonStartProps {
@@ -34,6 +35,7 @@ export function LessonStart({ lesson, lessonId, source, onStart }: LessonStartPr
       <p className="lesson-start-kicker muted">{source === 'demo' ? 'Demo lesson' : 'Today’s lesson'}</p>
       <h1>{lesson.title}</h1>
       <p>{lesson.summary}</p>
+      {lesson.scenario && <ScenarioCard scenario={lesson.scenario} />}
 
       <dl className="lesson-start-facts">
         <div>

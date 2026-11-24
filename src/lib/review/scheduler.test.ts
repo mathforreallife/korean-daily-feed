@@ -412,3 +412,97 @@ describe('lessonAccuracy', () => {
     expect(lessonAccuracy([{ correct: true }])).toBe(1);
   });
 });
+
+describe('PLAN §16: challenging, not_needed and Help', () => {
+  const helpedOk = (p: Progress, today: string, skill: Skill = 'reading') =>
+    applyAttempt(p, { correct: true, skill, today, nowIso: ts(today), helped: true });
+  const helpedBad = (p: Progress, today: string) =>
+    applyAttempt(p, { correct: false, skill: 'reading', today, nowIso: ts(today), helped: true });
+
+  it('challenging: box 1, due tomorrow (not today), not mastered, streak restarted', () => {
+    const p = applyFlag(
+      prog({ box: 6, due_date: '2027-02-01', mastered_at: ts(D1), days_correct: ['2026-11-01'], skills_correct: ['reading'] }),
+      'challenging',
+      D1,
+      ts(D1),
+    );
+    expect(p).toMatchObject({
+      box: 1,
+      due_date: addDays(D1, 1),
+      mastered_at: null,
+      days_correct: [],
+      skills_correct: [],
+      flag: 'challenging',
+      flag_at: ts(D1),
+    });
+    expect(dueQueue([{ key: 'x', p }], D1, 5)).toEqual([]);
+    expect(dueQueue([{ key: 'x', p }], addDays(D1, 1), 5)).toHaveLength(1);
+  });
+
+  it('challenging is cleared after 2 distinct correct days without help, like practise_more', () => {
+    let p = applyFlag(prog({ box: 3 }), 'challenging', D1, ts(D1));
+    p = correct(p, addDays(D1, 1));
+    expect(p.flag).toBe('challenging');
+    p = helpedOk(p, addDays(D1, 2));
+    expect(p.flag).toBe('challenging'); // a helped answer is not a correct day
+    p = correct(p, addDays(D1, 3));
+    expect(p.flag).toBeNull();
+  });
+
+  it('not_needed: box kept, due in a year, and never in the due queue', () => {
+    const p = applyFlag(prog({ box: 3, due_date: D1 }), 'not_needed', D1, ts(D1));
+    expect(p).toMatchObject({ box: 3, due_date: addDays(D1, 365), flag: 'not_needed', flag_at: ts(D1) });
+    expect(dueQueue([{ key: 'x', p }], addDays(D1, 400), 5)).toEqual([]);
+  });
+
+  it('not_needed keeps mastered_at consistent', () => {
+    const m = applyFlag(prog({ box: 6, mastered_at: ts(D1) }), 'not_needed', D1, ts(D1));
+    expect(m.mastered_at).toBe(ts(D1));
+    const n = applyFlag(prog({ box: 2 }), 'not_needed', D1, ts(D1));
+    expect(n.mastered_at).toBeNull();
+  });
+
+  it('correct with help: correct_count +1, but no box rise, no correct day or skill, due tomorrow', () => {
+    const before = prog({ box: 3, due_date: D1, days_correct: ['2026-11-20'], skills_correct: ['reading'] });
+    const p = helpedOk(before, D1, 'speaking');
+    expect(p).toMatchObject({
+      box: 3,
+      correct_count: 1,
+      wrong_count: 0,
+      days_correct: ['2026-11-20'],
+      skills_correct: ['reading'],
+      due_date: addDays(D1, 1),
+      last_seen: ts(D1),
+    });
+  });
+
+  it('correct with help on a mastered item still brings it back tomorrow', () => {
+    const p = helpedOk(prog({ box: 6, mastered_at: ts(D1), due_date: D1 }), D1);
+    expect(p.box).toBe(6);
+    expect(p.due_date).toBe(addDays(D1, 1));
+  });
+
+  it('a later unhelped correct answer the same day still raises the box', () => {
+    let p = helpedOk(prog({ box: 2 }), D1);
+    p = correct(p, D1);
+    expect(p.box).toBe(3);
+    expect(p.days_correct).toEqual([D1]);
+  });
+
+  it('wrong with help is the same as wrong', () => {
+    const start = prog({ box: 4, days_correct: ['2026-11-20'], skills_correct: ['reading'], mastered_at: null });
+    expect(helpedBad(start, D1)).toEqual(wrong(start, D1));
+  });
+
+  it('dueQueue: practise_more, then challenging (newest flag first), then overdue', () => {
+    const item = (key: string, over: Partial<Progress>) => ({ key, p: prog(over) });
+    const items = [
+      item('overdue', { due_date: '2026-11-01', box: 0 }),
+      item('ch-old', { due_date: D1, flag: 'challenging', flag_at: ts('2026-11-19') }),
+      item('pm', { due_date: D1, flag: 'practise_more', flag_at: ts('2026-11-01') }),
+      item('ch-new', { due_date: D1, flag: 'challenging', flag_at: ts('2026-11-21') }),
+      item('nn', { due_date: '2026-10-01', flag: 'not_needed', flag_at: ts('2026-10-01') }),
+    ];
+    expect(dueQueue(items, D1, 10).map((i) => i.key)).toEqual(['pm', 'ch-new', 'ch-old', 'overdue']);
+  });
+});

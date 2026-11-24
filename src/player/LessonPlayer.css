@@ -21,6 +21,30 @@
   flex: 1;
 }
 
+/* Dialogue (before answering): exactly one screen tall. The exercise takes the
+   free space and its chat scrolls inside (Dialogue.css), so the flag buttons
+   under it do not move as lines appear. */
+.lesson-player.chat-layout {
+  height: calc(100dvh - 16px - env(safe-area-inset-top));
+  min-height: 0;
+}
+
+.lesson-player.chat-layout .lesson-exercise {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.lesson-player.chat-layout .lesson-exercise > .exercise {
+  flex: 1;
+  min-height: 0;
+}
+
+.lesson-player.chat-layout .lesson-player-spacer {
+  display: none;
+}
+
 /* Header: close button and progress bar */
 
 .lesson-player-header {
@@ -61,20 +85,23 @@
   border-radius: 999px;
   background: var(--surface);
   border: 1px solid var(--border);
-  overflow: hidden;
+  /* Visible so the fill's soft glow (motion.css) is not clipped. */
+  overflow: visible;
 }
 
 .lesson-progress-fill {
   height: 100%;
   border-radius: 999px;
   background: var(--good);
-  transition: width 0.3s ease;
+  /* Width transition and glow: see motion.css. */
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .lesson-progress-fill {
-    transition: none;
-  }
+.lesson-exercise-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: var(--tap);
 }
 
 .lesson-section-label {
@@ -90,11 +117,147 @@
   min-width: 0;
 }
 
-/* Flag buttons */
+/* Scenario banner (above each exercise) */
 
-.flag-buttons {
+.lesson-scenario-banner {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  align-self: flex-start;
+  max-width: 100%;
+}
+
+.lesson-scenario-banner span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lesson-scenario-banner svg {
+  flex: none;
+  color: var(--accent);
+}
+
+/* Scenario card (start screen) */
+
+.lesson-scenario-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  background: var(--surface);
+}
+
+.lesson-scenario-card p {
+  margin: 0;
+}
+
+.lesson-scenario-kicker {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.lesson-scenario-title {
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.lesson-scenario-setting {
+  color: var(--muted);
+}
+
+/* Help button and panel */
+
+.help-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  min-height: var(--tap);
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--accent);
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.help-button:active {
+  background: var(--surface);
+}
+
+.help-button:focus-visible,
+.help-action:focus-visible,
+.feedback-more:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.help-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+  background: color-mix(in srgb, var(--accent) 7%, var(--bg));
+}
+
+.help-panel p {
+  margin: 0;
+}
+
+.help-hint,
+.help-answer {
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.help-panel .ko {
+  font-family: var(--font-ko);
+  font-weight: 700;
+}
+
+.help-answer .ko {
+  font-size: 1.1rem;
+}
+
+.help-note {
+  font-size: 0.85rem;
+}
+
+.help-actions {
   display: flex;
   flex-wrap: wrap;
+  gap: 8px;
+}
+
+.help-action {
+  flex: 1 1 auto;
+  min-height: var(--tap);
+}
+
+/* Flag buttons: a 2x2 grid so all four fit at iPhone width. */
+
+.flag-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 6px;
   padding-top: 12px;
   border-top: 1px solid var(--border);
@@ -105,9 +268,10 @@
   align-items: center;
   justify-content: center;
   gap: 4px;
-  flex: 1 1 auto;
+  min-width: 0;
   min-height: var(--tap);
-  padding: 6px 10px;
+  padding: 6px 8px;
+  text-align: center;
   border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--bg);
@@ -162,8 +326,17 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  max-height: 60dvh;
+  /* Only the text scrolls. The flags, More and Continue (about 260px with the
+     bar's padding) always stay on screen, even on a short phone screen. */
+  max-height: max(88px, min(60dvh, calc(100dvh - 300px - env(safe-area-inset-bottom))));
   overflow-y: auto;
+}
+
+.feedback-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
 }
 
 .feedback-inner p {
@@ -198,6 +371,17 @@
 .feedback-note,
 .feedback-tip {
   font-size: 0.95rem;
+}
+
+.feedback-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  align-self: flex-start;
+  min-height: var(--tap);
+  padding: 6px 16px;
+  flex: none;
 }
 
 .feedback-continue {

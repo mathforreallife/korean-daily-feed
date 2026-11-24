@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import example from '../../../.claude/skills/lesson-format/example-lesson.json' with { type: 'json' };
+// A small fixed lesson (the first example) so these cases keep exact numbers; the
+// current example lesson has its own tests in scripts/validate-lesson.example.test.ts.
+import example from './fixtures/basic-lesson.json' with { type: 'json' };
 import { EXERCISE_TYPES, lessonSchema, validateLesson, validateLessonSchema } from './index.ts';
 
 type Json = Record<string, unknown>;

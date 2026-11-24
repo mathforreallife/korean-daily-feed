@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { DEFAULT_INSTRUCTIONS, type ExerciseProps } from '../contract.ts';
 import type { TranslateTypeExercise } from '../../lib/lesson/types.ts';
 import { gradeTyped } from '../../lib/grading/index.ts';
+import { PcKoreanKeyboard } from '../../components/KoreanKeyboard/index.ts';
 import './TranslateType.css';
 
 /** PCs with a mouse: focus the field at once. (On iPhone the keyboard only opens from a tap.) */
@@ -74,8 +75,9 @@ export function TranslateType({ exercise, onAnswer, answered }: ExerciseProps<Tr
         onInput={(e) => setHasText(e.currentTarget.value.trim() !== '')}
         onKeyDown={onKeyDown}
       />
-      {/* TODO(step 7): on-screen Korean keyboard for PCs without touch goes here,
-          writing into inputRef (PLAN §6). */}
+      {/* PCs with a mouse and no touch: on-screen 2-beolsik keyboard + physical key
+          mapping (PLAN §6). Its Enter = Check; grading still reads the input. */}
+      <PcKoreanKeyboard inputRef={inputRef} onEnter={check} disabled={answered} />
 
       {exercise.hint && !answered && (
         <div className="translate-type-hint">

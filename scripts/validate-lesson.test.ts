@@ -6,7 +6,8 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { applyRunContext, loadBanks, parseArgs, run } from './validate-lesson.ts';
 
 const root = path.resolve(import.meta.dirname, '..');
-const examplePath = path.join(root, '.claude/skills/lesson-format/example-lesson.json');
+// A small fixed lesson so these cases keep exact ids; the current example is checked in validate-lesson.example.test.ts.
+const examplePath = path.join(root, 'src/lib/lesson/fixtures/basic-lesson.json');
 const example = JSON.parse(readFileSync(examplePath, 'utf8'));
 const UUID = '0b6c1f9e-3c1a-4d2e-9f00-123456789abc';
 

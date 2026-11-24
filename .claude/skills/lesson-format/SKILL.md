@@ -1,6 +1,6 @@
 ---
 name: lesson-format
-description: The exact JSON format of a Korean Daily Feed lesson, the rules every lesson must follow (time split, writing share, look-alike distractors, one correct answer, Hangul only) and a full example. Use whenever writing, editing, validating or checking a lesson file.
+description: The exact JSON format of a Korean Daily Feed lesson, the rules every lesson must follow (a real-life scenario, practice over vocab, time split, writing and new-word shares, dialogue role-plays, look-alike distractors, one correct answer, Hangul only) and a full example. Use whenever writing, editing, validating or checking a lesson file.
 ---
 
 # Lesson format
@@ -8,10 +8,11 @@ description: The exact JSON format of a Korean Daily Feed lesson, the rules ever
 A lesson is one JSON file, about 10 minutes long. The app plays it one exercise at a time. `npm run validate:lesson <file>` checks it against the JSON Schema (`src/lib/lesson/lesson.schema.json`) and every rule below that a script can check. The `korean-checker` agent checks the rest (the Korean itself, meaning, one-correct-answer).
 
 ## Golden rules
+0. **Practice over vocab.** Every lesson is built around one real-life **scenario** (`scenario`: meeting colleagues, ordering at a café, asking the way…). Most of the time goes to *using known words in new situations*: other persons (저/친구/선생님), questions and answers, statements and negatives, other particles and endings. New words are 3 or fewer and their `new_word` exercises take **at most 25% of the time** (validator: warning above 25%, error above 35%). Every lesson has at least one `dialogue` role-play set in the scenario.
 1. **Hangul only.** No romanization anywhere: not in Korean fields, not in English fields, not in tips. Write Korean words inside English text in Hangul ("Use 이에요 after a consonant"). Avoid people's names in English translations; use 저/선생님/친구 instead of names.
 2. **Polite 요 form by default.** Use 반말 only when the unit's `politeness` is `casual`. The formal form appears only as a `formal_tip` that starts with exactly `Formal way:`.
 3. **Never only new words.** Every lesson has reading, a little writing, and speaking. New words always appear inside sentences.
-4. **Exactly one correct answer** for every `tile_build`, `choose_form` and `listen_choose`. Distractors must be **look-alikes** of the right answer (가요 / 가세요 / 가서, 학생 / 학교 / 학년, 이에요 / 예요 / 에요) and must not combine into a second valid answer.
+4. **Exactly one correct answer** for every `tile_build`, `choose_form`, `listen_choose` and every `you` turn of a `dialogue`. Distractors must be **look-alikes** of the right answer (가요 / 가세요 / 가서, 학생 / 학교 / 학년, 이에요 / 예요 / 에요) and must not combine into a second valid answer.
 5. **Writing (typing Korean) is at most 1/5 of the lesson time**, counted from `est_seconds`.
 6. **Each new word is used at least 3 times** in its first lesson, in at least 3 different exercise types covering at least 2 skills (e.g. `new_word` + `tile_build` + `speak_repeat`).
 7. **Importance first.** New words come from the current unit's `core_word_ids` in order (the generator context lists them).
@@ -26,17 +27,22 @@ A lesson is one JSON file, about 10 minutes long. The app plays it one exercise 
   "for_date": "2026-11-23",          // YYYY-MM-DD, Europe/Madrid date the lesson is for
   "kind": "daily",                   // "daily" | "catch_up" | "sample"
   "unit_id": "u03",                  // unit in data/curriculum.json
-  "title": "Saying what you are",    // short English title
-  "summary": "Use 이에요/예요 to say what something or someone is.",  // one sentence, shown on Home
-  "new_word_ids": ["w0050", "w0013", "w0014"],   // 0–3, from data/words.json or "myword:<uuid>"
-  "review_refs": ["word:w0012", "grammar:g002"], // items reviewed in this lesson
-  "grammar_ids": ["g003"],                        // grammar points taught or practised
+  "title": "First day at work",      // short English title
+  "summary": "Meet a new colleague: ask their name and say what you are and are not.",  // one sentence, shown on Home
+  "scenario": {                      // the real-life situation the whole lesson practises
+    "title": "First day at a new job: meeting colleagues",
+    "setting": "It's your first morning at a new office. Colleagues come over to say hello and ask about you."
+  },
+  "new_word_ids": ["w0047", "w0048"],            // 0–3, from data/words.json or "myword:<uuid>"
+  "review_refs": ["word:w0008", "grammar:g002"], // items reviewed in this lesson
+  "grammar_ids": ["g009", "g008", "g010"],       // grammar points taught or practised
   "sections": [ /* see below; 2–5 sections */ ]
 }
 ```
+`scenario` is optional in the schema, but `validate:lesson` warns when a `daily` or `sample` lesson has none (a `catch_up` lesson may skip it). Keep `title` and `setting` in English, with any Korean in Hangul. Exercises should live in the scenario too: sentences, instructions ("Your new colleague answers…") and the dialogue.
 
 ## Sections
-Sections give the daily time split. Default: review 2 min, new words 3 min, practice 3 min, speaking 2 min. Change it to fit the day (a catch-up lesson can be mostly review; a grammar-heavy day can have a longer practice section).
+Sections give the daily time split. Default: review 2 min, new words 3 min, practice 3 min, speaking 2 min. Change it to fit the day: practice-first lessons usually shrink new words to 1–2 min and give the time to practice and a role-play (the example uses 2 / 1 / 4 / 3). A catch-up lesson can be mostly review.
 
 ```jsonc
 {
@@ -55,7 +61,7 @@ Every exercise has:
 | Field | Type | Notes |
 |---|---|---|
 | `id` | string | `e01`, `e02`, … unique in the lesson |
-| `type` | string | one of the 9 types below |
+| `type` | string | one of the 10 types below |
 | `skill` | string | `reading` `listening` `writing` `speaking` `grammar`. Must fit the type (table below) |
 | `refs` | string[] | 1+ items this exercise practises, e.g. `word:w0050`, `grammar:g003`, `jamo:j05`, `myword:<uuid>`. Progress is saved per ref |
 | `est_seconds` | integer | realistic time, 10–120 |
@@ -65,10 +71,15 @@ Every exercise has:
 | `tip` | string? | short English note, may include Hangul |
 | `formal_tip` | string? | must start with `Formal way: ` followed by the formal version, e.g. `Formal way: 저는 학생입니다.` |
 
-The player adds the three flag buttons (**Already know**, **Too easy**, **Practise more next time**) to every exercise by itself; they are not in the JSON. A flag applies to every ref of that exercise.
+The player adds these to every exercise by itself; they are not in the JSON:
+- the four flag buttons **Already know**, **Too easy**, **Practise more next time** and **Challenging**. A flag applies to every ref of that exercise.
+- **Help**: the first tap gives a hint, the second shows the answer, so write a short `tip`, `hint` or `explanation` wherever a nudge helps. An answer given with help counts as not yet known.
+- **More**: *What does this mean?* (a word-by-word breakdown from the word bank, so use bank words and give every exercise accurate `refs`), *I don't need this word* (flag `not_needed`; the item is skipped for the rest of the lesson), *Ask a question*, *Report a problem*, *Play slower*.
+- An end-of-lesson review of only the missed parts (one wrong pair, one wrong dialogue turn). Accurate `refs`, including per-turn `refs` in dialogues, make this precise.
 
 | Type | Allowed `skill` | `hands_free` |
 |---|---|---|
+| `dialogue` | speaking, reading | false |
 | `new_word` | reading, listening | false |
 | `listen_choose` | listening | false |
 | `tile_build` | reading, grammar | false |
@@ -80,6 +91,32 @@ The player adds the three flag buttons (**Already know**, **Too easy**, **Practi
 | `listen_repeat_chain` | speaking, listening | true |
 
 ## Exercise types
+
+### `dialogue`: a short role-play in the scenario
+```jsonc
+{ "id": "e13", "type": "dialogue", "skill": "speaking", "est_seconds": 100, "hands_free": false,
+  "refs": ["word:w0008", "word:w0047", "word:w0048", "grammar:g009", "grammar:g010", "word:w0031", "word:w0010", "word:w0009", "grammar:g008"],
+  "scenario": "A colleague comes over to your desk on your first morning.",   // one English sentence setting the scene
+  "lines": [
+    { "speaker": "them", "ko": "안녕하세요. 반가워요.", "en": "Hello. Nice to meet you." },
+    { "speaker": "you", "ko": "저도 반가워요. 이름이 뭐예요?", "en": "Nice to meet you too. What's your name?",
+      "options": ["저도 반가워요. 이름이 뭐예요?", "저도 반가워요. 이름을 뭐예요?", "제도 반가워요. 이름이 뭐예요?"],
+      "answer": 0,
+      "refs": ["word:w0008", "word:w0047", "word:w0048", "grammar:g009", "grammar:g010"] },
+    { "speaker": "them", "ko": "제 이름은 지수예요. 한국 사람이에요?", "en": "My name is 지수. Are you Korean?" },
+    { "speaker": "you", "ko": "아니요, 한국 사람이 아니에요.", "en": "No, I'm not Korean.",
+      "options": ["아니요, 한국 사람가 아니에요.", "아니요, 한국 사람이 아니에요.", "아니요, 한국 사람이 아니예요."],
+      "answer": 1,
+      "refs": ["word:w0031", "word:w0010", "word:w0009", "grammar:g008"] }
+  ] }
+```
+The player speaks each `them` line (with its English shown), and on each `you` turn the learner picks a reply among the options, hears it, and says it aloud.
+- 3–8 lines (aim for 5–7), at least one `you` line (aim for 2–3). `them` lines have `speaker`, `ko`, `en` only.
+- Each `you` line: 2–4 `options`, all distinct (not just by spacing or punctuation), `answer` in range, and `options[answer]` exactly equal to `ko`.
+- **Look-alike replies:** every wrong option is close to the right reply (jamo similarity ≥ 0.4; aim for one changed particle, ending or syllable: 이/가, 이에요/예요, 아니에요/아니예요, 저도/제도, 합니다/하세요) and **wrong in this context**, even without the English. Don't offer two replies that would both be fine answers (저는 반가워요 vs 저도 반가워요 is too close to call; 제도 is simply wrong).
+- `refs` on a `you` line (optional, recommended) name what that turn practises, so a wrong turn is traced to exactly those items. They must be a subset of the exercise's `refs`.
+- `them` lines may use a word or two above the level when the English makes it clear; `you` lines use only known words and this lesson's new words.
+- With `skill: "speaking"` the dialogue counts as the lesson's speaking exercise. Budget about 15 s per line.
 
 ### `new_word`: introduce a word inside a sentence
 ```jsonc
@@ -187,7 +224,10 @@ The prompt must pin down the answer so a short list of `expected_ko` covers ever
 - Unique ids; every `refs`/`new_word_ids`/`grammar_ids` entry exists in `data/` (or is a `myword:` ref listed in the context).
 - Total `est_seconds` 480–720; section minutes add up to 8–12.
 - Writing share (`skill: writing`) ≤ 20% of total seconds.
-- At least one speaking exercise and at least one `tile_build` or `translate_type`; the lesson is not only `new_word`.
+- `new_word` share ≤ 25% of total seconds (warning above 25%, error above 35%).
+- A `daily` or `sample` lesson without `scenario` gets a warning; `scenario.title`/`setting` are not empty and have no romanization.
+- At least one speaking exercise (a `dialogue` with `skill: speaking` counts) and at least one `tile_build` or `translate_type`; the lesson is not only `new_word`.
+- `dialogue`: 3–8 lines with at least one `you` line; per `you` line 2–4 distinct options, `answer` in range, `options[answer]` equal to `ko`, every wrong option a look-alike (jamo similarity ≥ 0.4, error), line `refs` a subset of the exercise `refs`; every `ko`/option is clean Korean and every `en` and the `scenario` free of romanization.
 - 0–3 new words; each new word is in ≥ 3 exercises of ≥ 3 types and ≥ 2 skills.
 - No Latin letters in any Korean field; no known romanizations in English fields.
 - `formal_tip` starts with `Formal way: `.
@@ -195,4 +235,10 @@ The prompt must pin down the answer so a short list of `expected_ko` covers ever
 - Korean distractor tiles are look-alikes (jamo similarity ≥ 0.4 to some answer tile).
 
 ## Full example
-See `example-lesson.json` next to this file. It is a valid sample lesson and the starting shape for new lessons.
+See `example-lesson.json` next to this file (the app's demo lesson, `src/data/demo-lesson.json`, is a copy). It is a valid sample lesson (0 errors, 0 warnings) and the starting shape for new lessons. Its shape, in the scenario "First day at a new job":
+- **Warm-up (2 min):** known words of the scenario (match), 예요 after a vowel (의사예요), and a greeting said aloud.
+- **New words (1 min):** only 2 (이름, 뭐), each in a scenario sentence, then heard among look-alikes.
+- **Practice (4 min):** the same few words in different cases: a name with 예요, 이/가 아니에요 after a vowel and after a consonant, 저도 for "too" and "either", Korean→English and English→Korean tiles, one short typed sentence.
+- **Role-play (3 min):** a 6-line dialogue with 3 `you` turns whose wrong replies differ by one particle or ending, an answer said aloud to a new question, and a hands-free listen-and-repeat chain.
+
+New words take 11% of the time, writing 8%, speaking more than a third.

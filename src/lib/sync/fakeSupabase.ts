@@ -55,9 +55,9 @@ function matches(row: Row, filters: readonly Filter[]): boolean {
 export class FakeSupabase {
   online = true;
   session: { user: { id: string } } | null = { user: { id: 'user-1' } };
-  /** Reject attempts whose lesson_id isn't in `lessons` with 409 / 23503. */
+  /** Reject attempts / feedback notes whose lesson_id isn't in `lessons` with 409 / 23503. */
   enforceFk = false;
-  tables: Record<string, Row[]> = { attempts: [], item_progress: [], lessons: [] };
+  tables: Record<string, Row[]> = { attempts: [], item_progress: [], lessons: [], feedback_notes: [] };
   calls: FakeCall[] = [];
   failures: FakeFailure[] = [];
 
@@ -124,7 +124,7 @@ export class FakeSupabase {
     if (!call.options.ignoreDuplicates && new Set(keys).size !== keys.length) {
       return { data: null, error: { message: 'ON CONFLICT DO UPDATE command cannot affect row a second time', code: '21000' }, status: 500 };
     }
-    if (this.enforceFk && call.table === 'attempts') {
+    if (this.enforceFk && (call.table === 'attempts' || call.table === 'feedback_notes')) {
       const ids = new Set(this.tables.lessons?.map((l) => l.id));
       if (call.rows.some((r) => r.lesson_id !== null && !ids.has(r.lesson_id))) {
         return { data: null, error: { message: 'violates foreign key constraint', code: '23503' }, status: 409 };

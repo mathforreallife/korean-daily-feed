@@ -1,13 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Exercise, Lesson } from '../lib/lesson/types.ts';
 import { stopSpeaking } from '../lib/audio/speak.ts';
-import { recordAttempt, recordFlag, setLessonStatus } from '../lib/sync/index.ts';
+import { recordAttempt, recordFlag, recordNote, setLessonStatus } from '../lib/sync/index.ts';
 import { href } from '../app/routes.ts';
 import type { ExerciseComponent, ExerciseResult } from './contract.ts';
 import { EXERCISES } from './exercises/index.ts';
 import { FeedbackBar } from './FeedbackBar.tsx';
 import { FlagButtons, type Flag } from './FlagButtons.tsx';
+import { HelpButton, HelpPanel } from './HelpButton.tsx';
+import { withHelp, type HelpState } from './hints.ts';
 import { LessonSummary } from './LessonSummary.tsx';
+import { MoreSheet, type MoreView } from './MoreSheet.tsx';
+import { ScenarioBanner } from './ScenarioCard.tsx';
 import {
   advance,
   answerCurrent,
@@ -17,6 +21,7 @@ import {
   markKnown,
   progress,
   queueStats,
+  skipRef,
   type PlayerQueue,
   type QueueStats,
 } from './queue.ts';
@@ -67,6 +72,12 @@ export function LessonPlayer({ lesson, lessonId }: LessonPlayerProps) {
   const [result, setResult] = useState<ExerciseResult | null>(null);
   const [flags, setFlags] = useState<Record<string, Flag[]>>({});
   const [finished, setFinished] = useState<Finished | null>(null);
+  /** Help level of the current item (keyed, so it resets on the next item). */
+  const [help, setHelp] = useState<{ key: string; level: HelpState }>({ key: '', level: 0 });
+  /** The open More sheet, keyed to the item it was opened on. */
+  const [sheet, setSheet] = useState<{ key: string; view: MoreView; only: boolean } | null>(null);
+  /** Refs marked "I don't need this word" in this lesson. */
+  const [notNeeded, setNotNeeded] = useState<string[]>([]);
 
   const lessonStart = useRef(0);
   const itemStart = useRef(0);
@@ -75,6 +86,7 @@ export function LessonPlayer({ lesson, lessonId }: LessonPlayerProps) {
 
   const item = currentItem(queue);
   const itemKey = item?.key ?? 'done';
+  const helpLevel: HelpState = help.key === itemKey ? help.level : 0;
 
   useEffect(() => {
     lessonStart.current = performance.now();
@@ -108,31 +120,51 @@ export function LessonPlayer({ lesson, lessonId }: LessonPlayerProps) {
     setQueue(next);
   }
 
-  function handleAnswer(r: ExerciseResult) {
+  function handleAnswer(raw: ExerciseResult) {
     if (!item || answeredKey.current === item.key) return;
     answeredKey.current = item.key;
     const { exercise } = item;
     const ms = Math.max(0, Math.round(performance.now() - itemStart.current));
+    const res = withHelp(raw, helpLevel);
     fireAndForget(() =>
       recordAttempt({
         lessonId,
         exerciseId: exercise.id,
         refs: exercise.refs,
         skill: exercise.skill,
-        correct: r.correct,
-        answer: r.answer,
+        correct: res.correct,
+        answer: res.answer,
         ms,
         ...(exercise.placement ? { placement: true } : {}),
+        ...(res.helped ? { helped: true } : {}),
+        ...(res.missedRefs && res.missedRefs.length > 0 ? { missedRefs: res.missedRefs } : {}),
+        ...(res.detail ? { detail: res.detail } : {}),
       }),
     );
-    const q = answerCurrent(queue, r.correct);
+    const q = answerCurrent(queue, res.correct, res.focusedRetry);
     // A new word card has no right or wrong: move straight on unless there is a formal tip to show.
     if (exercise.type === 'new_word' && !exercise.formal_tip) {
       goNext(q);
       return;
     }
     setQueue(q);
-    setResult(r);
+    setResult(res);
+  }
+
+  function handleNotNeeded(ref: string, ko: string | null) {
+    if (!item || notNeeded.includes(ref)) return;
+    setNotNeeded([...notNeeded, ref]);
+    fireAndForget(() => recordFlag([ref], 'not_needed'));
+    fireAndForget(() =>
+      recordNote({
+        lessonId,
+        exerciseId: item.exercise.id,
+        refs: [ref],
+        kind: 'not_needed',
+        text: ko ? `I don't need this word: ${ko}` : "I don't need this word.",
+      }),
+    );
+    setQueue((q) => skipRef(q, ref));
   }
 
   function handleFlag(flag: Flag) {
@@ -186,8 +218,17 @@ export function LessonPlayer({ lesson, lessonId }: LessonPlayerProps) {
   const exercise = item.exercise;
   const Component = EXERCISES[exercise.type] as ExerciseComponent<Exercise>;
 
+  // A dialogue grows line by line. While it runs, the player fills the screen and
+  // the chat scrolls inside, so the flag buttons stay put under the finger.
+  const chatLayout = exercise.type === 'dialogue' && !result;
+  const playerClass = result
+    ? 'lesson-player has-feedback'
+    : chatLayout
+      ? 'lesson-player chat-layout'
+      : 'lesson-player';
+
   return (
-    <div className={result ? 'lesson-player has-feedback' : 'lesson-player'}>
+    <div className={playerClass}>
       <header className="lesson-player-header">
         <button type="button" className="lesson-close" aria-label="Close lesson" onClick={close}>
           <CloseIcon />
@@ -204,7 +245,23 @@ export function LessonPlayer({ lesson, lessonId }: LessonPlayerProps) {
         </div>
       </header>
 
-      <p className="lesson-section-label">{item.attempt > 0 ? 'Practise again' : item.sectionTitle}</p>
+      {lesson.scenario && <ScenarioBanner scenario={lesson.scenario} />}
+
+      <div className="lesson-exercise-head">
+        <p className="lesson-section-label">{item.attempt > 0 ? 'Practise again' : item.sectionTitle}</p>
+        {!result && (
+          <HelpButton exercise={exercise} level={helpLevel} onLevel={(level) => setHelp({ key: item.key, level })} />
+        )}
+      </div>
+
+      {!result && (
+        <HelpPanel
+          exercise={exercise}
+          level={helpLevel}
+          onLevel={(level) => setHelp({ key: item.key, level })}
+          onExplain={() => setSheet({ key: item.key, view: 'explain', only: true })}
+        />
+      )}
 
       <div className="lesson-exercise">
         <Component
@@ -229,6 +286,20 @@ export function LessonPlayer({ lesson, lessonId }: LessonPlayerProps) {
           result={result}
           onContinue={() => goNext(queue)}
           flags={<FlagButtons set={flags[exercise.id] ?? []} onFlag={handleFlag} />}
+          onMore={() => setSheet({ key: item.key, view: 'menu', only: false })}
+        />
+      )}
+
+      {sheet && sheet.key === item.key && (
+        <MoreSheet
+          key={`${sheet.key}|${sheet.view}`}
+          exercise={exercise}
+          lessonId={lessonId}
+          initialView={sheet.view}
+          only={sheet.only}
+          notNeeded={notNeeded}
+          onNotNeeded={handleNotNeeded}
+          onClose={() => setSheet(null)}
         />
       )}
     </div>

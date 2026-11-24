@@ -2,7 +2,9 @@
 // Korean/English field, per-type tables, look-alike thresholds, normalisation
 // of "distinct", and robustness against junk input.
 import { describe, expect, it } from 'vitest';
-import example from '../../../.claude/skills/lesson-format/example-lesson.json' with { type: 'json' };
+// A small fixed lesson (the first example) so these cases keep exact numbers; the
+// current example lesson has its own tests in scripts/validate-lesson.example.test.ts.
+import example from './fixtures/basic-lesson.json' with { type: 'json' };
 import type {
   ChooseFormExercise,
   Exercise,
@@ -25,6 +27,7 @@ import {
   type LessonContext,
 } from './validate.ts';
 import { jamoSimilarity } from '../grading/similarity.ts';
+import { addDialogue } from './fixtures/dialogue.ts';
 
 const base = example as unknown as Lesson;
 const UUID = '0b6c1f9e-3c1a-4d2e-9f00-123456789abc';
@@ -351,21 +354,23 @@ describe('skill and hands_free per type (every type)', () => {
   const sample: Record<string, string> = {
     new_word: 'e04', listen_choose: 'e07', tile_build: 'e09', choose_form: 'e08', match_pairs: 'e01',
     translate_type: 'e12', speak_repeat: 'e13', speak_respond: 'e14', listen_repeat_chain: 'e15',
+    dialogue: 'e16', // added by addDialogue (the fixture has none)
   };
   const skills = ['reading', 'listening', 'writing', 'speaking', 'grammar'] as const;
 
   it.each(EXERCISE_TYPES)('%s', (type) => {
     const id = sample[type]!;
+    const prep = (l: Lesson) => { if (type === 'dialogue') addDialogue(l); };
     for (const skill of skills) {
-      const errors = errorsOf((l) => { force(ex(l, id), 'skill', skill); })
+      const errors = errorsOf((l) => { prep(l); force(ex(l, id), 'skill', skill); })
         .filter((e) => e.startsWith(`${id} (${type}): skill`));
       if (ALLOWED_SKILLS[type].includes(skill)) expect(errors).toEqual([]);
       else expect(errors).toEqual([expect.stringMatching(/is not allowed/)]);
     }
-    const flipped = errorsOf((l) => { force(ex(l, id), 'hands_free', !HANDS_FREE[type]); });
+    const flipped = errorsOf((l) => { prep(l); force(ex(l, id), 'hands_free', !HANDS_FREE[type]); });
     expect(flipped).toEqual([`${id} (${type}): hands_free must be ${HANDS_FREE[type]}`]);
     // The schema enforces the same tables.
-    expect(validateLessonSchema(lesson((l) => { force(ex(l, id), 'hands_free', !HANDS_FREE[type]); }))).toHaveLength(1);
+    expect(validateLessonSchema(lesson((l) => { prep(l); force(ex(l, id), 'hands_free', !HANDS_FREE[type]); }))).toHaveLength(1);
   });
 
   it('a "constructor" or "toString" type does not crash the rules', () => {

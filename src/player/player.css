@@ -1,6 +1,9 @@
 /* Shared styles for the lesson player and exercises.
    Exercise-specific styles live next to each exercise component. */
 
+/* Animations (all inside prefers-reduced-motion: no-preference). */
+@import './motion.css';
+
 .exercise {
   display: flex;
   flex-direction: column;

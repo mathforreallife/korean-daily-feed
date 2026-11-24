@@ -114,7 +114,39 @@ export interface ListenRepeatChainExercise extends ExerciseBase {
   pause_seconds?: number;
 }
 
+/** A line said by the other person in a dialogue. */
+export interface DialogueTheirLine {
+  speaker: 'them';
+  ko: string;
+  en: string;
+}
+
+/** The learner's turn: pick the right reply among look-alikes (exactly one correct), then say it. */
+export interface DialogueYourLine {
+  speaker: 'you';
+  /** The correct reply (equals options[answer]). */
+  ko: string;
+  en: string;
+  /** 2–4 Korean look-alike replies. */
+  options: string[];
+  answer: number;
+  /** Items this turn practises, so a miss can be traced to them. */
+  refs?: string[];
+}
+
+/** A short role-play in a real-life scenario. */
+export interface DialogueExercise extends ExerciseBase {
+  type: 'dialogue';
+  skill: 'speaking' | 'reading';
+  hands_free: false;
+  /** One English sentence setting the scene, e.g. "You're ordering at a café." */
+  scenario: string;
+  /** 3–8 lines, at least one of them 'you'. */
+  lines: (DialogueTheirLine | DialogueYourLine)[];
+}
+
 export type Exercise =
+  | DialogueExercise
   | NewWordExercise
   | ListenChooseExercise
   | TileBuildExercise
@@ -147,6 +179,8 @@ export interface Lesson {
   unit_id: string;
   title: string;
   summary: string;
+  /** The real-life scenario the lesson is built around (practice first, not vocab lists). */
+  scenario?: { title: string; setting: string };
   /** 0–3 word-bank ids (w0000) or myword:<uuid>. */
   new_word_ids: string[];
   review_refs: string[];
@@ -156,6 +190,7 @@ export interface Lesson {
 
 /** Which skills each exercise type may have (SKILL.md table). */
 export const ALLOWED_SKILLS: { readonly [T in ExerciseType]: readonly Skill[] } = {
+  dialogue: ['speaking', 'reading'],
   new_word: ['reading', 'listening'],
   listen_choose: ['listening'],
   tile_build: ['reading', 'grammar'],
@@ -169,6 +204,7 @@ export const ALLOWED_SKILLS: { readonly [T in ExerciseType]: readonly Skill[] } 
 
 /** The required hands_free value per exercise type. */
 export const HANDS_FREE: { readonly [T in ExerciseType]: boolean } = {
+  dialogue: false,
   new_word: false,
   listen_choose: false,
   tile_build: false,

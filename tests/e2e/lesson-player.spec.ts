@@ -18,6 +18,9 @@ interface AttemptRow {
   correct: boolean;
   answer_given: string;
   ms: number;
+  helped: boolean;
+  missed_refs: string[];
+  detail: Record<string, unknown> | null;
 }
 
 interface ProgressRow {
@@ -26,9 +29,19 @@ interface ProgressRow {
   flag: string | null;
 }
 
+interface NoteRow {
+  id: string;
+  lesson_id: string | null;
+  exercise_id: string | null;
+  refs: string[];
+  kind: string;
+  text: string;
+}
+
 interface Recorder {
   attempts: AttemptRow[];
   progress: ProgressRow[];
+  notes: NoteRow[];
 }
 
 interface SpeechCall {
@@ -40,9 +53,9 @@ interface SpeechCall {
 
 // ── Setup ────────────────────────────────────────────────────────────────────
 
-/** Records POSTs to the Supabase REST API (attempts, item_progress) and answers them like PostgREST. */
+/** Records POSTs to the Supabase REST API (attempts, item_progress, feedback_notes) and answers them like PostgREST. */
 async function recordWrites(page: Page): Promise<Recorder> {
-  const rec: Recorder = { attempts: [], progress: [] };
+  const rec: Recorder = { attempts: [], progress: [], notes: [] };
   // Registered after signedIn()'s catch-all, so this one wins for /rest/v1/.
   await page.route(`${FAKE_SUPABASE_URL}/rest/v1/**`, async (route) => {
     const req = route.request();
@@ -52,6 +65,7 @@ async function recordWrites(page: Page): Promise<Recorder> {
       const rows = (Array.isArray(body) ? body : [body]) as Record<string, unknown>[];
       if (path === '/rest/v1/attempts') rec.attempts.push(...(rows as unknown as AttemptRow[]));
       if (path === '/rest/v1/item_progress') rec.progress.push(...(rows as unknown as ProgressRow[]));
+      if (path === '/rest/v1/feedback_notes') rec.notes.push(...(rows as unknown as NoteRow[]));
       return route.fulfill({ status: 201, body: '' });
     }
     if (req.method() === 'PATCH') return route.fulfill({ status: 204, body: '' });
@@ -169,7 +183,7 @@ async function setup(page: Page) {
 
 async function openDemo(page: Page) {
   await page.goto('./#/lesson/demo');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Saying what you are');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('First day at work');
 }
 
 async function startDemo(page: Page) {
@@ -183,6 +197,8 @@ async function startDemo(page: Page) {
 const exercise = (page: Page) => page.locator('.lesson-exercise');
 const feedback = (page: Page) => page.locator('.feedback-bar');
 const flags = (page: Page) => page.getByRole('group', { name: 'Mark this item' });
+const moreSheet = (page: Page) => page.getByRole('dialog');
+const FLAG_NAMES = ['Already know', 'Too easy', 'Challenging', 'Practise more next time'];
 const progressBar = (page: Page) => page.getByRole('progressbar', { name: 'Lesson progress' });
 
 async function continueOn(page: Page) {
@@ -190,12 +206,14 @@ async function continueOn(page: Page) {
   await expect(feedback(page)).toHaveCount(0);
 }
 
-async function expectFeedback(page: Page, correct: boolean, correctAnswer?: string) {
+async function expectFeedback(page: Page, correct: boolean, correctAnswer?: string | string[]) {
   const bar = feedback(page);
   await expect(bar).toBeVisible();
   await expect(bar.locator('.feedback-title')).toHaveText(correct ? 'Correct!' : 'Not quite');
   if (!correct && correctAnswer) {
-    await expect(bar.locator('.feedback-answer')).toContainText(correctAnswer);
+    for (const part of Array.isArray(correctAnswer) ? correctAnswer : [correctAnswer]) {
+      await expect(bar.locator('.feedback-answer')).toContainText(part);
+    }
   }
 }
 
@@ -218,6 +236,12 @@ async function chooseOption(page: Page, option: string) {
   await e.getByRole('radio', { name: option, exact: true }).click();
   await expect(e.getByRole('radio', { name: option, exact: true })).toHaveAttribute('aria-checked', 'true');
   await e.getByRole('button', { name: 'Check' }).click();
+}
+
+/** Plays a dialogue: picks each reply in turn and checks it. The next turn appears after the other person's line. */
+async function playDialogue(page: Page, replies: string[]) {
+  await expect(exercise(page).getByText('Play your part')).toBeVisible();
+  for (const reply of replies) await chooseOption(page, reply);
 }
 
 async function buildTiles(page: Page, tiles: string[]) {
@@ -246,8 +270,14 @@ async function newWordGotIt(page: Page, ko: string, formal: string) {
 /** Skips the current exercise with "Already know" and waits for the progress bar to move. */
 async function skipWithAlreadyKnow(page: Page) {
   const before = Number(await progressBar(page).getAttribute('aria-valuenow'));
-  await flags(page).getByRole('button', { name: 'Already know' }).click();
-  await expect(progressBar(page)).toHaveAttribute('aria-valuenow', String(before + 1));
+  // A dialogue grows while its lines appear, which can move the button between Playwright's
+  // stability check and the tap; tap again only if the progress bar has not moved.
+  await expect(async () => {
+    if (Number(await progressBar(page).getAttribute('aria-valuenow')) === before) {
+      await flags(page).getByRole('button', { name: 'Already know' }).click();
+    }
+    await expect(progressBar(page)).toHaveAttribute('aria-valuenow', String(before + 1), { timeout: 2_000 });
+  }).toPass({ timeout: 15_000 });
 }
 
 // ── Per-screen checks ────────────────────────────────────────────────────────
@@ -286,6 +316,7 @@ async function screenReport(page: Page): Promise<ScreenReport> {
 
 /** Checks the current screen and stores problems instead of failing at once, so one run reports them all. */
 async function checkScreen(page: Page, label: string, problems: string[], opts: { flags?: boolean } = {}) {
+  await settleAnimations(page); // measure the layout, not a tile or bubble mid-animation
   const r = await screenReport(page);
   if (r.overflowX > 0) problems.push(`${label}: horizontal overflow ${r.overflowX}px`);
   for (const t of r.smallTargets) problems.push(`${label}: tap target under 44px: ${t}`);
@@ -293,7 +324,7 @@ async function checkScreen(page: Page, label: string, problems: string[], opts: 
   for (const t of r.latinInKorean) problems.push(`${label}: Latin letters in Korean text: ${t}`);
   if (opts.flags !== false) {
     const names = await flags(page).getByRole('button').allTextContents();
-    if (names.join('|') !== 'Already know|Too easy|Practise more next time') {
+    if (names.join('|') !== FLAG_NAMES.join('|')) {
       problems.push(`${label}: flag buttons are [${names.join(', ')}]`);
     }
   }
@@ -332,6 +363,18 @@ async function outboxCount(page: Page): Promise<number> {
   );
 }
 
+/** Waits until every finite CSS animation/transition on the page has finished (motion.css). */
+async function settleAnimations(page: Page) {
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
+        .map((a) => a.finished.catch(() => undefined)),
+    ),
+  );
+}
+
 function uniqueAttempts(rec: Recorder): AttemptRow[] {
   const byId = new Map<string, AttemptRow>();
   for (const a of rec.attempts) byId.set(a.id, a);
@@ -340,119 +383,153 @@ function uniqueAttempts(rec: Recorder): AttemptRow[] {
 
 // ── Tests ────────────────────────────────────────────────────────────────────
 
+const SCENARIO_TITLE = 'First day at a new job: meeting colleagues';
+
+/** e01's pairs (refs w0008, w0014, w0015, w0013, w0031, in this order). */
+const WARM_PAIRS = [
+  { ko: '반가워요', en: 'nice to meet you' },
+  { ko: '회사원', en: 'office worker' },
+  { ko: '의사', en: 'doctor' },
+  { ko: '선생님', en: 'teacher' },
+  { ko: '아니요', en: 'no' },
+];
+
+/** The learner's three replies in e13, right and look-alike wrong. */
+const REPLY_1 = '저도 반가워요. 이름이 뭐예요?';
+const REPLY_2 = '아니요, 한국 사람이 아니에요.';
+const REPLY_2_WRONG = '아니요, 한국 사람가 아니에요.';
+const REPLY_3 = '아니에요. 감사합니다.';
+
 test.describe('lesson player (demo lesson)', () => {
-  test('plays every exercise type, re-queues wrong answers and shows the summary', async ({ page }, testInfo) => {
+  test('plays every exercise type, re-queues only what was missed and shows the summary', async ({ page }, testInfo) => {
     test.setTimeout(180_000);
     const { rec, errors } = await setup(page);
     const problems: string[] = [];
 
     await openDemo(page);
+    // The start screen shows the lesson's real-life scenario.
+    await expect(page.locator('.lesson-scenario-card')).toContainText(SCENARIO_TITLE);
     await checkScreen(page, 'start screen', problems, { flags: false });
     await page.screenshot({ path: testInfo.outputPath('start.png'), fullPage: true });
     await page.getByRole('button', { name: 'Start', exact: true }).click();
     await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0); // full screen
     await expect(progressBar(page)).toHaveAttribute('aria-valuemax', '15');
+    // The scenario stays in view above every exercise.
+    await expect(page.locator('.lesson-scenario-banner')).toHaveText(SCENARIO_TITLE);
 
     const shot = (name: string) => page.screenshot({ path: testInfo.outputPath(`${name}.png`) });
 
-    // e01 match_pairs: one mistake → wrong
-    await expect(page.locator('.lesson-section-label')).toHaveText('Warm-up');
+    // e01 match_pairs: one mistake (반가워요 → "office worker") → wrong; only that pair comes back later
+    await expect(page.locator('.lesson-section-label')).toHaveText("Warm-up: who's who at work");
     await checkScreen(page, 'e01 match_pairs', problems);
-    const warmPairs = [
-      { ko: '네', en: 'yes' },
-      { ko: '아니요', en: 'no' },
-      { ko: '감사합니다', en: 'thank you' },
-      { ko: '안녕하세요', en: 'hello' },
-    ];
-    await matchPairs(page, warmPairs, true);
-    await expectFeedback(page, false, '네 = yes');
+    await matchPairs(page, WARM_PAIRS, true);
+    await expectFeedback(page, false, '반가워요 = nice to meet you');
     await checkContinueOnScreen(page, 'e01 feedback', problems);
     await checkScreen(page, 'e01 feedback', problems);
     await shot('e01-feedback');
     await continueOn(page);
     await expect(progressBar(page)).toHaveAttribute('aria-valuemax', '16');
 
-    // e02 choose_form: wrong (look-alike 가세요)
+    // e02 choose_form: wrong (look-alike 이에요 after a vowel)
     await checkScreen(page, 'e02 choose_form', problems);
-    await chooseOption(page, '가세요');
-    await expectFeedback(page, false, '안녕히 계세요.');
+    await chooseOption(page, '이에요');
+    await expectFeedback(page, false, '저는 의사예요.');
     await expect(exercise(page).locator('.choose-form-explanation')).toBeVisible();
     await checkContinueOnScreen(page, 'e02 feedback', problems);
     await continueOn(page);
+    await expect(progressBar(page)).toHaveAttribute('aria-valuemax', '17');
 
     // e03 speak_repeat: self-graded right
     await checkScreen(page, 'e03 speak_repeat', problems);
-    await expect(exercise(page).locator('.ko-big')).toHaveText('안녕히 계세요.');
+    await expect(exercise(page).locator('.ko-big')).toHaveText('안녕하세요. 반가워요.');
     await exercise(page).getByRole('button', { name: 'I said it' }).click();
     await expectFeedback(page, true);
     await continueOn(page);
 
-    // e04–e06 new_word with "Formal way:" tips
-    await expect(page.locator('.lesson-section-label')).toHaveText('New words');
+    // e04 new_word with a "Formal way:" tip
+    await expect(page.locator('.lesson-section-label')).toHaveText('Asking a name: 이름, 뭐');
     await checkScreen(page, 'e04 new_word', problems);
     await shot('e04-new-word');
-    await newWordGotIt(page, '학생', '저는 학생입니다.');
+    await newWordGotIt(page, '이름', '이름이 무엇입니까?');
     await checkContinueOnScreen(page, 'e04 formal tip', problems);
     await shot('e04-formal-tip');
     await continueOn(page);
-    await newWordGotIt(page, '선생님', '선생님입니까?');
-    await continueOn(page);
-    await newWordGotIt(page, '회사원', '저는 회사원입니다.');
-    await continueOn(page);
 
-    // e07 listen_choose: right
-    await checkScreen(page, 'e07 listen_choose', problems);
-    await chooseOption(page, "I'm a student.");
+    // e05 new_word without a formal tip: "Got it" moves straight on
+    await expect(exercise(page).locator('.ko-big')).toHaveText('뭐');
+    await exercise(page).getByRole('button', { name: 'Got it' }).click();
+    await expect(exercise(page).getByText('What do you hear?')).toBeVisible();
+    await expect(feedback(page)).toHaveCount(0);
+
+    // e06 listen_choose: right
+    await checkScreen(page, 'e06 listen_choose', problems);
+    await chooseOption(page, "What's your name?");
     await expectFeedback(page, true);
     await continueOn(page);
 
-    // e08 choose_form: right
-    await chooseOption(page, '이에요');
+    // e07 choose_form: right (a name ending in a vowel)
+    await expect(page.locator('.lesson-section-label')).toHaveText('Practice: introductions in different cases');
+    await chooseOption(page, '예요');
     await expectFeedback(page, true);
     await continueOn(page);
 
-    // e09 tile_build en→ko: wrong look-alike tile 학생예요
-    await expect(page.locator('.lesson-section-label')).toHaveText('Build and translate');
+    // e08 choose_form: right (가 before 아니에요 after a vowel)
+    await chooseOption(page, '가');
+    await expectFeedback(page, true);
+    await continueOn(page);
+
+    // e09 tile_build en→ko: wrong look-alike tile 이름을
     await checkScreen(page, 'e09 tile_build', problems);
     await shot('e09-tiles');
-    await buildTiles(page, ['안녕하세요', '저도', '학생예요']);
-    await expectFeedback(page, false, '안녕하세요, 저도 학생이에요.');
+    await buildTiles(page, ['저도', '반가워요', '이름을', '뭐예요']);
+    await expectFeedback(page, false, '저도 반가워요. 이름이 뭐예요?');
     await continueOn(page);
+    await expect(progressBar(page)).toHaveAttribute('aria-valuemax', '18');
 
     // e10 tile_build ko→en: right
     await checkScreen(page, 'e10 tile_build', problems);
-    await buildTiles(page, ['Are', 'you', 'a', 'teacher']);
+    await buildTiles(page, ["I'm", 'not', 'Korean']);
     await expectFeedback(page, true);
     await continueOn(page);
 
-    // e11 match_pairs: right
-    await matchPairs(
-      page,
-      [
-        { ko: '학생', en: 'student' },
-        { ko: '선생님', en: 'teacher' },
-        { ko: '회사원', en: 'office worker' },
-        { ko: '네', en: 'yes' },
-      ],
-      false,
-    );
+    // e11 tile_build en→ko: right
+    await buildTiles(page, ['저도', '한국', '사람이', '아니에요']);
     await expectFeedback(page, true);
     await continueOn(page);
 
-    // e12 translate_type: wrong
+    // e12 translate_type: wrong (look-alike particle)
     await checkScreen(page, 'e12 translate_type', problems);
     await exercise(page).getByRole('button', { name: 'Show hint' }).click();
     await expect(exercise(page).locator('.translate-type-hint-text')).toBeVisible();
     await shot('e12-typing');
-    await typeAnswer(page, '선생님이에요?');
-    await expectFeedback(page, false, '회사원이에요?');
+    await typeAnswer(page, '저는 선생님가 아니에요.');
+    await expectFeedback(page, false, '저는 선생님이 아니에요.');
+    // The dialogue starts speaking as soon as it appears, so count speech before Continue.
+    const speechBeforeDialogue = (await speechCalls(page)).length;
     await continueOn(page);
+    await expect(progressBar(page)).toHaveAttribute('aria-valuemax', '19');
 
-    // e13 speak_repeat: right
-    await expect(page.locator('.lesson-section-label')).toHaveText('Say it');
-    await exercise(page).getByRole('button', { name: 'I said it' }).click();
-    await expectFeedback(page, true);
+    // e13 dialogue: turns 1 and 3 right, turn 2 a look-alike → wrong; only turn 2 comes back
+    await expect(page.locator('.lesson-section-label')).toHaveText('Role-play: meeting a colleague');
+    await expect(exercise(page).locator('.dialogue-line.them').first()).toContainText('안녕하세요. 반가워요.');
+    await checkScreen(page, 'e13 dialogue', problems);
+    await shot('e13-dialogue');
+    await playDialogue(page, [REPLY_1]);
+    await expect(exercise(page).locator('.dialogue-line.you.correct')).toHaveCount(1);
+    await chooseOption(page, REPLY_2_WRONG);
+    await expect(exercise(page).locator('.dialogue-wrong-choice')).toContainText(REPLY_2_WRONG);
+    await checkScreen(page, 'e13 dialogue turn 2', problems);
+    await chooseOption(page, REPLY_3);
+    await expectFeedback(page, false, [REPLY_1, REPLY_2, REPLY_3]);
+    await expect(exercise(page).locator('.dialogue-say')).toHaveCount(3);
+    await checkContinueOnScreen(page, 'e13 feedback', problems);
+    // The other person's lines and the correct replies were spoken.
+    const dialogueSpeech = (await speechCalls(page)).slice(speechBeforeDialogue).map((c) => c.text);
+    for (const line of ['안녕하세요. 반가워요.', '제 이름은 지수예요. 한국 사람이에요?', REPLY_1, REPLY_2]) {
+      expect(dialogueSpeech).toContain(line);
+    }
     await continueOn(page);
+    await expect(progressBar(page)).toHaveAttribute('aria-valuemax', '20');
 
     // e14 speak_respond: example answer toggle, then right
     await checkScreen(page, 'e14 speak_respond', problems);
@@ -469,47 +546,70 @@ test.describe('lesson player (demo lesson)', () => {
     await expectFeedback(page, true);
     await continueOn(page);
 
-    // The four wrong ones come back under "Practise again", in order.
+    // Review: only what was missed comes back under "Practise again", in order.
+    // e01-r1: just the mismatched pair, as a small listen-and-choose
     await expect(page.locator('.lesson-section-label')).toHaveText('Practise again');
-    await matchPairs(page, warmPairs, false);
+    await expect(exercise(page).getByText('What do you hear?')).toBeVisible();
+    await expect(exercise(page).getByRole('radio')).toHaveCount(3);
+    await checkScreen(page, 'e01-r1 focused retry', problems);
+    await chooseOption(page, 'nice to meet you');
     await expectFeedback(page, true);
     await continueOn(page);
+    // e02, e09 and e12 whole
     await expect(page.locator('.lesson-section-label')).toHaveText('Practise again');
-    await chooseOption(page, '계세요');
+    await chooseOption(page, '예요');
     await expectFeedback(page, true);
     await continueOn(page);
-    await buildTiles(page, ['안녕하세요', '저도', '학생이에요']);
+    await buildTiles(page, ['저도', '반가워요', '이름이', '뭐예요']);
     await expectFeedback(page, true);
     await continueOn(page);
-    await typeAnswer(page, '회사원이에요?');
+    await typeAnswer(page, '저는 선생님이 아니에요.');
     await expectFeedback(page, true);
+    await continueOn(page);
+    // e13-r1: only the missed turn, with the line before it
+    await expect(page.locator('.lesson-section-label')).toHaveText('Practise again');
+    await playDialogue(page, [REPLY_2]);
+    await expectFeedback(page, true);
+    await expect(exercise(page).locator('.dialogue-line')).toHaveCount(2);
+    await expect(exercise(page).locator('.dialogue-line.them')).toContainText('제 이름은 지수예요. 한국 사람이에요?');
     await feedback(page).getByRole('button', { name: 'Continue' }).click();
 
-    // Summary
+    // Summary: 8 of 13 graded first tries right (new word cards don't count), with the celebration
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lesson done');
     const summary = page.locator('.lesson-summary');
-    await expect(summary).toContainText('67%');
-    await expect(summary).toContainText('8 of 12 right first time');
-    await expect(summary).toContainText('4 exercises practised again.');
-    await expect(summary.locator('.lesson-summary-ko')).toHaveText(['학생', '선생님', '회사원']);
+    await expect(summary.locator('.celebration-score')).toContainText('62%');
+    await expect(summary.locator('.celebration-cheer-ko')).toHaveText('수고했어요!');
+    await expect(summary.locator('.lesson-summary-stats')).toContainText('8 of 13');
+    await expect(summary).toContainText('5 exercises practised again.');
+    await expect(summary.locator('.lesson-summary-ko')).toHaveText(['이름', '뭐']);
     await checkScreen(page, 'summary', problems, { flags: false });
     await page.screenshot({ path: testInfo.outputPath('summary.png'), fullPage: true });
 
-    // Attempts: 15 first tries + 4 retries, all synced.
-    await expect.poll(() => uniqueAttempts(rec).length, { timeout: 15_000 }).toBe(19);
+    // Attempts: 15 first tries + 5 retries, all synced.
+    await expect.poll(() => uniqueAttempts(rec).length, { timeout: 15_000 }).toBe(20);
     const attempts = uniqueAttempts(rec);
     expect(attempts.every((a) => a.lesson_id === null)).toBe(true);
-    const e02 = attempts.filter((a) => a.exercise_id === 'e02').map((a) => [a.correct, a.answer_given]);
-    expect(e02).toEqual([
-      [false, '가세요'],
-      [true, '계세요'],
+    expect(attempts.filter((a) => a.helped)).toEqual([]);
+    const byExercise = (id: string) => attempts.filter((a) => a.exercise_id === id);
+    expect(byExercise('e02').map((a) => [a.correct, a.answer_given])).toEqual([
+      [false, '이에요'],
+      [true, '예요'],
     ]);
-    const e12 = attempts.filter((a) => a.exercise_id === 'e12').map((a) => [a.correct, a.answer_given]);
-    expect(e12).toEqual([
-      [false, '선생님이에요?'],
-      [true, '회사원이에요?'],
+    expect(byExercise('e12').map((a) => [a.correct, a.answer_given])).toEqual([
+      [false, '저는 선생님가 아니에요.'],
+      [true, '저는 선생님이 아니에요.'],
     ]);
-    expect(rec.progress.some((p) => p.item_type === 'word' && p.item_id === 'w0050')).toBe(true);
+    // The mismatched pair is saved as the specific miss, and its retry practises only that word.
+    const [e01] = byExercise('e01');
+    expect(e01).toMatchObject({ correct: false, missed_refs: ['word:w0008'] });
+    expect(e01?.detail?.missed_pairs).toEqual([{ ko: '반가워요', en: 'nice to meet you' }]);
+    expect(byExercise('e01-r1').map((a) => [a.correct, a.item_ids])).toEqual([[true, ['word:w0008']]]);
+    // The dialogue saves the replies chosen and the refs of the missed turn.
+    const [e13] = byExercise('e13');
+    expect(e13).toMatchObject({ correct: false, answer_given: [REPLY_1, REPLY_2_WRONG, REPLY_3].join(' / ') });
+    expect([...(e13?.missed_refs ?? [])].sort()).toEqual(['grammar:g008', 'word:w0009', 'word:w0010', 'word:w0031']);
+    expect(byExercise('e13-r1').map((a) => a.correct)).toEqual([true]);
+    expect(rec.progress.some((p) => p.item_type === 'word' && p.item_id === 'w0047')).toBe(true);
 
     await page.getByRole('button', { name: 'Done' }).click();
     await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
@@ -518,57 +618,139 @@ test.describe('lesson player (demo lesson)', () => {
     expect(problems).toEqual([]);
   });
 
-  test('the three flag buttons record flags; "Already know" skips or cancels a retry', async ({ page }) => {
+  test('the four flag buttons record flags; "Already know" skips or cancels a retry', async ({ page }) => {
     const { rec, errors } = await setup(page);
     await startDemo(page);
 
     const tooEasy = flags(page).getByRole('button', { name: 'Too easy' });
+    const challenging = flags(page).getByRole('button', { name: 'Challenging' });
     const more = flags(page).getByRole('button', { name: 'Practise more next time' });
     const known = flags(page).getByRole('button', { name: 'Already know' });
+    const hasFlag = (id: string, flag: string) => rec.progress.some((p) => p.item_id === id && p.flag === flag);
 
-    // e01 (refs w0001, w0002, w0005, w0008)
+    // e01 (refs w0008, w0014, w0015, w0013, w0031)
     await expect(tooEasy).toHaveAttribute('aria-pressed', 'false');
     await tooEasy.click();
     await expect(tooEasy).toHaveAttribute('aria-pressed', 'true');
-    await expect
-      .poll(() => rec.progress.some((p) => p.item_id === 'w0001' && p.flag === 'too_easy'), { timeout: 10_000 })
-      .toBe(true);
+    await expect.poll(() => hasFlag('w0008', 'too_easy'), { timeout: 10_000 }).toBe(true);
     // Pressing it again records nothing new (it is aria-disabled, so force the click).
     const countAfterFirst = rec.progress.length;
     await tooEasy.click({ force: true });
     await page.waitForTimeout(500);
     expect(rec.progress.length).toBe(countAfterFirst);
 
+    await challenging.click();
+    await expect(challenging).toHaveAttribute('aria-pressed', 'true');
+    await expect.poll(() => hasFlag('w0014', 'challenging'), { timeout: 10_000 }).toBe(true);
+
     await more.click();
     await expect(more).toHaveAttribute('aria-pressed', 'true');
-    await expect
-      .poll(() => rec.progress.some((p) => p.item_id === 'w0008' && p.flag === 'practise_more'), { timeout: 10_000 })
-      .toBe(true);
+    await expect.poll(() => hasFlag('w0031', 'practise_more'), { timeout: 10_000 }).toBe(true);
 
     // "Already know" before answering skips e01 without an attempt.
     await known.click();
-    await expect(exercise(page).getByText('Choose the right form')).toBeVisible();
-    await expect
-      .poll(() => rec.progress.some((p) => p.item_id === 'w0001' && p.flag === 'known'), { timeout: 10_000 })
-      .toBe(true);
+    await expect(exercise(page).getByRole('radiogroup', { name: 'Forms' })).toBeVisible();
+    await expect(exercise(page)).toContainText("I'm a doctor.");
+    await expect.poll(() => hasFlag('w0008', 'known'), { timeout: 10_000 }).toBe(true);
     // Flags reset for the next exercise.
-    for (const b of [known, tooEasy, more]) await expect(b).toHaveAttribute('aria-pressed', 'false');
+    for (const b of [known, tooEasy, challenging, more]) await expect(b).toHaveAttribute('aria-pressed', 'false');
 
     // e02 answered wrong → retry queued (16 items: 15 + 1). Already know then cancels the retry.
-    await chooseOption(page, '가요');
+    await chooseOption(page, '이예요');
     await expectFeedback(page, false);
     await expect(progressBar(page)).toHaveAttribute('aria-valuemax', '16');
     await known.click();
     await expect(known).toHaveAttribute('aria-pressed', 'true');
     await expect(progressBar(page)).toHaveAttribute('aria-valuemax', '15');
-    await expect
-      .poll(() => rec.progress.some((p) => p.item_id === 'w0010' && p.flag === 'known'), { timeout: 10_000 })
-      .toBe(true);
+    await expect.poll(() => hasFlag('w0005', 'known'), { timeout: 10_000 }).toBe(true);
     await continueOn(page);
     await expect(exercise(page).getByText('Listen, then say it')).toBeVisible();
 
     await expect.poll(() => uniqueAttempts(rec).map((a) => a.exercise_id), { timeout: 10_000 }).toEqual(['e02']);
     expect(errors).toEqual([]);
+  });
+
+  test('Help: a hint first, then the answer; an answer given with help is saved as helped and comes back', async ({
+    page,
+  }) => {
+    const { rec, errors } = await setup(page);
+    await startDemo(page);
+    await skipWithAlreadyKnow(page); // e01 → e02 (choose_form)
+
+    const help = page.getByRole('button', { name: 'Help', exact: true });
+    await help.click();
+    const panel = page.getByRole('region', { name: 'Help' });
+    await expect(panel.locator('.help-hint')).toBeVisible();
+    await expect(panel.locator('.help-answer')).toHaveCount(0);
+    await expect(help).toHaveCount(0);
+    await panel.getByRole('button', { name: 'Show answer' }).click();
+    await expect(panel.locator('.help-answer')).toContainText('예요');
+
+    await chooseOption(page, '예요');
+    await expect(feedback(page).locator('.feedback-title')).toHaveText('Answered with help');
+    await expect(panel).toHaveCount(0);
+    // Not known yet: it comes back at the end of the lesson.
+    await expect(progressBar(page)).toHaveAttribute('aria-valuemax', '16');
+
+    await expect.poll(() => uniqueAttempts(rec).filter((a) => a.exercise_id === 'e02').length, { timeout: 10_000 }).toBe(1);
+    const [e02] = uniqueAttempts(rec).filter((a) => a.exercise_id === 'e02');
+    expect(e02).toMatchObject({ correct: false, helped: true, answer_given: '예요' });
+    expect(e02?.detail?.help_level).toBe(2);
+    expect(errors).toEqual([]);
+  });
+
+  test('More: "I don’t need this word" skips it for the rest of the lesson; a question is saved as a note', async ({
+    page,
+  }) => {
+    const { rec, errors } = await setup(page);
+    const problems: string[] = [];
+    await startDemo(page);
+    await matchPairs(page, WARM_PAIRS, false);
+    await expectFeedback(page, true);
+
+    await feedback(page).getByRole('button', { name: 'More', exact: true }).click();
+    const sheet = moreSheet(page);
+    await expect(sheet).toBeVisible();
+    await checkScreen(page, 'more menu', problems);
+    await sheet.getByRole('button', { name: /I don.t need this word/ }).click();
+    const doctor = sheet.getByRole('button', { name: /^의사/ });
+    await expect(doctor).toBeVisible();
+    await checkScreen(page, 'more: not needed', problems);
+    await doctor.click();
+    await expect(doctor).toHaveAttribute('aria-pressed', 'true');
+    await expect(sheet.getByRole('status')).toContainText('Skipped');
+    // e02, e08 and e14 use 의사 (w0015): they leave the queue (15 → 12).
+    await expect(progressBar(page)).toHaveAttribute('aria-valuemax', '12');
+    await expect
+      .poll(() => rec.progress.some((p) => p.item_id === 'w0015' && p.flag === 'not_needed'), { timeout: 10_000 })
+      .toBe(true);
+    await expect
+      .poll(() => rec.notes.filter((n) => n.kind === 'not_needed').map((n) => [n.exercise_id, n.refs]), {
+        timeout: 10_000,
+      })
+      .toEqual([['e01', ['word:w0015']]]);
+
+    // Ask a question: saved as a note for the next lesson.
+    await sheet.getByRole('button', { name: 'Back' }).click();
+    await sheet.getByRole('button', { name: 'Ask a question' }).click();
+    const field = sheet.getByRole('textbox');
+    expect(await field.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16);
+    await field.fill('Why 반가워요 and not 반갑어요?');
+    await sheet.getByRole('button', { name: 'Send question' }).click();
+    await expect(sheet.getByRole('status')).toHaveText('Your next lesson will answer this.');
+    await expect
+      .poll(() => rec.notes.filter((n) => n.kind === 'question').map((n) => [n.exercise_id, n.text]), {
+        timeout: 10_000,
+      })
+      .toEqual([['e01', 'Why 반가워요 and not 반갑어요?']]);
+
+    await sheet.getByRole('button', { name: 'Close' }).click();
+    await expect(sheet).toHaveCount(0);
+    // Continue goes past the skipped e02 to e03.
+    await continueOn(page);
+    await expect(exercise(page).locator('.ko-big')).toHaveText('안녕하세요. 반가워요.');
+    expect(errors).toEqual([]);
+    expect(problems).toEqual([]);
   });
 
   test('no audio or mic before the first tap; audio is unlocked inside the Start tap', async ({ page }) => {
@@ -596,15 +778,18 @@ test.describe('lesson player (demo lesson)', () => {
     await expect(exercise(page).locator('.lrc-done')).toBeVisible({ timeout: 30_000 });
     const chain = (await speechCalls(page)).slice(before).filter((c) => c.text.trim() !== '');
     expect(chain.map((c) => `${c.lang}:${c.text}`)).toEqual([
-      'en-US:student',
-      'ko-KR:학생',
-      'ko-KR:학생',
-      'en-US:Are you a teacher?',
-      'ko-KR:선생님이에요?',
-      'ko-KR:선생님이에요?',
-      'en-US:I am an office worker.',
-      'ko-KR:저는 회사원이에요.',
-      'ko-KR:저는 회사원이에요.',
+      "en-US:What's your name?",
+      'ko-KR:이름이 뭐예요?',
+      'ko-KR:이름이 뭐예요?',
+      'en-US:Nice to meet you too.',
+      'ko-KR:저도 반가워요.',
+      'ko-KR:저도 반가워요.',
+      "en-US:I'm not Korean.",
+      'ko-KR:저는 한국 사람이 아니에요.',
+      'ko-KR:저는 한국 사람이 아니에요.',
+      "en-US:I'm not Korean either.",
+      'ko-KR:저도 한국 사람이 아니에요.',
+      'ko-KR:저도 한국 사람이 아니에요.',
     ]);
     await expectFeedback(page, true);
 
@@ -621,19 +806,10 @@ test.describe('lesson player (demo lesson)', () => {
 
     await context.setOffline(true);
     // e01 and e02 answered right while offline
-    await matchPairs(
-      page,
-      [
-        { ko: '네', en: 'yes' },
-        { ko: '아니요', en: 'no' },
-        { ko: '감사합니다', en: 'thank you' },
-        { ko: '안녕하세요', en: 'hello' },
-      ],
-      false,
-    );
+    await matchPairs(page, WARM_PAIRS, false);
     await expectFeedback(page, true);
     await continueOn(page);
-    await chooseOption(page, '계세요');
+    await chooseOption(page, '예요');
     await expectFeedback(page, true);
     await continueOn(page);
     await page.waitForTimeout(1500);
@@ -663,7 +839,7 @@ test.describe('lesson player (demo lesson)', () => {
     // Composition in progress: Enter (isComposing) must not grade.
     await input.evaluate((el: HTMLInputElement) => {
       el.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true, data: '' }));
-      el.value = '회사원이에ㅇ';
+      el.value = '저는 선생님이 아니에ㅇ';
       el.dispatchEvent(
         new InputEvent('input', { bubbles: true, isComposing: true, inputType: 'insertCompositionText', data: 'ㅇ' }),
       );
@@ -674,7 +850,7 @@ test.describe('lesson player (demo lesson)', () => {
 
     // Safari: compositionend first, then a keydown Enter with keyCode 229 that only commits the syllable.
     await input.evaluate((el: HTMLInputElement) => {
-      el.value = '회사원이에요';
+      el.value = '저는 선생님이 아니에요';
       el.dispatchEvent(
         new InputEvent('input', { bubbles: true, isComposing: true, inputType: 'insertCompositionText', data: '요' }),
       );
@@ -690,8 +866,8 @@ test.describe('lesson player (demo lesson)', () => {
 
     // Finish the sentence and press a real Enter: graded once, correct.
     await input.evaluate((el: HTMLInputElement) => {
-      el.value = '회사원이에요?';
-      el.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: '?' }));
+      el.value = '저는 선생님이 아니에요.';
+      el.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: '.' }));
     });
     await expect(exercise(page).getByRole('button', { name: 'Check' })).toBeEnabled();
     await page.keyboard.press('Enter');
@@ -700,7 +876,7 @@ test.describe('lesson player (demo lesson)', () => {
       .poll(() => uniqueAttempts(rec).filter((a) => a.exercise_id === 'e12').map((a) => a.answer_given), {
         timeout: 10_000,
       })
-      .toEqual(['회사원이에요?']);
+      .toEqual(['저는 선생님이 아니에요.']);
     expect(errors).toEqual([]);
   });
 
@@ -711,25 +887,27 @@ test.describe('lesson player (demo lesson)', () => {
 
     const bank = exercise(page).getByRole('group', { name: 'Word tiles' });
     const answer = exercise(page).getByRole('group', { name: 'Your answer' });
-    await expect(bank.getByRole('button')).toHaveCount(6);
+    await expect(bank.getByRole('button')).toHaveCount(7);
     await expect(exercise(page).getByRole('button', { name: 'Check' })).toBeDisabled();
 
     const other = bank.getByRole('button', { name: '저도', exact: true });
+    await settleAnimations(page); // measure layout, not the exercise's entrance animation
     const otherBox = await other.boundingBox();
 
-    await bank.getByRole('button', { name: '학생예요', exact: true }).click();
-    await expect(answer.getByRole('button')).toHaveText(['학생예요']);
-    await expect(bank.getByRole('button', { name: '학생예요', exact: true })).toHaveCount(0);
+    await bank.getByRole('button', { name: '뭐이에요', exact: true }).click();
+    await expect(answer.getByRole('button')).toHaveText(['뭐이에요']);
+    await expect(bank.getByRole('button', { name: '뭐이에요', exact: true })).toHaveCount(0);
+    await settleAnimations(page);
     expect.soft(await other.boundingBox(), 'bank tiles should not move when a tile is placed').toEqual(otherBox);
     await page.screenshot({ path: testInfo.outputPath('tile-placed.png') });
 
-    await answer.getByRole('button', { name: '학생예요', exact: true }).click();
+    await answer.getByRole('button', { name: '뭐이에요', exact: true }).click();
     await expect(answer.getByRole('button')).toHaveCount(0);
-    await expect(bank.getByRole('button', { name: '학생예요', exact: true })).toBeVisible();
+    await expect(bank.getByRole('button', { name: '뭐이에요', exact: true })).toBeVisible();
 
     // The look-alike fails; the answer is then read-only.
-    await buildTiles(page, ['안녕하세요', '저는', '학생이에요']);
-    await expectFeedback(page, false, '안녕하세요, 저도 학생이에요.');
+    await buildTiles(page, ['저도', '반가워요', '이름을', '뭐예요']);
+    await expectFeedback(page, false, '저도 반가워요. 이름이 뭐예요?');
     await expect(answer.getByRole('button').first()).toBeDisabled();
     expect(errors).toEqual([]);
   });
@@ -778,12 +956,7 @@ test.describe('lesson player with a keyboard (desktop)', () => {
     await expect(progressBar(page)).toBeVisible();
 
     // e01 match_pairs by keyboard
-    for (const [ko, en] of [
-      ['네', 'yes'],
-      ['아니요', 'no'],
-      ['감사합니다', 'thank you'],
-      ['안녕하세요', 'hello'],
-    ] as const) {
+    for (const { ko, en } of WARM_PAIRS) {
       await tabTo(page, ko);
       await page.keyboard.press('Space');
       await tabTo(page, en);
@@ -795,7 +968,7 @@ test.describe('lesson player with a keyboard (desktop)', () => {
     await expect(feedback(page)).toHaveCount(0);
 
     // e02 choose_form
-    await tabTo(page, '계세요');
+    await tabTo(page, '예요');
     await page.keyboard.press('Space');
     await tabTo(page, 'Check');
     await page.keyboard.press('Enter');
@@ -830,12 +1003,20 @@ test.describe('lesson player with a keyboard (desktop)', () => {
     // e12 translate_type: the field is focused on a PC; Enter checks
     const input = exercise(page).getByRole('textbox', { name: 'Your answer in Korean' });
     await expectFocused(input);
-    await page.keyboard.insertText('회사원이세요?');
+    await page.keyboard.insertText('저는 선생님이 아니에요.');
     await page.keyboard.press('Enter');
     await expectFeedback(page, true);
     await page.keyboard.press('Enter');
     await expect(feedback(page)).toHaveCount(0);
-    await expect(page.locator('.lesson-section-label')).toHaveText('Say it');
+    await expect(page.locator('.lesson-section-label')).toHaveText('Role-play: meeting a colleague');
+
+    // e13 dialogue by keyboard: Tab to a reply, Space picks it, Check grades the turn
+    await expect(exercise(page).getByRole('radio', { name: REPLY_1, exact: true })).toBeVisible();
+    await tabTo(page, REPLY_1);
+    await page.keyboard.press('Space');
+    await tabTo(page, 'Check');
+    await page.keyboard.press('Enter');
+    await expect(exercise(page).locator('.dialogue-line.you.correct')).toHaveCount(1);
 
     await expect.poll(() => uniqueAttempts(rec).map((a) => a.exercise_id).sort(), { timeout: 10_000 }).toEqual([
       'e01',
@@ -847,8 +1028,24 @@ test.describe('lesson player with a keyboard (desktop)', () => {
     expect(errors).toEqual([]);
   });
 
-  test.fixme('on-screen Korean keyboard and 2-beolsik mapping on the typing exercise (PLAN step 7)', async () => {
-    // TranslateType.tsx has a TODO(step 7) for the on-screen keyboard; add this test when it lands.
+  test('More sheet: Esc closes it and Enter does not continue while it is open', async ({ page }) => {
+    const { errors } = await setup(page);
+    await startDemo(page);
+    await skipWithAlreadyKnow(page); // e01 → e02
+    await chooseOption(page, '예요');
+    await expectFeedback(page, true);
+    const moreButton = feedback(page).getByRole('button', { name: 'More', exact: true });
+    await moreButton.focus();
+    await page.keyboard.press('Enter');
+    await expect(moreSheet(page)).toBeVisible();
+    // Enter on the sheet's heading must not continue the lesson behind it.
+    await page.keyboard.press('Enter');
+    await expect(moreSheet(page)).toBeVisible();
+    await expect(feedback(page)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(moreSheet(page)).toHaveCount(0);
+    await expectFocused(moreButton);
+    expect(errors).toEqual([]);
   });
 });
 
@@ -857,15 +1054,21 @@ test.describe('flag buttons after answering', () => {
     await setup(page);
     await startDemo(page);
     await skipWithAlreadyKnow(page); // e01 → e02 (choose_form)
-    await chooseOption(page, '계세요');
+    await chooseOption(page, '예요');
     await expectFeedback(page, true);
 
     const group = feedback(page).getByRole('group', { name: 'Mark this item' });
     await expect(group).toBeVisible();
     await expect(flags(page)).toHaveCount(1); // only the copy in the bar
+    await expect(group.getByRole('button')).toHaveText(FLAG_NAMES);
     const viewport = page.viewportSize()!;
-    for (const name of ['Already know', 'Too easy', 'Practise more next time']) {
-      const box = (await group.getByRole('button', { name }).boundingBox())!;
+    const onScreen = [
+      ...FLAG_NAMES.map((name) => group.getByRole('button', { name, exact: true })),
+      feedback(page).getByRole('button', { name: 'More', exact: true }),
+      feedback(page).getByRole('button', { name: 'Continue' }),
+    ];
+    for (const button of onScreen) {
+      const box = (await button.boundingBox())!;
       expect(box.y).toBeGreaterThanOrEqual(0);
       expect(box.y + box.height).toBeLessThanOrEqual(viewport.height);
     }

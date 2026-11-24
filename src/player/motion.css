@@ -1,0 +1,433 @@
+/*
+ * Motion for the lesson player (PLAN.md §16 "Animations").
+ *
+ * Rules:
+ * - Everything is inside prefers-reduced-motion: no-preference. Under
+ *   "reduce" nothing here applies, so nothing moves.
+ * - Only transform and opacity are animated (60 fps friendly). The progress
+ *   bar width transition is the one exception (its width is the data).
+ * - Quick: 150-350 ms. Entrance animations use fill-mode "backwards" so that
+ *   no transform stays on the element afterwards (a leftover transform would
+ *   become the containing block for position: fixed children, such as the
+ *   on-screen keyboard).
+ * - Animations restart when a class is added (for example .choice.correct),
+ *   because the animation-name changes from none to a keyframe.
+ *
+ * Imported from player.css. Tokens (--motion-*, --ease-*) live in global.css.
+ */
+
+/* Static glow on the progress fill: not motion, so it always applies.
+   (.lesson-progress has overflow: visible in LessonPlayer.css so it is not clipped.) */
+.lesson-progress-fill {
+  position: relative;
+  box-shadow: 0 0 8px color-mix(in srgb, var(--good) 45%, transparent);
+}
+
+/* No glow smudge while the bar is still empty. */
+.lesson-progress-fill[style*='width: 0%'],
+.lesson-progress-fill[style*='width:0%'] {
+  box-shadow: none;
+}
+
+/* A soft highlight band on the top half of the fill (like a glossy bar). */
+.lesson-progress-fill::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 6px;
+  right: 6px;
+  height: 3px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.35);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ---------- Exercise transitions ---------- */
+
+  /* The exercise component remounts per item (key), so this runs once per exercise. */
+  .lesson-exercise .exercise {
+    animation: motion-enter var(--motion-slow) var(--ease-out) backwards;
+  }
+
+  .lesson-section-label {
+    animation: motion-fade var(--motion-base) var(--ease-out) backwards;
+  }
+
+  /* ---------- Progress bar ---------- */
+
+  .lesson-progress-fill {
+    transition: width 400ms var(--ease-out);
+  }
+
+  /* ---------- Feedback bar ---------- */
+
+  .feedback-bar {
+    animation: motion-slide-up 280ms var(--ease-out) backwards;
+  }
+
+  .feedback-bar .feedback-title svg {
+    animation: motion-pop 320ms var(--ease-spring) 90ms backwards;
+  }
+
+  .feedback-bar.wrong .feedback-title {
+    animation: motion-shake 300ms ease-in-out 120ms;
+  }
+
+  .feedback-bar .feedback-continue {
+    animation: motion-fade 200ms var(--ease-out) 120ms backwards;
+  }
+
+  /* ---------- Answer choices (listen_choose, choose_form, dialogue) ---------- */
+
+  .choice {
+    transition: transform var(--motion-fast) var(--ease-out);
+  }
+
+  .choice:not(:disabled):active {
+    transform: scale(0.98);
+  }
+
+  .choice.selected {
+    animation: motion-press 180ms var(--ease-out);
+  }
+
+  .choice.correct {
+    animation: motion-pop-soft 320ms var(--ease-spring);
+  }
+
+  .choice.wrong {
+    animation: motion-shake 300ms ease-in-out;
+  }
+
+  /* choose_form: the blank pops when a form drops into it. */
+  .choose-form-blank.filled,
+  .choose-form-blank.correct {
+    animation: motion-pop-soft 260ms var(--ease-spring);
+  }
+
+  .choose-form-blank.wrong {
+    animation: motion-shake 300ms ease-in-out;
+  }
+
+  /* ---------- Tiles (tile_build; match items are tiles too) ---------- */
+
+  .tile {
+    transition: transform 120ms var(--ease-out);
+  }
+
+  .tile:not(:disabled):active {
+    transform: scale(0.94);
+  }
+
+  /* A tile placed in the answer row pops in. */
+  .tile-row.answer-area .tile {
+    animation: motion-tile-in 200ms var(--ease-spring) backwards;
+  }
+
+  /* A tile returning to the bank fades back (and the bank tiles on first show). */
+  .tile-bank .tile:not(.used) {
+    animation: motion-tile-in 200ms var(--ease-out) backwards;
+  }
+
+  /* Right answer: a small wave across the built sentence. */
+  .tile-row.answer-area.correct .tile {
+    animation: motion-pop-soft 300ms var(--ease-spring) backwards;
+  }
+
+  .tile-row.answer-area.correct .tile:nth-child(2) {
+    animation-delay: 40ms;
+  }
+  .tile-row.answer-area.correct .tile:nth-child(3) {
+    animation-delay: 80ms;
+  }
+  .tile-row.answer-area.correct .tile:nth-child(4) {
+    animation-delay: 120ms;
+  }
+  .tile-row.answer-area.correct .tile:nth-child(5) {
+    animation-delay: 160ms;
+  }
+  .tile-row.answer-area.correct .tile:nth-child(n + 6) {
+    animation-delay: 200ms;
+  }
+
+  /* Wrong answer: the built row shakes once. */
+  .tile-row.answer-area.wrong {
+    animation: motion-shake 300ms ease-in-out;
+  }
+
+  .tile-row.answer-area.wrong .tile {
+    animation: none;
+  }
+
+  /* ---------- match_pairs ---------- */
+
+  .match-pairs .match-item.selected {
+    animation: motion-press 180ms var(--ease-out);
+  }
+
+  .match-pairs .match-item.matched {
+    animation: motion-pulse 350ms var(--ease-spring);
+  }
+
+  .match-pairs .match-item.wrong {
+    animation: motion-shake 300ms ease-in-out;
+  }
+
+  /* ---------- dialogue ---------- */
+
+  .dialogue-line {
+    animation: motion-rise var(--motion-base) var(--ease-out) backwards;
+  }
+
+  .dialogue-line.you.answered .dialogue-bubble {
+    animation: motion-bubble-in 280ms var(--ease-spring) backwards;
+  }
+
+  .dialogue-line.you.wrong .dialogue-wrong-choice {
+    animation: motion-shake 300ms ease-in-out;
+  }
+
+  /* ---------- Speaking and listening ---------- */
+
+  .audio-button {
+    transition: transform var(--motion-fast) var(--ease-out);
+  }
+
+  .audio-button:active,
+  .dialogue-play:active {
+    transform: scale(0.92);
+  }
+
+  .lrc-step.current {
+    animation: motion-pop-soft 300ms var(--ease-spring);
+  }
+
+  /* ---------- new_word card ---------- */
+
+  .new-word-card {
+    animation: motion-pop-soft var(--motion-slow) var(--ease-spring) 80ms backwards;
+  }
+
+  /* ---------- Flag buttons ---------- */
+
+  .flag-button {
+    transition: transform 120ms var(--ease-out);
+  }
+
+  .flag-button:not(.pressed):active {
+    transform: scale(0.95);
+  }
+
+  .flag-button.pressed {
+    animation: motion-press 220ms var(--ease-spring);
+  }
+
+  .flag-button.pressed svg {
+    animation: motion-pop 260ms var(--ease-spring) backwards;
+  }
+
+  /* ---------- Summary screen ---------- */
+
+  .lesson-summary > * {
+    animation: motion-rise 300ms var(--ease-out) backwards;
+  }
+
+  .lesson-summary > :nth-child(2) {
+    animation-delay: 60ms;
+  }
+  .lesson-summary > :nth-child(3) {
+    animation-delay: 120ms;
+  }
+  .lesson-summary > :nth-child(4) {
+    animation-delay: 180ms;
+  }
+  .lesson-summary > :nth-child(5) {
+    animation-delay: 240ms;
+  }
+  .lesson-summary > :nth-child(n + 6) {
+    animation-delay: 300ms;
+  }
+
+  /* The Celebration overlay is position: fixed; it must not get the rise transform. */
+  .lesson-summary > .celebration-confetti {
+    animation: none;
+  }
+
+  /* ---------- Utility classes for new UI (help, More sheet, focused retry) ---------- */
+
+  /* Fades in when mounted (for example a hint that appears). */
+  .motion-fade-in {
+    animation: motion-fade var(--motion-base) var(--ease-out) backwards;
+  }
+
+  /* Rises a little while fading in (for example a revealed answer or note). */
+  .motion-rise {
+    animation: motion-rise var(--motion-base) var(--ease-out) backwards;
+  }
+
+  /* A bottom sheet or panel sliding up (for example the More menu). */
+  .motion-sheet {
+    animation: motion-slide-up 280ms var(--ease-out) backwards;
+  }
+
+  /* A backdrop behind a sheet. */
+  .motion-backdrop {
+    animation: motion-fade 200ms linear backwards;
+  }
+
+  /* A small celebratory pop (badges, icons). */
+  .motion-pop {
+    animation: motion-pop 320ms var(--ease-spring) backwards;
+  }
+
+  /* One horizontal shake (add the class when something is wrong). */
+  .motion-shake {
+    animation: motion-shake 300ms ease-in-out;
+  }
+
+  /* A short scale-down tap feedback on custom buttons. */
+  .motion-press {
+    transition: transform 120ms var(--ease-out);
+  }
+
+  .motion-press:not(:disabled):active {
+    transform: scale(0.95);
+  }
+}
+
+/* ---------- Keyframes (only referenced from the block above) ---------- */
+
+@keyframes motion-enter {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes motion-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes motion-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes motion-slide-up {
+  from {
+    opacity: 0.6;
+    transform: translateY(100%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes motion-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes motion-pop-soft {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes motion-press {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(0.96);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes motion-pulse {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes motion-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(5px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+
+@keyframes motion-tile-in {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes motion-bubble-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

@@ -53,6 +53,8 @@ test.describe('login', () => {
   test('login inputs are at least 16px so Safari does not zoom', async ({ page }) => {
     await mockSupabase(page);
     await page.goto('./');
+    // Wait for the login form: the session check renders it a moment after load.
+    await expect(page.getByLabel('Password')).toBeVisible();
     const sizes = await page
       .locator('input')
       .evaluateAll((els) => els.map((el) => parseFloat(getComputedStyle(el).fontSize)));

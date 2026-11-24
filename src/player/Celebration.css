@@ -1,0 +1,214 @@
+/* End-of-lesson celebration (Celebration.tsx).
+   Confetti: CSS only, transform/opacity only, runs once, never under reduced motion. */
+
+.celebration-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Score badge ---------- */
+
+.celebration-score {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--good) 10%, var(--surface));
+}
+
+.celebration-badge {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+}
+
+.celebration-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* Start the ring at 12 o'clock. */
+  transform: rotate(-90deg);
+}
+
+.celebration-ring-track,
+.celebration-ring-value {
+  fill: none;
+  stroke-width: 9;
+}
+
+.celebration-ring-track {
+  stroke: var(--border);
+}
+
+.celebration-ring-value {
+  stroke: var(--good);
+  stroke-linecap: round;
+}
+
+.celebration-number {
+  position: relative;
+  font-size: 1.6rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.celebration-cheer {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.celebration-cheer p {
+  margin: 0;
+}
+
+.celebration-cheer-ko {
+  font-size: 1.4rem;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--good);
+}
+
+.celebration-cheer-en {
+  font-weight: 600;
+}
+
+.celebration-label {
+  font-size: 0.85rem;
+}
+
+/* ---------- Confetti ---------- */
+
+.celebration-confetti {
+  /* Hidden unless motion is allowed (see the media query below). */
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.celebration-piece {
+  position: absolute;
+  left: 50%;
+  top: 26%;
+  width: 8px;
+  height: 12px;
+  margin: -6px 0 0 -4px;
+  border-radius: 2px;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation-name: celebration-burst;
+  animation-duration: 1400ms;
+  animation-fill-mode: both;
+  animation-iteration-count: 1;
+}
+
+.celebration-piece.shape-strip {
+  width: 4px;
+  height: 14px;
+  margin: -7px 0 0 -2px;
+}
+
+.celebration-piece.shape-dot {
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+}
+
+.celebration-piece.color-0 {
+  background: var(--accent);
+}
+
+.celebration-piece.color-1 {
+  background: var(--good);
+}
+
+.celebration-piece.color-2 {
+  background: var(--celebrate-gold);
+}
+
+.celebration-piece.color-3 {
+  background: var(--celebrate-pink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .celebration-confetti {
+    display: block;
+  }
+
+  .celebration-badge {
+    animation: celebration-pop 380ms var(--ease-spring, ease-out) 120ms backwards;
+  }
+
+  .celebration-ring {
+    animation: celebration-ring-in 600ms var(--ease-out, ease-out) 120ms backwards;
+  }
+
+  .celebration-cheer-ko {
+    animation: celebration-pop 340ms var(--ease-spring, ease-out) 500ms backwards;
+  }
+}
+
+/* Up and out fast, then a slower fall that fades. */
+@keyframes celebration-burst {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg) scale(0.3);
+    animation-timing-function: cubic-bezier(0.12, 0.7, 0.3, 1);
+  }
+  38% {
+    opacity: 1;
+    transform: translate(var(--dx), var(--dy)) rotate(calc(var(--rot) * 0.35)) scale(1);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.75, 0.55);
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--dx) * 1.3), calc(var(--dy) + var(--fall))) rotate(var(--rot)) scale(0.9);
+  }
+}
+
+@keyframes celebration-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes celebration-ring-in {
+  from {
+    opacity: 0;
+    transform: rotate(-200deg);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-90deg);
+  }
+}

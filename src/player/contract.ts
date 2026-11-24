@@ -11,6 +11,22 @@ export interface ExerciseResult {
   selfGraded?: boolean;
   /** A short note to show in the feedback bar (e.g. the spacing note from gradeTyped). */
   note?: string | null;
+  /** True when the learner used Help (a hint or the answer) on this exercise. */
+  helped?: boolean;
+  /**
+   * The specific refs that were missed inside the exercise (e.g. the one pair
+   * matched wrongly, the dialogue turn answered wrongly). Empty/undefined = the
+   * whole exercise's refs when wrong.
+   */
+  missedRefs?: string[];
+  /** Extra detail for the nightly generator (e.g. which wrong pairs were tried). */
+  detail?: Record<string, unknown>;
+  /**
+   * Small exercises that practise ONLY what was missed, for the end-of-lesson
+   * review (e.g. one listen_choose per mismatched pair). If absent and the
+   * answer was wrong, the player repeats the whole exercise once.
+   */
+  focusedRetry?: Exercise[];
 }
 
 export interface ExerciseProps<E extends Exercise = Exercise> {
@@ -28,6 +44,9 @@ export interface ExerciseProps<E extends Exercise = Exercise> {
   /** The result that was reported, once answered. */
   result: ExerciseResult | null;
 }
+
+/** Learner feedback on an item (the buttons under every exercise, plus 'not_needed' from More). */
+export type ItemFlag = 'known' | 'too_easy' | 'practise_more' | 'challenging' | 'not_needed';
 
 /** Each exercise component module exports one of these per type it handles. */
 export type ExerciseComponent<E extends Exercise = Exercise> = (props: ExerciseProps<E>) => React.JSX.Element;
@@ -51,6 +70,10 @@ const en = (text: string): AnswerPart => ({ text, lang: 'en' });
  */
 export function correctAnswerParts(e: Exercise): AnswerPart[] {
   switch (e.type) {
+    case 'dialogue':
+      return e.lines
+        .filter((l) => l.speaker === 'you')
+        .flatMap((l, i) => [...(i > 0 ? [en(' / ')] : []), ko(l.ko)]);
     case 'new_word':
       return [ko(e.word.ko), en(`: ${e.word.en}`)];
     case 'listen_choose': {
@@ -90,6 +113,7 @@ export function correctAnswerText(e: Exercise): string {
 
 /** Default English instruction per type, used when the exercise has none. */
 export const DEFAULT_INSTRUCTIONS: { readonly [T in ExerciseType]: string } = {
+  dialogue: 'Play your part',
   new_word: 'New word',
   listen_choose: 'What do you hear?',
   tile_build: 'Build the sentence',
