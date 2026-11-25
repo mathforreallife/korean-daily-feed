@@ -7,6 +7,7 @@ import Ajv2020 from 'ajv/dist/2020.js';
 import type { ErrorObject, ValidateFunction } from 'ajv/dist/2020.js';
 import { jamoSimilarity } from '../grading/similarity.ts';
 import { findRomanization, isCleanKorean, isNFC } from '../text.ts';
+import { checkLessonVocab, type VocabContext } from '../vocab/control.ts';
 import lessonSchema from './lesson.schema.json' with { type: 'json' };
 import { ALLOWED_SKILLS, HANDS_FREE } from './types.ts';
 import type { DialogueExercise, Exercise, Lesson, TileBuildExercise } from './types.ts';
@@ -25,6 +26,11 @@ export interface LessonContext {
   jamoIds?: Set<string>;
   /** The number of new words this lesson must teach. */
   newWordTarget?: number;
+  /**
+   * Vocab control (PLAN §17): the word bank, curriculum and grammar, plus the
+   * learner's known words (--known). Without it, words are not checked.
+   */
+  vocab?: VocabContext;
 }
 
 export interface LessonReport {
@@ -50,7 +56,7 @@ export const LESSON_LIMITS = {
   minExerciseSeconds: 10,
   maxExerciseSeconds: 120,
   /** Each new word: ≥ this many exercises, of ≥ this many types, in ≥ minNewWordSkills skills. */
-  minNewWordUses: 3,
+  minNewWordUses: 4,
   minNewWordTypes: 3,
   minNewWordSkills: 2,
   /** A Korean distractor tile needs at least this jamo similarity to some answer tile. */
@@ -288,6 +294,20 @@ export function validateLessonRules(lesson: Lesson, ctx: LessonContext = {}): Le
     else err(`new_word_ids[${i}]: "${id}" must be w0000 or myword:<uuid>`);
   });
 
+  // names: proper names in Hangul, accepted by vocab control (PLAN §17).
+  const names = lesson.names ?? [];
+  for (const d of duplicates(names)) err(`names: "${d}" is listed twice`);
+  const bankHangul = ctx.words ? new Set([...ctx.words.values()].map((w) => w.hangul)) : undefined;
+  const allText: string[] = [];
+  walkStrings(lesson.sections, '', (_p, s) => allText.push(s));
+  allText.push(lesson.title, lesson.summary);
+  names.forEach((name, i) => {
+    if (!/^[가-힣]+$/u.test(name)) err(`names[${i}]: "${name}" must be a name in Hangul only (no spaces or punctuation)`);
+    else if (bankHangul?.has(name)) {
+      err(`names[${i}]: "${name}" is a word in the word bank, not a name; teach it as a new word or use a known word`);
+    } else if (!allText.some((t) => t.includes(name))) warn(`names[${i}]: "${name}" is not used in the lesson`);
+  });
+
   lesson.review_refs.forEach((r, i) => checkRef(`review_refs[${i}]`, r));
   for (const d of duplicates(lesson.review_refs, refKey)) err(`review_refs: "${d}" is listed twice`);
   lesson.grammar_ids.forEach((g, i) => {
@@ -371,6 +391,13 @@ export function validateLessonRules(lesson: Lesson, ctx: LessonContext = {}): Le
       );
     }
     if (!uses.some((e) => e.type === 'new_word')) warn(`new word ${id}: has no new_word exercise introducing it`);
+  }
+
+  // ---- Vocab control (PLAN §17) --------------------------------------------
+  if (ctx.vocab) {
+    const vocab = checkLessonVocab(lesson, ctx.vocab, { minNewWordUses: L.minNewWordUses });
+    errors.push(...vocab.errors);
+    warnings.push(...vocab.warnings);
   }
 
   return { errors, warnings };

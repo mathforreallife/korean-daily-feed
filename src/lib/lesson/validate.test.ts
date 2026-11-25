@@ -135,7 +135,7 @@ const cases: Case[] = [
   ['listen_choose answer differs from audio', (l) => { ex<ListenChooseExercise>(l, 'e07').audio_ko = '학생이에요?'; }, /options\[0\]\.ko "학생이에요\." must equal audio_ko "학생이에요\?"/],
   ['listen_choose with 2 options', (l) => { ex<ListenChooseExercise>(l, 'e07').options.pop(); }, /e07 \(listen_choose\): has 2 options \(need 3–4\)/],
   ['listen_choose with 5 options', (l) => { const e = ex<ListenChooseExercise>(l, 'e07'); e.options.push({ ko: '학년이에요.', en: 'a' }, { ko: '학기예요.', en: 'b' }); }, /has 5 options/],
-  ['listen_choose duplicate options', (l) => { const e = ex<ListenChooseExercise>(l, 'e07'); e.options[2] = { ...e.options[1]! }; }, /option ko "학교예요\." appears twice/],
+  ['listen_choose duplicate options', (l) => { const e = ex<ListenChooseExercise>(l, 'e07'); e.options[2] = { ...e.options[1]! }; }, /option ko "선생님이에요\." appears twice/],
   ['listen_choose answer out of range', (l) => { ex<ListenChooseExercise>(l, 'e07').answer = 3; }, /answer 3 is out of range \(0–2\)/],
   ['listen_choose option with a slash', (l) => { ex<ListenChooseExercise>(l, 'e07').options[1]!.ko = '학교/학원'; }, /options\[1\]\.ko: "학교\/학원" is not clean Korean/],
   ['audio_ko with an emoji', (l) => { const e = ex<ListenChooseExercise>(l, 'e07'); e.audio_ko = '학생이에요 🙂'; e.options[0]!.ko = e.audio_ko; }, /audio_ko: "학생이에요 🙂" is not clean Korean/],

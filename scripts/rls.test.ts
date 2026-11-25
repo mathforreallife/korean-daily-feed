@@ -207,6 +207,93 @@ describe('feedback (0003)', () => {
   });
 });
 
+describe('second demo (0004)', () => {
+  const W1 = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+  const W2 = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+  const WB = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
+
+  it('attempts store partial (half right), false by default', async () => {
+    const r = await as('authenticated', A,
+      `insert into attempts (id, lesson_id, exercise_id, item_ids, skill, correct, partial)
+       values (gen_random_uuid(), 'L-A', 'e03', '{word:w0001}', 'writing', true, true) returning partial`);
+    expect(r.rows).toEqual([{ partial: true }]);
+    const d = await as('authenticated', A,
+      `insert into attempts (id, skill, correct) values (gen_random_uuid(), 'writing', false) returning partial`);
+    expect(d.rows).toEqual([{ partial: false }]);
+    expect((await as('authenticated', A,
+      `insert into attempts (id, skill, correct, partial) values (gen_random_uuid(), 'writing', true, null)`)).error).toBeDefined();
+  });
+
+  it('feedback notes accept skipped and unknown_word, and still reject unknown kinds', async () => {
+    for (const kind of ['question', 'problem', 'not_needed', 'skipped', 'unknown_word', 'other']) {
+      const r = await as('authenticated', A,
+        `insert into feedback_notes (id, kind, text) values (gen_random_uuid(), '${kind}', 'x') returning kind`);
+      expect(r.rows, kind).toEqual([{ kind }]);
+    }
+    expect((await as('authenticated', A,
+      `insert into feedback_notes (id, kind, text) values (gen_random_uuid(), 'skip', 'x')`)).error).toBeDefined();
+    expect((await as('anon', null,
+      `insert into feedback_notes (id, user_id, kind, text) values (gen_random_uuid(), '${A}', 'skipped', 'x')`)).error).toBeDefined();
+  });
+
+  it('the owner saves a word from a lesson with a device-made id', async () => {
+    const r = await as('authenticated', A,
+      `insert into my_words (id, hangul, english, source, matched_word_id, lesson_id)
+       values ('${W1}', '네', 'yes', 'lesson', 'w0001', 'L-A') returning user_id, source, lesson_id, matched_word_id`);
+    expect(r.rows).toEqual([{ user_id: A, source: 'lesson', lesson_id: 'L-A', matched_word_id: 'w0001' }]);
+    // A word not in the word bank, and no lesson.
+    expect((await as('authenticated', A,
+      `insert into my_words (id, hangul, source) values ('${W2}', '배', 'lesson') returning lesson_id`)).rows).toEqual([
+      { lesson_id: null },
+    ]);
+  });
+
+  it('a re-sent or duplicate word is ignored (on conflict do nothing), not an error', async () => {
+    const again = await as('authenticated', A,
+      `insert into my_words (id, hangul, source) values ('${W1}', '네', 'lesson')
+       on conflict (user_id, hangul) do nothing returning id`);
+    expect(again.error).toBeUndefined();
+    expect(again.rows).toHaveLength(0);
+    const dup = await as('authenticated', A,
+      `insert into my_words (id, hangul, source) values (gen_random_uuid(), '네', 'lesson')
+       on conflict (user_id, hangul) do nothing returning id`);
+    expect(dup.error).toBeUndefined();
+    expect(dup.rows).toHaveLength(0);
+    // Another learner can have the same word.
+    expect((await as('authenticated', B,
+      `insert into my_words (id, hangul, source) values ('${WB}', '네', 'lesson') returning id`)).rows).toEqual([{ id: WB }]);
+  });
+
+  it('rejects a bad source, a missing lesson, or a row for someone else', async () => {
+    expect((await as('authenticated', A,
+      `insert into my_words (hangul, source) values ('물', 'highlighter')`)).error).toBeDefined();
+    expect((await as('authenticated', A,
+      `insert into my_words (hangul, source, lesson_id) values ('물', 'lesson', 'L-nope')`)).error).toBeDefined();
+    expect((await as('authenticated', A,
+      `insert into my_words (user_id, hangul, source) values ('${B}', '물', 'lesson')`)).error).toBeDefined();
+    expect((await as('anon', null, `insert into my_words (hangul, source) values ('물', 'lesson')`)).error).toBeDefined();
+  });
+
+  it('the owner can delete only their own words', async () => {
+    expect(denied(await as('authenticated', A, `delete from my_words where id = '${WB}' returning id`))).toBe(true);
+    expect((await as('authenticated', B, `select id from my_words where id = '${WB}'`)).rows).toEqual([{ id: WB }]);
+    expect((await as('authenticated', A, `select id from my_words where id = '${WB}'`)).rows).toEqual([]);
+    expect((await as('authenticated', A, `delete from my_words where id = '${W2}' returning id`)).rows).toEqual([{ id: W2 }]);
+    expect(denied(await as('anon', null, `delete from my_words where id = '${W1}' returning id`))).toBe(true);
+    expect((await as('authenticated', A, `select id from my_words where id = '${W1}'`)).rows).toEqual([{ id: W1 }]);
+  });
+
+  it('removing a lesson keeps the saved word and clears its lesson_id', async () => {
+    await as('service_role', null,
+      `insert into lessons (id, user_id, for_date, kind, json, status) values ('L-A2', '${A}', '2026-11-24', 'daily', '{}', 'ready')`);
+    const r = await as('authenticated', A,
+      `insert into my_words (hangul, source, lesson_id) values ('빵', 'lesson', 'L-A2') returning id`);
+    const id = r.rows?.[0]?.id as string;
+    expect((await as('service_role', null, `delete from lessons where id = 'L-A2'`)).error).toBeUndefined();
+    expect((await as('authenticated', A, `select lesson_id from my_words where id = '${id}'`)).rows).toEqual([{ lesson_id: null }]);
+  });
+});
+
 describe('objects added by later migrations', () => {
   it('start with no access for anon or signed-in users until granted', async () => {
     await db.exec('create table public.later_table (id int); insert into later_table values (1);');

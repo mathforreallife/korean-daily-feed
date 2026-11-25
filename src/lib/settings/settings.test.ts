@@ -163,6 +163,7 @@ describe('row mapping', () => {
       geminiApiKey: 'server-key',
       speechModel: 'gemini-2.5-pro',
       newWordTarget: 2,
+      soundEffects: true,
     });
     expect(c.otherPrefs).toEqual({ theme: 'dark' });
     expect(toRow(c)).toEqual({
@@ -176,8 +177,24 @@ describe('row mapping', () => {
         voiceHistory: ['Yuna (Premium)'],
         speechRate: 0.8,
         physicalKeyMapping: false,
+        soundEffects: true,
       },
     });
+  });
+
+  it('keeps soundEffects in prefs (default on, off when the row says so)', () => {
+    expect(DEFAULT_SETTINGS.soundEffects).toBe(true);
+    const off = fromRow({ prefs: { soundEffects: false } });
+    expect(off.settings.soundEffects).toBe(false);
+    expect(off.otherPrefs).toEqual({});
+    expect(toRow(off).prefs.soundEffects).toBe(false);
+    expect(fromRow({ prefs: { soundEffects: 'yes' } }).settings.soundEffects).toBe(true);
+  });
+
+  it('saves a soundEffects change locally', () => {
+    updateSettings({ soundEffects: false });
+    expect(getSettings().soundEffects).toBe(false);
+    expect(JSON.parse(store.getItem('kdf-settings') ?? '{}').settings.soundEffects).toBe(false);
   });
 
   it('treats an empty row as defaults', () => {
@@ -238,6 +255,7 @@ describe('Supabase sync', () => {
       voiceHistory: ['Yuna (Premium)'],
       speechRate: 1.05,
       physicalKeyMapping: true,
+      soundEffects: true,
     });
   });
 

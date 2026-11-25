@@ -1,11 +1,48 @@
 /*
- * Motion for the lesson player (PLAN.md §16 "Animations").
+ * Motion for the lesson player (PLAN.md §16 "Animations", §17 "Snappier buttons").
+ *
+ * REUSABLE CLASSES (also imported from main.tsx, so they work on every screen)
+ * ---------------------------------------------------------------------------
+ *   Press feedback is automatic: src/lib/ui/press.ts gives every <button>,
+ *   [role=button], a.button, a.tab and .pressable a squish, a springy release
+ *   and a ripple (CSS in global.css). Nothing to add for buttons.
+ *
+ *   .pressable      Opt a non-button element (a card, a div with onClick) into
+ *                   the press squish and ripple. Opt out: .no-press or
+ *                   [data-no-press].
+ *   .ledge          A 3D element with a bottom edge (like .button and .tile):
+ *                   it also sinks 2px while pressed.
+ *   .pop            A springy bump (1 -> 1.08 -> 1). Add it, or
+ *   .is-selected    when something becomes selected (same bump).
+ *   .pop-in         An entrance pop (from small and transparent), for an
+ *                   element that appears (a badge, a "Saved" chip).
+ *   .anim-correct   Right answer: a bounce plus a green glow ring.
+ *   .anim-wrong     Wrong answer: a strong shake plus a red glow ring.
+ *   .anim-almost    Half right (PLAN §17 typing slips): a gentle wobble plus
+ *                   an amber glow ring (--almost in global.css).
+ *   .burst          A little burst of coloured dots from the centre, for a
+ *                   flag or toggle being switched on. .flag-button.pressed
+ *                   bursts by itself.
+ *
+ *   The glow uses ::before and the burst uses ::after, so don't put these on
+ *   an element that already draws its own ::before/::after. They set
+ *   position: relative at zero specificity (an explicit position wins).
+ *   Animations restart when a class is added. To replay one that is already
+ *   there, use replayClass(el, 'burst') from src/lib/ui (it removes the class
+ *   again afterwards). Sounds to go with them: playSfx() in src/lib/audio/sfx.ts.
+ *
+ * Matching existing player states (no extra class needed):
+ *   .choice.selected / .match-item.selected  pop
+ *   .choice.correct, .tile-row.answer-area.correct .tile  bounce (+ glow on .choice)
+ *   .choice.wrong, .tile-row.answer-area.wrong, .match-item.wrong  strong shake
+ *   .feedback-bar.almost .feedback-title  wobble (if the player uses .almost)
  *
  * Rules:
  * - Everything is inside prefers-reduced-motion: no-preference. Under
  *   "reduce" nothing here applies, so nothing moves.
- * - Only transform and opacity are animated (60 fps friendly). The progress
- *   bar width transition is the one exception (its width is the data).
+ * - Only transform and opacity are animated (60 fps friendly), plus the
+ *   individual scale/translate properties for presses. The progress bar
+ *   width transition is the one exception (its width is the data).
  * - Quick: 150-350 ms. Entrance animations use fill-mode "backwards" so that
  *   no transform stays on the element afterwards (a leftover transform would
  *   become the containing block for position: fixed children, such as the
@@ -71,7 +108,15 @@
   }
 
   .feedback-bar.wrong .feedback-title {
-    animation: motion-shake 300ms ease-in-out 120ms;
+    animation: ui-shake 420ms ease-in-out 120ms;
+  }
+
+  .feedback-bar.correct .feedback-title {
+    animation: ui-bounce 520ms ease-out 120ms;
+  }
+
+  .feedback-bar.almost .feedback-title {
+    animation: ui-wobble 480ms ease-in-out 120ms;
   }
 
   .feedback-bar .feedback-continue {
@@ -80,24 +125,30 @@
 
   /* ---------- Answer choices (listen_choose, choose_form, dialogue) ---------- */
 
-  .choice {
-    transition: transform var(--motion-fast) var(--ease-out);
-  }
-
-  .choice:not(:disabled):active {
-    transform: scale(0.98);
-  }
-
+  /* The press squish comes from global.css (press.ts); these are the states. */
   .choice.selected {
-    animation: motion-press 180ms var(--ease-out);
+    animation: ui-pop 300ms ease-out;
   }
 
   .choice.correct {
-    animation: motion-pop-soft 320ms var(--ease-spring);
+    animation: ui-bounce 520ms ease-out;
+  }
+
+  .choice.correct::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: calc(var(--radius) + 4px);
+    box-shadow:
+      0 0 0 3px color-mix(in srgb, var(--good) 55%, transparent),
+      0 0 18px 2px color-mix(in srgb, var(--good) 45%, transparent);
+    opacity: 0;
+    pointer-events: none;
+    animation: ui-glow 750ms ease-out;
   }
 
   .choice.wrong {
-    animation: motion-shake 300ms ease-in-out;
+    animation: ui-shake 420ms ease-in-out;
   }
 
   /* choose_form: the blank pops when a form drops into it. */
@@ -107,18 +158,10 @@
   }
 
   .choose-form-blank.wrong {
-    animation: motion-shake 300ms ease-in-out;
+    animation: ui-shake 420ms ease-in-out;
   }
 
   /* ---------- Tiles (tile_build; match items are tiles too) ---------- */
-
-  .tile {
-    transition: transform 120ms var(--ease-out);
-  }
-
-  .tile:not(:disabled):active {
-    transform: scale(0.94);
-  }
 
   /* A tile placed in the answer row pops in. */
   .tile-row.answer-area .tile {
@@ -132,7 +175,7 @@
 
   /* Right answer: a small wave across the built sentence. */
   .tile-row.answer-area.correct .tile {
-    animation: motion-pop-soft 300ms var(--ease-spring) backwards;
+    animation: ui-bounce 520ms ease-out backwards;
   }
 
   .tile-row.answer-area.correct .tile:nth-child(2) {
@@ -153,7 +196,7 @@
 
   /* Wrong answer: the built row shakes once. */
   .tile-row.answer-area.wrong {
-    animation: motion-shake 300ms ease-in-out;
+    animation: ui-shake 420ms ease-in-out;
   }
 
   .tile-row.answer-area.wrong .tile {
@@ -162,8 +205,19 @@
 
   /* ---------- match_pairs ---------- */
 
+  /* Keep MatchPairs.css's own transitions and add the press spring. */
+  .exercise .match-pairs .match-item {
+    transition:
+      border-color 0.15s,
+      background-color 0.15s,
+      opacity 0.2s,
+      transform 0.12s,
+      scale 320ms var(--ease-spring),
+      translate 320ms var(--ease-spring);
+  }
+
   .match-pairs .match-item.selected {
-    animation: motion-press 180ms var(--ease-out);
+    animation: ui-pop 300ms ease-out;
   }
 
   .match-pairs .match-item.matched {
@@ -171,7 +225,7 @@
   }
 
   .match-pairs .match-item.wrong {
-    animation: motion-shake 300ms ease-in-out;
+    animation: ui-shake 420ms ease-in-out;
   }
 
   /* ---------- dialogue ---------- */
@@ -185,19 +239,10 @@
   }
 
   .dialogue-line.you.wrong .dialogue-wrong-choice {
-    animation: motion-shake 300ms ease-in-out;
+    animation: ui-shake 420ms ease-in-out;
   }
 
   /* ---------- Speaking and listening ---------- */
-
-  .audio-button {
-    transition: transform var(--motion-fast) var(--ease-out);
-  }
-
-  .audio-button:active,
-  .dialogue-play:active {
-    transform: scale(0.92);
-  }
 
   .lrc-step.current {
     animation: motion-pop-soft 300ms var(--ease-spring);
@@ -211,16 +256,24 @@
 
   /* ---------- Flag buttons ---------- */
 
-  .flag-button {
-    transition: transform 120ms var(--ease-out);
-  }
-
-  .flag-button:not(.pressed):active {
-    transform: scale(0.95);
-  }
-
   .flag-button.pressed {
-    animation: motion-press 220ms var(--ease-spring);
+    animation: ui-pop 300ms ease-out;
+  }
+
+  /* A little burst when a flag is switched on (same dots as .burst). */
+  .flag-button.pressed::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 5px;
+    height: 5px;
+    margin: -2.5px 0 0 -2.5px;
+    border-radius: 50%;
+    box-shadow: var(--burst-dots);
+    opacity: 0;
+    pointer-events: none;
+    animation: ui-burst 560ms ease-out;
   }
 
   .flag-button.pressed svg {
@@ -286,14 +339,80 @@
     animation: motion-shake 300ms ease-in-out;
   }
 
-  /* A short scale-down tap feedback on custom buttons. */
-  .motion-press {
-    transition: transform 120ms var(--ease-out);
+  /* A short scale-down tap feedback on custom (non-button) elements.
+     Prefer .pressable, which also gets the ripple. */
+  .motion-press:not(:disabled):active {
+    scale: 0.95;
   }
 
-  .motion-press:not(:disabled):active {
-    transform: scale(0.95);
+  /* ---------- Reusable feedback classes (documented at the top) ---------- */
+
+  :where(.anim-correct, .anim-wrong, .anim-almost, .burst) {
+    position: relative;
   }
+
+  .pop,
+  .is-selected {
+    animation: ui-pop 300ms ease-out;
+  }
+
+  .pop-in {
+    animation: ui-pop-in 360ms ease-out backwards;
+  }
+
+  .anim-correct {
+    --glow: var(--good);
+    animation: ui-bounce 520ms ease-out;
+  }
+
+  .anim-wrong {
+    --glow: var(--bad);
+    animation: ui-shake 420ms ease-in-out;
+  }
+
+  .anim-almost {
+    --glow: var(--almost);
+    animation: ui-wobble 480ms ease-in-out;
+  }
+
+  .anim-correct::before,
+  .anim-wrong::before,
+  .anim-almost::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: inherit;
+    box-shadow:
+      0 0 0 3px color-mix(in srgb, var(--glow) 55%, transparent),
+      0 0 18px 2px color-mix(in srgb, var(--glow) 45%, transparent);
+    opacity: 0;
+    pointer-events: none;
+    animation: ui-glow 750ms ease-out;
+  }
+
+  .burst::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 5px;
+    height: 5px;
+    margin: -2.5px 0 0 -2.5px;
+    border-radius: 50%;
+    box-shadow: var(--burst-dots);
+    opacity: 0;
+    pointer-events: none;
+    animation: ui-burst 560ms ease-out;
+  }
+}
+
+/* Eight dots around the centre, in the celebration colours. The burst
+   scales this up from the middle, so the dots fly outwards. */
+:root {
+  --burst-dots:
+    0 -17px 0 0 var(--accent), 12px -12px 0 0 var(--celebrate-gold), 17px 0 0 0 var(--good),
+    12px 12px 0 0 var(--celebrate-pink), 0 17px 0 0 var(--accent), -12px 12px 0 0 var(--celebrate-gold),
+    -17px 0 0 0 var(--good), -12px -12px 0 0 var(--celebrate-pink);
 }
 
 /* ---------- Keyframes (only referenced from the block above) ---------- */
@@ -429,5 +548,131 @@
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* ---------- §17 feedback keyframes ---------- */
+
+@keyframes ui-pop {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.08);
+  }
+  65% {
+    transform: scale(0.97);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes ui-pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  80% {
+    transform: scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ui-bounce {
+  0% {
+    transform: none;
+  }
+  25% {
+    transform: translateY(-6px) scale(1.05);
+  }
+  50% {
+    transform: translateY(0) scale(0.97);
+  }
+  72% {
+    transform: translateY(-2px) scale(1.015);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes ui-glow {
+  0% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  25% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes ui-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  15% {
+    transform: translateX(-9px);
+  }
+  30% {
+    transform: translateX(8px);
+  }
+  45% {
+    transform: translateX(-6px);
+  }
+  60% {
+    transform: translateX(4px);
+  }
+  75% {
+    transform: translateX(-2px);
+  }
+  90% {
+    transform: translateX(1px);
+  }
+}
+
+@keyframes ui-wobble {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  20% {
+    transform: rotate(-2.5deg);
+  }
+  40% {
+    transform: rotate(2deg);
+  }
+  60% {
+    transform: rotate(-1.2deg);
+  }
+  80% {
+    transform: rotate(0.6deg);
+  }
+}
+
+@keyframes ui-burst {
+  0% {
+    opacity: 1;
+    transform: scale(0.3);
+  }
+  70% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
   }
 }

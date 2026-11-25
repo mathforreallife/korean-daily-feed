@@ -42,6 +42,8 @@ interface Recorder {
   attempts: AttemptRow[];
   progress: ProgressRow[];
   notes: NoteRow[];
+  /** DELETEs: the table and the query filter (e.g. item_id=eq.w0008). */
+  deletes: { table: string; filter: Record<string, string> }[];
 }
 
 interface SpeechCall {
@@ -55,7 +57,7 @@ interface SpeechCall {
 
 /** Records POSTs to the Supabase REST API (attempts, item_progress, feedback_notes) and answers them like PostgREST. */
 async function recordWrites(page: Page): Promise<Recorder> {
-  const rec: Recorder = { attempts: [], progress: [], notes: [] };
+  const rec: Recorder = { attempts: [], progress: [], notes: [], deletes: [] };
   // Registered after signedIn()'s catch-all, so this one wins for /rest/v1/.
   await page.route(`${FAKE_SUPABASE_URL}/rest/v1/**`, async (route) => {
     const req = route.request();
@@ -69,6 +71,12 @@ async function recordWrites(page: Page): Promise<Recorder> {
       return route.fulfill({ status: 201, body: '' });
     }
     if (req.method() === 'PATCH') return route.fulfill({ status: 204, body: '' });
+    if (req.method() === 'DELETE') {
+      const filter: Record<string, string> = {};
+      for (const [k, v] of new URL(req.url()).searchParams) filter[k] = v;
+      rec.deletes.push({ table: path.replace('/rest/v1/', ''), filter });
+      return route.fulfill({ status: 204, body: '' });
+    }
     return route.fulfill({ json: [] });
   });
   return rec;
@@ -398,7 +406,7 @@ const WARM_PAIRS = [
 const REPLY_1 = '저도 반가워요. 이름이 뭐예요?';
 const REPLY_2 = '아니요, 한국 사람이 아니에요.';
 const REPLY_2_WRONG = '아니요, 한국 사람가 아니에요.';
-const REPLY_3 = '아니에요. 감사합니다.';
+const REPLY_3 = '네, 감사합니다.';
 
 test.describe('lesson player (demo lesson)', () => {
   test('plays every exercise type, re-queues only what was missed and shows the summary', async ({ page }, testInfo) => {
@@ -450,7 +458,7 @@ test.describe('lesson player (demo lesson)', () => {
     await expect(page.locator('.lesson-section-label')).toHaveText('Asking a name: 이름, 뭐');
     await checkScreen(page, 'e04 new_word', problems);
     await shot('e04-new-word');
-    await newWordGotIt(page, '이름', '이름이 무엇입니까?');
+    await newWordGotIt(page, '이름', '제 이름은 지수입니다.');
     await checkContinueOnScreen(page, 'e04 formal tip', problems);
     await shot('e04-formal-tip');
     await continueOn(page);
@@ -499,8 +507,9 @@ test.describe('lesson player (demo lesson)', () => {
 
     // e12 translate_type: wrong (look-alike particle)
     await checkScreen(page, 'e12 translate_type', problems);
-    await exercise(page).getByRole('button', { name: 'Show hint' }).click();
-    await expect(exercise(page).locator('.translate-type-hint-text')).toBeVisible();
+    // One Help button (PLAN §17): the typing exercise has no "Show hint" of its own (see the PLAN §17 spec).
+    await expect(exercise(page).getByRole('button', { name: 'Show hint' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Help', exact: true })).toBeVisible();
     await shot('e12-typing');
     await typeAnswer(page, '저는 선생님가 아니에요.');
     await expectFeedback(page, false, '저는 선생님이 아니에요.');
@@ -633,11 +642,15 @@ test.describe('lesson player (demo lesson)', () => {
     await tooEasy.click();
     await expect(tooEasy).toHaveAttribute('aria-pressed', 'true');
     await expect.poll(() => hasFlag('w0008', 'too_easy'), { timeout: 10_000 }).toBe(true);
-    // Pressing it again records nothing new (it is aria-disabled, so force the click).
-    const countAfterFirst = rec.progress.length;
-    await tooEasy.click({ force: true });
-    await page.waitForTimeout(500);
-    expect(rec.progress.length).toBe(countAfterFirst);
+    // Pressing it again undoes it (PLAN §17): these items had no progress row before, so their rows are deleted.
+    await tooEasy.click();
+    await expect(tooEasy).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('.player-toast')).toContainText('Undone');
+    await expect
+      .poll(() => rec.deletes.filter((d) => d.table === 'item_progress').map((d) => d.filter.item_id).sort(), {
+        timeout: 10_000,
+      })
+      .toEqual(['eq.w0008', 'eq.w0013', 'eq.w0014', 'eq.w0015', 'eq.w0031']);
 
     await challenging.click();
     await expect(challenging).toHaveAttribute('aria-pressed', 'true');

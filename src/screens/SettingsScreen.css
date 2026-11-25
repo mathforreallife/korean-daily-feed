@@ -1,4 +1,4 @@
-/* Settings screen (PLAN §8, §16). Colours come from the variables in global.css. */
+/* Settings screen (PLAN §8, §16, §17). Colours come from the variables in global.css. */
 
 .settings {
   gap: 20px;
@@ -333,16 +333,67 @@
   outline-offset: -3px;
 }
 
+/* Speaking / listening pauses (this device only). */
+
+.settings-pause {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  min-height: var(--tap);
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+.settings-pause.paused {
+  border-color: color-mix(in srgb, var(--almost) 60%, var(--border));
+  background: color-mix(in srgb, var(--almost) 10%, var(--bg));
+}
+
+.settings-pause-text {
+  flex: 1 1 12rem;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.settings-pause-text strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.settings-pause .button {
+  flex: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .settings-switch::before {
     transition: transform var(--motion-fast) var(--ease-out);
   }
 
   .settings-switch,
-  .settings-segment,
   .settings-voice {
     transition:
       background-color var(--motion-fast) var(--ease-out),
       border-color var(--motion-fast) var(--ease-out);
+  }
+
+  /* Segments are buttons: keep the press spring from global.css as well. */
+  .settings-segment {
+    transition:
+      background-color var(--motion-fast) var(--ease-out),
+      border-color var(--motion-fast) var(--ease-out),
+      scale 320ms var(--ease-spring),
+      translate 320ms var(--ease-spring);
+  }
+
+  /* The switch knob springs across. */
+  .settings-switch:checked::before {
+    transition-timing-function: var(--ease-spring);
+  }
+
+  .settings-pause.paused {
+    animation: ui-pop-in 360ms ease-out backwards;
   }
 }

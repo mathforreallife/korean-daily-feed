@@ -61,26 +61,44 @@ export interface SupabaseWrites {
   posts: Record<string, Record<string, unknown>[]>;
   /** PATCH bodies, keyed by table name. */
   patches: Record<string, Record<string, unknown>[]>;
+  /**
+   * DELETE filters (the query string as an object, e.g. { id: 'eq.<uuid>' } or
+   * { item_type: 'eq.word', item_id: 'eq.w0047' }), keyed by table name.
+   */
+  deleted: Record<string, Record<string, string>[]>;
   /** Rows POSTed to one table (empty if none). */
   rows(table: string): Record<string, unknown>[];
+  /** DELETE filters sent for one table (empty if none). */
+  deletes(table: string): Record<string, string>[];
 }
 
 /**
- * Records POSTs and PATCHes to /rest/v1/* (attempts, item_progress, feedback_notes, settings, …)
- * and answers like PostgREST. Call after signedIn()/mockSupabase() so this route wins for /rest/v1/.
+ * Records POSTs, PATCHes and DELETEs to /rest/v1/* (attempts, item_progress, feedback_notes,
+ * my_words, settings, …) and answers like PostgREST. Call after signedIn()/mockSupabase() so this route wins for /rest/v1/.
  */
 export async function recordSupabaseWrites(page: Page): Promise<SupabaseWrites> {
   const writes: SupabaseWrites = {
     posts: {},
     patches: {},
+    deleted: {},
     rows(table) {
       return this.posts[table] ?? [];
+    },
+    deletes(table) {
+      return this.deleted[table] ?? [];
     },
   };
   await page.route(`${FAKE_SUPABASE_URL}/rest/v1/**`, async (route) => {
     const req = route.request();
-    const table = new URL(req.url()).pathname.replace('/rest/v1/', '');
+    const url = new URL(req.url());
+    const table = url.pathname.replace('/rest/v1/', '');
     const method = req.method();
+    if (method === 'DELETE') {
+      const filter: Record<string, string> = {};
+      for (const [k, v] of url.searchParams) if (k !== 'select') filter[k] = v;
+      (writes.deleted[table] ??= []).push(filter);
+      return route.fulfill({ status: 204, body: '' });
+    }
     if (method === 'POST' || method === 'PATCH') {
       let body: unknown;
       try {

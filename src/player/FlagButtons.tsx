@@ -13,10 +13,11 @@ const FLAGS: { flag: Flag; label: string }[] = [
 export interface FlagButtonsProps {
   /** Flags already set on this exercise. */
   set: readonly Flag[];
+  /** Called on every tap: the player sets the flag, or clears it when it is set (PLAN §17). */
   onFlag: (flag: Flag) => void;
 }
 
-/** The four flag buttons under every exercise (a 2×2 grid). Each can be set once. */
+/** The four flag buttons under every exercise (a 2×2 grid). Tapping a pressed one clears it. */
 export function FlagButtons({ set, onFlag }: FlagButtonsProps) {
   return (
     <div className="flag-buttons" role="group" aria-label="Mark this item">
@@ -26,12 +27,9 @@ export function FlagButtons({ set, onFlag }: FlagButtonsProps) {
           <button
             key={flag}
             type="button"
-            className={pressed ? `flag-button flag-${flag} pressed` : `flag-button flag-${flag}`}
+            className={pressed ? `flag-button flag-${flag} pressed pop` : `flag-button flag-${flag}`}
             aria-pressed={pressed}
-            aria-disabled={pressed}
-            onClick={() => {
-              if (!pressed) onFlag(flag);
-            }}
+            onClick={() => onFlag(flag)}
           >
             {pressed && (
               <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false">

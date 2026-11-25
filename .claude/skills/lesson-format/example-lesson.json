@@ -11,9 +11,11 @@
     "setting": "It's your first morning at a new office. Colleagues come over to say hello, ask about you and tell you about themselves."
   },
   "new_word_ids": ["w0047", "w0048"],
+  "names": ["지수", "민준"],
   "review_refs": [
     "word:w0001", "word:w0002", "word:w0005", "word:w0006", "word:w0008", "word:w0009", "word:w0010",
-    "word:w0013", "word:w0014", "word:w0015", "word:w0031", "grammar:g002", "grammar:g003"
+    "word:w0013", "word:w0014", "word:w0015", "word:w0031", "word:w0003", "word:w0017", "word:w0032", "word:w0040",
+    "grammar:g002", "grammar:g003"
   ],
   "grammar_ids": ["g009", "g008", "g010", "g007"],
   "sections": [
@@ -45,7 +47,7 @@
           "refs": ["grammar:g002", "word:w0015", "word:w0005"],
           "est_seconds": 25,
           "hands_free": false,
-          "instruction": "At the welcome lunch, someone says what they do. Choose the right ending.",
+          "instruction": "At lunch, someone from another company says what they do. Choose the right ending.",
           "sentence_ko": "저는 의사___.",
           "sentence_en": "I'm a doctor.",
           "options": ["이에요", "예요", "이예요"],
@@ -79,9 +81,9 @@
           "est_seconds": 30,
           "hands_free": false,
           "word": { "id": "w0047", "ko": "이름", "en": "name" },
-          "sentence": { "ko": "이름이 뭐예요?", "en": "What's your name?" },
-          "tip": "이름 ends in a consonant, so it takes 이: 이름이 뭐예요? Korean usually leaves out “your”.",
-          "formal_tip": "Formal way: 이름이 무엇입니까?"
+          "sentence": { "ko": "제 이름은 지수예요.", "en": "My name is 지수." },
+          "tip": "This is how a new colleague tells you her name. 이름 ends in a consonant, so it takes 은 and 이: 제 이름은…, and to ask, 이름이 뭐예요?",
+          "formal_tip": "Formal way: 제 이름은 지수입니다."
         },
         {
           "id": "e05",
@@ -91,8 +93,8 @@
           "est_seconds": 30,
           "hands_free": false,
           "word": { "id": "w0048", "ko": "뭐", "en": "what" },
-          "sentence": { "ko": "이거 뭐예요?", "en": "What's this?" },
-          "tip": "뭐 ends in a vowel, so it takes 예요: 뭐예요, never 뭐이에요. 이거 means “this thing”: handy for anything new on your desk."
+          "sentence": { "ko": "뭐예요? 커피예요?", "en": "What is it? Is it coffee?" },
+          "tip": "A colleague puts a cup on your desk. 뭐 ends in a vowel, so it takes 예요: 뭐예요, never 뭐이에요."
         },
         {
           "id": "e06",
@@ -103,9 +105,9 @@
           "hands_free": false,
           "audio_ko": "이름이 뭐예요?",
           "options": [
-            { "ko": "이거 뭐예요?", "en": "What's this?" },
+            { "ko": "의사 이름이 뭐예요?", "en": "What's the doctor's name?" },
             { "ko": "이름이 뭐예요?", "en": "What's your name?" },
-            { "ko": "이름이 뭐였어요?", "en": "What was the name?" }
+            { "ko": "제 이름이 뭐예요?", "en": "What's my name?" }
           ],
           "answer": 1
         }
@@ -213,7 +215,8 @@
           "skill": "speaking",
           "refs": [
             "word:w0005", "word:w0008", "word:w0047", "word:w0048", "grammar:g009", "grammar:g010",
-            "word:w0031", "word:w0010", "word:w0009", "grammar:g008", "word:w0002"
+            "word:w0031", "word:w0010", "word:w0009", "grammar:g008", "word:w0017", "word:w0032", "word:w0003", "word:w0002",
+            "word:w0040"
           ],
           "est_seconds": 100,
           "hands_free": false,
@@ -237,17 +240,17 @@
               "answer": 1,
               "refs": ["word:w0031", "word:w0010", "word:w0009", "grammar:g008"]
             },
-            { "speaker": "them", "ko": "아, 그래요? 한국어 잘해요!", "en": "Oh, really? Your Korean is good!" },
+            { "speaker": "them", "ko": "그래요? 커피 괜찮아요?", "en": "Really? Is coffee OK for you?" },
             {
               "speaker": "you",
-              "ko": "아니에요. 감사합니다.",
-              "en": "Not at all. Thank you.",
-              "options": ["아니예요. 감사합니다.", "아니에요. 감사하세요.", "아니에요. 감사합니다."],
+              "ko": "네, 감사합니다.",
+              "en": "Yes, thank you.",
+              "options": ["네, 감사합니까.", "네, 감사하세요.", "네, 감사합니다."],
               "answer": 2,
-              "refs": ["word:w0002", "grammar:g008"]
+              "refs": ["word:w0003", "word:w0002"]
             }
           ],
-          "tip": "아니에요 is also the modest answer to a compliment, like “not at all”. At work, people often ask more softly: 이름이 어떻게 되세요?"
+          "tip": "커피 괜찮아요? (“is coffee OK?”) is a friendly offer. 감사합니다 is the safe thanks with a new colleague; 감사하세요 would tell her to be thankful, and 감사합니까 is a question."
         },
         {
           "id": "e14",
@@ -257,14 +260,14 @@
           "est_seconds": 35,
           "hands_free": false,
           "prompt_ko": "의사예요?",
-          "prompt_en": "At lunch, someone from another company asks: are you a doctor? Say no, you're an office worker.",
+          "prompt_en": "At lunch, someone from another company guesses your job and asks: are you a doctor? Say no, you're an office worker.",
           "expected_ko": [
             "아니요, 저는 회사원이에요.",
             "아니요, 회사원이에요.",
-            "아뇨, 회사원이에요.",
-            "아뇨, 저는 회사원이에요.",
             "아니요, 의사가 아니에요. 회사원이에요.",
-            "아니요, 저는 의사가 아니에요. 회사원이에요."
+            "아니요, 저는 의사가 아니에요. 회사원이에요.",
+            "아니요, 의사 아니에요. 회사원이에요.",
+            "아니요, 저는 의사 아니에요. 회사원이에요."
           ],
           "model_answer_ko": "아니요, 저는 회사원이에요."
         },

@@ -1,7 +1,9 @@
 import type { Lesson } from '../lib/lesson/types.ts';
 import { unlockAudio } from '../lib/audio/speak.ts';
+import { playSfx, unlockSfx } from '../lib/audio/sfx.ts';
 import { setLessonStatus } from '../lib/sync/index.ts';
 import { href } from '../app/routes.ts';
+import { PauseSwitches } from './PauseSwitches.tsx';
 import { ScenarioCard } from './ScenarioCard.tsx';
 import './LessonPlayer.css';
 
@@ -20,8 +22,10 @@ export function LessonStart({ lesson, lessonId, source, onStart }: LessonStartPr
   const exercises = lesson.sections.reduce((sum, s) => sum + s.exercises.length, 0);
 
   function start() {
-    // Must run inside the tap so iOS lets the lesson play audio later.
+    // Must run inside the tap so iOS lets the lesson play audio (and sound effects) later.
     unlockAudio();
+    unlockSfx();
+    playSfx('select');
     if (lessonId) {
       void Promise.resolve()
         .then(() => setLessonStatus(lessonId, 'started'))
@@ -56,6 +60,8 @@ export function LessonStart({ lesson, lessonId, source, onStart }: LessonStartPr
           </li>
         ))}
       </ul>
+
+      <PauseSwitches />
 
       {source === 'cache' && (
         <p className="muted lesson-start-note">Offline copy. Your answers sync when you’re back online.</p>

@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import type { ChooseFormExercise } from '../../lib/lesson/types.ts';
+import { playSfx } from '../../lib/audio/sfx.ts';
 import { DEFAULT_INSTRUCTIONS, type ExerciseProps } from '../contract.ts';
+import { KoText } from '../words/KoText.tsx';
 import { splitAtBlank } from './textParts.ts';
 import './ChooseForm.css';
 
@@ -32,11 +34,11 @@ export function ChooseForm({ exercise, onAnswer, answered, result }: ExercisePro
 
       <div className="choose-form-sentence">
         <p className="ko-sentence" lang="ko">
-          {before}
-          <span className={blankClass} aria-label={chosenText ? undefined : 'blank'}>
+          {before && <KoText text={before} bare />}
+          <span key={chosenText} className={blankClass} aria-label={chosenText ? undefined : 'blank'}>
             {chosenText || <>&nbsp;</>}
           </span>
-          {after}
+          {after && <KoText text={after} bare />}
         </p>
         <p className="en-gloss">{sentence_en}</p>
       </div>
@@ -59,7 +61,10 @@ export function ChooseForm({ exercise, onAnswer, answered, result }: ExercisePro
               className={`choice${state}`}
               lang="ko"
               disabled={answered}
-              onClick={() => setSelected(i)}
+              onClick={() => {
+                playSfx('select');
+                setSelected(i);
+              }}
             >
               {option}
             </button>

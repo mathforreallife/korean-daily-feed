@@ -4,12 +4,13 @@
     {
       "id": "u01",
       "title": "Quick review: Duolingo Section 1, Units 1–4 (café, food, my things, introductions)",
+      "level": "A1",
       "goals": [
         "Can greet someone and say thank you",
-        "Can ask for a drink or snack with N 주세요",
-        "Can say who I am with 저는 … 이에요/예요, including my job and country",
-        "Can say 'my' with 제 and join two nouns with (이)랑",
-        "Can name common foods, drinks and belongings and say they are big, expensive or hot (커요, 비싸요, 뜨거워요)"
+        "Can order a drink or a snack politely (커피 주세요)",
+        "Can say my name, job and country (저는 … 이에요/예요)",
+        "Can say 'my' (제 가방) and 'A and B' (커피랑 물)",
+        "Can say something is big, expensive, hot or tasty (커요, 비싸요, 뜨거워요, 맛있어요)"
       ],
       "grammar_ids": [
         "g001",
@@ -63,12 +64,13 @@
     {
       "id": "u02",
       "title": "Hello, goodbye, thanks and sorry",
+      "level": "A1",
       "goals": [
-        "Can say goodbye correctly whether I am leaving or staying",
-        "Can thank and apologise in everyday polite speech",
-        "Can get someone's attention and ask them to wait",
-        "Can answer yes/no questions and react in a conversation",
-        "Can soften a request or a question (물 좀 주세요, 혹시 …?) and say 'got it' (알겠어요)"
+        "Can say goodbye correctly when I leave and when I stay",
+        "Can thank and apologise politely",
+        "Can get attention (저기요) and ask someone to wait (잠깐만요)",
+        "Can answer yes or no and react (맞아요, 그래요?)",
+        "Can make a request softer (물 좀 주세요) and say 'got it' (알겠어요)"
       ],
       "grammar_ids": [
         "g005",
@@ -110,12 +112,12 @@
     {
       "id": "u03",
       "title": "Who are you? Name, country and job (은/는, 도)",
+      "level": "A1",
       "goals": [
         "Can ask someone's name and give mine",
         "Can say where I am from and ask 'which country?'",
         "Can say what I am not (저는 학생이 아니에요)",
-        "Can turn a question back with 'and you?' (… 씨는요?)",
-        "Can say 'me too' and 'also' (저도요, 저도 학생이에요)"
+        "Can turn a question back (… 씨는요?) and say 'me too' (저도요)"
       ],
       "grammar_ids": [
         "g007",
@@ -148,7 +150,7 @@
         "Give a 3-sentence self-introduction: name, country (your own country name, added as a personal word), job",
         "Ask a partner: 이름이 뭐예요? 어느 나라 사람이에요?",
         "Turn a question back: 저는 회사원이에요. 민수 씨는요?",
-        "React to a partner with 저도요 / 저도 회사원이에요, and ask 무슨 일 해요? as a chunk"
+        "React to a partner with 저도요 / 저도 회사원이에요"
       ],
       "politeness": "polite",
       "prereqs": [
@@ -158,11 +160,12 @@
     {
       "id": "u04",
       "title": "This, that and whose?",
+      "level": "A1",
       "goals": [
         "Can ask 'what is this?' about things around me",
-        "Can point to things near me, near you and far away",
-        "Can ask and say whose something is",
-        "Can ask how much something costs"
+        "Can point to things near me, near you and far away (이거, 그거, 저거)",
+        "Can ask and say whose something is (제 거예요)",
+        "Can ask how much something costs (얼마예요?)"
       ],
       "grammar_ids": [
         "g011",
@@ -200,11 +203,11 @@
     {
       "id": "u05",
       "title": "Numbers 1: prices and phone numbers (일, 이, 삼 …)",
+      "level": "A1",
       "goals": [
         "Can say and understand prices in 원",
-        "Can give my phone number",
-        "Can read any number up to 99,999",
-        "Can ask for a phone number (전화번호가 몇 번이에요?)"
+        "Can read and say numbers up to 99,999",
+        "Can give my phone number and ask for one (전화번호가 뭐예요?)"
       ],
       "grammar_ids": [
         "g014",
@@ -231,8 +234,7 @@
         "w0082",
         "w0083",
         "w0084",
-        "w0085",
-        "w0086"
+        "w0085"
       ],
       "speaking_goals": [
         "Ask and answer prices aloud: 이거 얼마예요? 오천 원이에요",
@@ -247,11 +249,11 @@
     {
       "id": "u06",
       "title": "Numbers 2: counting things, cups and ages (하나, 둘, 셋 …)",
+      "level": "A1",
       "goals": [
-        "Can count objects and drinks with native numbers up to 12",
+        "Can count things with native numbers up to 12",
         "Can order a number of drinks (커피 두 잔 주세요)",
-        "Can ask 'how many?' with 몇",
-        "Can ask and say a young age (몇 살이에요?)"
+        "Can ask 'how many?' and 'how old?' (몇 개예요? 몇 살이에요?)"
       ],
       "grammar_ids": [
         "g017",
@@ -264,6 +266,7 @@
         "g015"
       ],
       "core_word_ids": [
+        "w0086",
         "w0087",
         "w0088",
         "w0089",
@@ -294,11 +297,12 @@
     {
       "id": "u07",
       "title": "Family and things I have (있어요 / 없어요)",
+      "level": "A1",
       "goals": [
-        "Can say what I have and don't have",
-        "Can talk about my family members and how many there are (가족이 네 명이에요)",
-        "Can say adult ages (서른 살)",
-        "Can say whether I am married (결혼했어요) and count people with 명"
+        "Can say what I have and don't have (있어요 / 없어요)",
+        "Can talk about my family and how many we are (가족이 네 명이에요)",
+        "Can say my age (서른 살이에요)",
+        "Can say whether I am married (결혼했어요)"
       ],
       "grammar_ids": [
         "g019",
@@ -343,9 +347,10 @@
     {
       "id": "u08",
       "title": "Where is it? Places and positions",
+      "level": "A1",
       "goals": [
-        "Can ask where something or someone is",
-        "Can say where things are using 앞, 뒤, 옆, 위, 아래, 안, 밖",
+        "Can ask where something or someone is (어디에 있어요?)",
+        "Can say where things are (앞, 뒤, 옆, 위, 아래, 안, 밖)",
         "Can ask for the toilet or a nearby convenience store"
       ],
       "grammar_ids": [
@@ -388,11 +393,12 @@
     {
       "id": "u09",
       "title": "Everyday verbs: what are you doing? (가요, 먹어요, 해요)",
+      "level": "A1",
       "goals": [
-        "Can say what I do using common verbs in the 요 form",
+        "Can say what I do with everyday verbs (가요, 먹어요, 해요)",
         "Can ask 'what are you doing?' (뭐 해요?)",
-        "Can say I know or don't know",
-        "Can place an action now, today or tomorrow",
+        "Can say I know or don't know (알아요 / 몰라요)",
+        "Can say when: now, today or tomorrow",
         "Can ask whether someone has time (시간 있어요?)"
       ],
       "grammar_ids": [
@@ -436,12 +442,13 @@
     {
       "id": "u10",
       "title": "How is it? Describing things and feelings",
+      "level": "A1",
       "goals": [
         "Can say how something is (좋아요, 싸요, 맛있어요)",
         "Can say how I feel (피곤해요, 배고파요, 아파요)",
-        "Can ask 'how is it?' and give an opinion",
+        "Can ask for an opinion (어때요?) and give one",
         "Can make a description stronger or softer (너무, 진짜, 조금)",
-        "Can describe a noun with an adjective (큰 가방, 좋은 사람, 맛있는 김치)"
+        "Can describe a noun (큰 가방, 좋은 사람)"
       ],
       "grammar_ids": [
         "g025",
@@ -487,12 +494,12 @@
     {
       "id": "u11",
       "title": "What do you like? Food, films, 을/를 and 안 (don't)",
+      "level": "A1",
       "goals": [
         "Can say what I like and dislike",
-        "Can say what I eat, drink, watch or buy",
-        "Can talk about my meals",
-        "Can ask 'what kind of …?' (무슨 음식?)",
-        "Can say what I don't eat, drink or do with 안 (고기 안 먹어요, 공부 안 해요)"
+        "Can say what I eat, drink, watch or buy (빵을 먹어요)",
+        "Can ask 'what kind of …?' (무슨 음식?) and ask someone's job (무슨 일 해요?)",
+        "Can say what I don't do with 안, the everyday 'not' (고기 안 먹어요, 공부 안 해요)"
       ],
       "grammar_ids": [
         "g029",
@@ -526,7 +533,7 @@
       ],
       "speaking_goals": [
         "Talk for 30 seconds about food you like and dislike",
-        "Ask a partner: 무슨 음식 좋아해요? 무슨 영화 좋아해요?",
+        "Ask a partner: 무슨 음식 좋아해요? 무슨 영화 좋아해요? 무슨 일 해요?",
         "Say what you usually have for breakfast: 아침은 빵을 먹어요. 커피를 마셔요.",
         "Say two things you don't eat or drink and one thing you don't do: 저는 술 안 마셔요. 오늘은 공부 안 해요."
       ],
@@ -538,11 +545,13 @@
     {
       "id": "u12",
       "title": "Going out: where you go and where you do things (에 / 에서)",
+      "level": "A1",
       "goals": [
         "Can say where I am going (회사에 가요)",
         "Can say where I do something (카페에서 공부해요)",
-        "Can say where I live",
-        "Can say who I go with or that I go alone, and ask why"
+        "Can say where I live (어디에 살아요?)",
+        "Can say who I go with, or that I go alone (친구하고 같이, 혼자)",
+        "Can ask 'why?' (왜요?)"
       ],
       "grammar_ids": [
         "g033",
@@ -587,12 +596,12 @@
     {
       "id": "u13",
       "title": "Time, dates and days of the week",
+      "level": "A1",
       "goals": [
-        "Can tell the time and ask what time it is",
-        "Can say on which day or at what time I do things",
-        "Can say dates (year, month and day)",
-        "Can ask 'when?'",
-        "Can say how long something lasts (한 시간 동안, 삼십 분)"
+        "Can tell the time and ask what time it is (몇 시예요?)",
+        "Can say the day and the date (토요일, 시월 구 일)",
+        "Can say when I do things (세 시에, 토요일에)",
+        "Can ask 'when?' (언제?) and say how long (한 시간 동안)"
       ],
       "grammar_ids": [
         "g036",
@@ -638,11 +647,12 @@
     {
       "id": "u14",
       "title": "Getting around: bus, subway and taxi",
+      "level": "A1",
       "goals": [
-        "Can say how I get somewhere (버스로 가요, 기차로 가요)",
-        "Can ask how to get somewhere and how long it takes (얼마나 걸려요?)",
-        "Can ask whether a place is far and which bus to take (몇 번 버스 타요?)",
-        "Can give or follow simple left/right directions"
+        "Can say how I get somewhere (버스로 가요, 지하철로 가요)",
+        "Can ask the way and how long it takes (어떻게 가요? 얼마나 걸려요?)",
+        "Can ask if a place is far and which bus to take (몇 번 버스 타요?)",
+        "Can give and follow simple directions (왼쪽, 오른쪽)"
       ],
       "grammar_ids": [
         "g039",
@@ -686,11 +696,11 @@
     {
       "id": "u15",
       "title": "My day: daily routine",
+      "level": "A1",
       "goals": [
         "Can describe my typical day from morning to night",
-        "Can say from when until when I do something",
-        "Can say how often I do things",
-        "Can talk about showering, cooking and cleaning in my routine"
+        "Can say from when until when (아홉 시부터 여섯 시까지)",
+        "Can say how often I do things (매일, 자주, 가끔)"
       ],
       "grammar_ids": [
         "g041"
@@ -732,12 +742,12 @@
     {
       "id": "u16",
       "title": "What did you do? The past tense",
+      "level": "A1",
       "goals": [
-        "Can say what I did yesterday or last week",
-        "Can ask what someone did",
-        "Can say what something or someone was",
-        "Can talk about gifts, calls and photos",
-        "Can say what I did last year (작년에 …)"
+        "Can say what I did yesterday or last weekend",
+        "Can ask what someone did (주말에 뭐 했어요?)",
+        "Can say what someone or something was (학생이었어요)",
+        "Can talk about gifts, calls and photos (선물을 받았어요)"
       ],
       "grammar_ids": [
         "g042",
@@ -781,12 +791,12 @@
     {
       "id": "u17",
       "title": "I want to…: hobbies and travel (-고 싶어요)",
+      "level": "A1",
       "goals": [
-        "Can say what I want to do",
-        "Can talk about my hobbies",
+        "Can say what I want to do (여행 가고 싶어요)",
+        "Can talk about my hobbies (취미가 뭐예요? 음악을 들어요)",
         "Can say I go somewhere to do something (배우러 가요)",
-        "Can ask what kind of thing someone likes (어떤 음악?)",
-        "Can use ㄷ-irregular verbs like 듣다 and 걷다 (들어요, 걸어요)"
+        "Can ask what kind someone likes (어떤 음악 좋아해요?)"
       ],
       "grammar_ids": [
         "g044",
@@ -828,12 +838,12 @@
     {
       "id": "u18",
       "title": "Plans, suggestions and weather (-(으)ㄹ 거예요, -(으)ㄹ까요?)",
+      "level": "A1",
       "goals": [
-        "Can say what I will do later, this week, next month or next year",
-        "Can talk about the weather and seasons",
+        "Can say what I will do later, this weekend or next year",
+        "Can talk about the weather and the seasons",
         "Can make a guess (아마 비가 올 거예요)",
-        "Can ask about someone's plans and suggest doing something together politely (같이 갈까요?)",
-        "Can use ㄹ-verbs in the future and in suggestions (살 거예요, 만들까요?)"
+        "Can suggest doing something together (같이 갈까요?)"
       ],
       "grammar_ids": [
         "g047",
@@ -879,12 +889,12 @@
     {
       "id": "u19",
       "title": "Can't and can (못, -(으)ㄹ 수 있어요; 안 vs 못)",
+      "level": "A1",
       "goals": [
-        "Can tell 'don't' (안) from 'can't' (못)",
-        "Can say I can't do something, and why",
+        "Can say 'I don't' (안) and 'I can't' (못) and tell them apart",
         "Can say what I can and can't do (운전할 수 있어요)",
-        "Can say I'm not good at something yet",
-        "Can ask whether something is OK (돼요? / 안 돼요) and say I didn't understand"
+        "Can say I'm not good at something yet (아직 잘 못해요)",
+        "Can ask if something is OK (돼요?) and say no politely (안 돼요)"
       ],
       "grammar_ids": [
         "g051",
@@ -928,12 +938,12 @@
     {
       "id": "u20",
       "title": "And, so, because: linking sentences (-고, -아서/어서)",
+      "level": "A1",
       "goals": [
-        "Can join two actions or facts in one sentence",
+        "Can join two actions or facts in one sentence (-고)",
         "Can say 'go and then do' (가서 먹어요)",
-        "Can give a reason (늦어서 죄송해요, 아파서 못 가요)",
-        "Can say what hurts and that I have a cold",
-        "Can say I go in, go out and come back (들어가요, 나가요, 돌아와요)"
+        "Can give a simple reason (늦어서 미안해요, 아파서 못 가요)",
+        "Can say what hurts and that I have a cold"
       ],
       "grammar_ids": [
         "g054",
@@ -976,12 +986,13 @@
     {
       "id": "u21",
       "title": "Please…: requests in shops, cafés and on the street",
+      "level": "A1",
       "goals": [
-        "Can ask someone politely to do something for me (천천히 말해 주세요)",
-        "Can tell someone politely what to do or not to do",
-        "Can order, ask for more, exchange and pay in a shop or café (여기요, 시켜요, 계산해 주세요)",
-        "Can ask for help and ask what a word means (이거 무슨 뜻이에요?)",
-        "Can understand staff greetings and polite questions about me (어서 오세요, 어디 가세요?)"
+        "Can ask someone politely to do something (천천히 말해 주세요)",
+        "Can tell someone politely what to do or not to do (여기 앉으세요)",
+        "Can order, ask for more and pay in a shop or café (계산해 주세요)",
+        "Can ask what a word means (이거 무슨 뜻이에요?)",
+        "Can understand staff greetings (어서 오세요)"
       ],
       "grammar_ids": [
         "g056",
@@ -1026,11 +1037,12 @@
     {
       "id": "u22",
       "title": "반말 1: talking with close friends",
+      "level": "A2",
       "goals": [
         "Can tell when to use 반말 and when to keep 요",
-        "Can make present and past statements and questions in 반말",
-        "Can say 'it's …' and 'it's not …' in 반말",
-        "Can use 나, 너, 내가, 네가 correctly"
+        "Can chat in 반말 about now and the past (뭐 해? 밥 먹었어?)",
+        "Can say 'it's …' and 'it's not …' in 반말 (친구야, 아니야)",
+        "Can use 나, 너, 내가 and 네가 correctly"
       ],
       "grammar_ids": [
         "g059",
@@ -1072,11 +1084,12 @@
     {
       "id": "u23",
       "title": "반말 2: making plans with friends (-자, -(으)ㄹ까?)",
+      "level": "A2",
       "goals": [
-        "Can suggest doing something together in 반말 (갈까? 가자!) and switch to polite 갈까요?",
+        "Can suggest a plan to a friend in 반말 (갈까? 가자!) and politely (갈까요?)",
         "Can make, change and confirm plans",
         "Can talk about future plans in 반말",
-        "Can keep in touch by text or phone and congratulate someone (여보세요, 생일 축하해요)"
+        "Can answer the phone (여보세요) and congratulate someone (생일 축하해요)"
       ],
       "grammar_ids": [
         "g062",
@@ -1118,23 +1131,26 @@
     {
       "id": "u24",
       "title": "Right now, must and but (-고 있어요, -아/어야 돼요, -지만)",
+      "level": "A2",
       "goals": [
-        "Can say what I am doing right now (지금 회의하고 있어요)",
+        "Can say what I'm doing right now (지금 회의하고 있어요)",
         "Can say what I have to do (은행에 가야 돼요)",
-        "Can contrast two ideas in one sentence (어렵지만 재미있어요)",
-        "Can talk about my work or class day (meetings, classes, homework)",
-        "Can say it is time to stop or leave (이제 가야 돼요, 이제 시작해요)"
+        "Can join two contrasting ideas (어렵지만 재미있어요)",
+        "Can talk about my work or class day",
+        "Can recognise -지 않아요 as the formal and written way to say 안 (가지 않아요 = 안 가요)"
       ],
       "grammar_ids": [
         "g065",
         "g066",
-        "g067"
+        "g067",
+        "g074"
       ],
       "review_grammar_ids": [
         "g023",
         "g054",
         "g056",
-        "g033"
+        "g033",
+        "g032"
       ],
       "core_word_ids": [
         "w0361",
@@ -1157,7 +1173,8 @@
       "speaking_goals": [
         "Answer a phone call: 여보세요? — 지금 뭐 하고 있어요? — 회의하고 있어요. 이따가 전화해 주세요.",
         "List 3 things you must do this week: 은행에 가야 돼요 …",
-        "Say one good and one hard thing about learning Korean with -지만; then text a friend the same in 반말: 어렵지만 재미있어"
+        "Say one good and one hard thing about learning Korean with -지만; then text a friend the same in 반말: 어렵지만 재미있어",
+        "Listen to a short notice with -지 않아요 and say it the everyday way: 오늘은 춥지 않아요 → 오늘은 안 추워요 (recognise first)"
       ],
       "politeness": "polite",
       "prereqs": [
@@ -1168,9 +1185,10 @@
     {
       "id": "u25",
       "title": "Better, because, before: comparing and giving advice",
+      "level": "A2",
       "goals": [
         "Can compare two things (기차가 버스보다 빨라요)",
-        "Can say what is the best or what I like most (제일 좋아해요)",
+        "Can say what I like most (제일 좋아해요)",
         "Can give advice with a reason (피곤하니까 쉬세요)",
         "Can say what I do before or after something (자기 전에, 밥 먹은 후에)",
         "Can describe how people and things look (멋있어요, 예뻐요)"
@@ -1217,13 +1235,13 @@
     },
     {
       "id": "u26",
-      "title": "First times and 'if': experiences, conditions and promises (early A2)",
+      "title": "First times and 'if': experiences, conditions and promises",
+      "level": "A2",
       "goals": [
         "Can say whether I have tried something (먹어 봤어요)",
-        "Can talk about conditions and next time (-(으)면)",
-        "Can promise or offer to do something (제가 할게요)",
-        "Can talk about my mood and worries",
-        "Can talk about trying a new hobby (춤, 그림)"
+        "Can talk about conditions (시간이 있으면 …)",
+        "Can offer or promise to do something (제가 할게요)",
+        "Can talk about my mood and worries"
       ],
       "grammar_ids": [
         "g071",

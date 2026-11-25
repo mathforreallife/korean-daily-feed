@@ -183,6 +183,11 @@ export interface Lesson {
   scenario?: { title: string; setting: string };
   /** 0–3 word-bank ids (w0000) or myword:<uuid>. */
   new_word_ids: string[];
+  /**
+   * Proper names used in the lesson, in Hangul (지수, 민준). Vocab control
+   * (PLAN §17) accepts them, with particles, as known words.
+   */
+  names?: string[];
   review_refs: string[];
   grammar_ids: string[];
   sections: LessonSection[];

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { confettiPieces, countUpValue, cheerFor, MAX_PIECES, motionAllowed, piecesForAccuracy } from './confetti.ts';
+import { playSfx } from '../lib/audio/sfx.ts';
 import './Celebration.css';
 
 /** How long the confetti layer stays in the DOM (longest piece is ~1.7 s). */
@@ -61,6 +62,8 @@ export interface CelebrationProps {
   accuracy?: number | null;
   /** Override the number of confetti pieces (max 40). */
   pieces?: number;
+  /** Play the 'complete' sound effect when it appears (default true; respects Settings). */
+  sound?: boolean;
 }
 
 /**
@@ -71,7 +74,7 @@ export interface CelebrationProps {
  * Mount it once as a direct child of the summary <section>; it renders a
  * fragment so the fixed confetti layer is never inside a transformed parent.
  */
-export function Celebration({ accuracy, pieces }: CelebrationProps) {
+export function Celebration({ accuracy, pieces, sound = true }: CelebrationProps) {
   const count = Math.min(MAX_PIECES, pieces ?? piecesForAccuracy(accuracy));
   const burst = useMemo(() => confettiPieces(count), [count]);
   const [confettiDone, setConfettiDone] = useState(false);
@@ -80,6 +83,12 @@ export function Celebration({ accuracy, pieces }: CelebrationProps) {
     const timer = window.setTimeout(() => setConfettiDone(true), CONFETTI_LIFETIME_MS);
     return () => window.clearTimeout(timer);
   }, []);
+
+  // A short arpeggio. A no-op when sound effects are off or audio isn't available;
+  // a second call within 50 ms (StrictMode's double effect) is dropped by playSfx.
+  useEffect(() => {
+    if (sound) playSfx('complete');
+  }, [sound]);
 
   const score = typeof accuracy === 'number' ? Math.max(0, Math.min(100, Math.round(accuracy))) : null;
   const cheer = score === null ? null : cheerFor(score);

@@ -1,7 +1,24 @@
+// The lesson player: one exercise at a time, the feedback bar, flags, Help,
+// More, then the summary. PLAN §17 adds:
+// - word marking (HighlightProvider wraps the player; the marker sits next to
+//   Help; saved words get one review exercise each at the end);
+// - "Can't speak/listen now" (skip with no penalty, pause that kind for an hour);
+// - undo for every flag and for "I don't need this word";
+// - half-right typing (result.partial goes into the attempt);
+// - sound effects at the right moments.
 import { useEffect, useRef, useState } from 'react';
 import type { Exercise, Lesson } from '../lib/lesson/types.ts';
 import { stopSpeaking } from '../lib/audio/speak.ts';
-import { recordAttempt, recordFlag, recordNote, setLessonStatus } from '../lib/sync/index.ts';
+import { playSfx } from '../lib/audio/sfx.ts';
+import { isPaused, usePauses, type PauseKind } from '../lib/settings/index.ts';
+import {
+  recordAttempt,
+  recordFlag,
+  recordNote,
+  setLessonStatus,
+  undoFlag,
+  type FlagUndo,
+} from '../lib/sync/index.ts';
 import { href } from '../app/routes.ts';
 import type { ExerciseComponent, ExerciseResult } from './contract.ts';
 import { EXERCISES } from './exercises/index.ts';
@@ -12,17 +29,34 @@ import { withHelp, type HelpState } from './hints.ts';
 import { LessonSummary } from './LessonSummary.tsx';
 import { MoreSheet, type MoreView } from './MoreSheet.tsx';
 import { ScenarioBanner } from './ScenarioCard.tsx';
+import { SkipButtons } from './SkipButtons.tsx';
+import { pauseKindsOf, pausedMessage, skipPausedItems, type PauseSkip } from './skips.ts';
+import { Toast } from './Toast.tsx';
+import { useToast } from './useToast.ts';
+import { useHighlight } from './words/context.ts';
+import { HighlightProvider } from './words/HighlightProvider.tsx';
+import { MarkingHint, MarkWordsButton } from './words/MarkWordsButton.tsx';
+import { shortMeaning } from './words/resolve.ts';
+import { SAVED_REVIEW_LABEL, savedWordReviews } from './words/review.ts';
 import {
   advance,
   answerCurrent,
+  appendReview,
   createQueue,
   currentItem,
+  droppedByRef,
   isDone,
   markKnown,
+  pendingRetries,
   progress,
   queueStats,
+  skipCurrent,
   skipRef,
+  unmarkKnown,
+  unskipRef,
+  type DroppedItem,
   type PlayerQueue,
+  type QueueItem,
   type QueueStats,
 } from './queue.ts';
 import './player.css';
@@ -47,6 +81,21 @@ interface Finished {
   newWords: { ko: string; en: string }[];
 }
 
+/** Milliseconds for timing answers (only ever read in event handlers and effects). */
+function nowMs(): number {
+  return performance.now();
+}
+
+/** Skips the items a speaking/listening pause covers, from the current one on, and lists them. */
+function skipPausedNow(q: PlayerQueue): { queue: PlayerQueue; skipped: PauseSkip[] } {
+  return skipPausedItems(q, { speaking: isPaused('speaking'), listening: isPaused('listening') });
+}
+
+/** skipPausedNow without the list (to look ahead). */
+function skipPaused(q: PlayerQueue): PlayerQueue {
+  return skipPausedNow(q).queue;
+}
+
 function newWordsOf(q: PlayerQueue): { ko: string; en: string }[] {
   const seen = new Set<string>();
   const words: { ko: string; en: string }[] = [];
@@ -66,9 +115,29 @@ function CloseIcon() {
   );
 }
 
+
 /** Plays a lesson one exercise at a time, then shows the summary. */
-export function LessonPlayer({ lesson, lessonId }: LessonPlayerProps) {
-  const [queue, setQueue] = useState(() => createQueue(lesson));
+export function LessonPlayer(props: LessonPlayerProps) {
+  return (
+    <HighlightProvider lessonId={props.lessonId}>
+      <PlayerBody {...props} />
+    </HighlightProvider>
+  );
+}
+
+/** What "I don't need this word" dropped, to put back on undo. */
+interface NotNeededUndo {
+  items: DroppedItem[];
+  token: Promise<FlagUndo | null>;
+}
+
+function PlayerBody({ lesson, lessonId }: LessonPlayerProps) {
+  const hl = useHighlight();
+  const pauses = usePauses();
+  const { toast, show: showToast, clear: clearToast } = useToast();
+  /** The first queue, with what an active pause skipped before the first exercise. */
+  const [start] = useState(() => skipPausedNow(createQueue(lesson)));
+  const [queue, setQueue] = useState(start.queue);
   const [result, setResult] = useState<ExerciseResult | null>(null);
   const [flags, setFlags] = useState<Record<string, Flag[]>>({});
   const [finished, setFinished] = useState<Finished | null>(null);
@@ -83,35 +152,95 @@ export function LessonPlayer({ lesson, lessonId }: LessonPlayerProps) {
   const itemStart = useRef(0);
   /** Key of the item already answered, so a second onAnswer call is ignored. */
   const answeredKey = useRef<string | null>(null);
+  /** Undo tokens of the flags set in this lesson, by "<exercise id>|<flag>". */
+  const flagTokens = useRef(new Map<string, Promise<FlagUndo | null>>());
+  /** Retries "Already know" dropped on an answered item, by source id. */
+  const knownRestore = useRef(new Map<string, QueueItem[]>());
+  /** What "I don't need this word" dropped, by ref. */
+  const notNeededRestore = useRef(new Map<string, NotNeededUndo>());
+  /** The saved-word review is added once, when the lesson first reaches its end. */
+  const savedReviewAdded = useRef(false);
+  /** Exercises already sent as 'skipped' notes in this lesson (one note each). */
+  const notedSkips = useRef(new Set<string>());
 
   const item = currentItem(queue);
   const itemKey = item?.key ?? 'done';
   const helpLevel: HelpState = help.key === itemKey ? help.level : 0;
+  const exerciseId = item?.exercise.id ?? null;
 
   useEffect(() => {
     lessonStart.current = performance.now();
     return () => stopSpeaking();
   }, []);
 
+  /**
+   * Sends one 'skipped' note per exercise a pause skipped (PLAN §17: the next
+   * lesson makes up the speaking or listening). Each exercise once per lesson.
+   */
+  const noteSkips = useRef((skips: readonly PauseSkip[]) => {
+    for (const s of skips) {
+      if (notedSkips.current.has(s.exerciseId)) continue;
+      notedSkips.current.add(s.exerciseId);
+      fireAndForget(() => recordNote({ lessonId, exerciseId: s.exerciseId, refs: s.refs, kind: 'skipped', text: s.kind }));
+    }
+  });
+
+  // What a pause skipped before the first exercise (a lesson started during the hour).
+  useEffect(() => {
+    noteSkips.current(start.skipped);
+  }, [start]);
+
   useEffect(() => {
     itemStart.current = performance.now();
     window.scrollTo(0, 0);
   }, [itemKey]);
 
+  // Words saved from now on belong to this exercise.
+  useEffect(() => {
+    hl?.setExercise(exerciseId);
+  }, [hl, exerciseId]);
+
   function finish(q: PlayerQueue) {
     stopSpeaking();
+    playSfx('complete');
+    hl?.setMarking(false);
     setQueue(q);
     setResult(null);
     setFinished({
       stats: queueStats(q),
-      timeMs: performance.now() - lessonStart.current,
+      timeMs: nowMs() - lessonStart.current,
       newWords: newWordsOf(q),
     });
     if (lessonId) fireAndForget(() => setLessonStatus(lessonId, 'completed'));
   }
 
-  function goNext(q: PlayerQueue) {
-    const next = advance(q);
+  /**
+   * Shows `q` (already moved on): skips what a pause covers, adds the
+   * saved-word review the first time the end is reached, or finishes.
+   */
+  /** skipPausedNow, sending a 'skipped' note for each exercise it skips. */
+  function skipPausedNoted(q: PlayerQueue): PlayerQueue {
+    const { queue: next, skipped } = skipPausedNow(q);
+    noteSkips.current(skipped);
+    return next;
+  }
+
+  function moveTo(q: PlayerQueue) {
+    hl?.setMarking(false);
+    let next = skipPausedNoted(q);
+    if (isDone(next) && !savedReviewAdded.current) {
+      savedReviewAdded.current = true;
+      const reviews =
+        hl?.bank && hl.saved.length > 0
+          ? savedWordReviews(hl.saved, hl.bank.words, {
+              listening: !isPaused('listening'),
+              preferred: newWordsOf(q),
+            })
+          : [];
+      if (reviews.length > 0) {
+        next = skipPausedNoted(appendReview(next, reviews, { sectionTitle: SAVED_REVIEW_LABEL, label: SAVED_REVIEW_LABEL }));
+      }
+    }
     if (isDone(next)) {
       finish(next);
       return;
@@ -120,12 +249,19 @@ export function LessonPlayer({ lesson, lessonId }: LessonPlayerProps) {
     setQueue(next);
   }
 
+  function goNext(q: PlayerQueue) {
+    clearToast();
+    moveTo(advance(q));
+  }
+
   function handleAnswer(raw: ExerciseResult) {
     if (!item || answeredKey.current === item.key) return;
     answeredKey.current = item.key;
     const { exercise } = item;
-    const ms = Math.max(0, Math.round(performance.now() - itemStart.current));
+    const ms = Math.max(0, Math.round(nowMs() - itemStart.current));
     const res = withHelp(raw, helpLevel);
+    clearToast();
+    playSfx(exercise.type === 'new_word' ? 'select' : res.correct ? 'correct' : 'wrong');
     fireAndForget(() =>
       recordAttempt({
         lessonId,
@@ -137,6 +273,7 @@ export function LessonPlayer({ lesson, lessonId }: LessonPlayerProps) {
         ms,
         ...(exercise.placement ? { placement: true } : {}),
         ...(res.helped ? { helped: true } : {}),
+        ...(res.partial ? { partial: true } : {}),
         ...(res.missedRefs && res.missedRefs.length > 0 ? { missedRefs: res.missedRefs } : {}),
         ...(res.detail ? { detail: res.detail } : {}),
       }),
@@ -151,41 +288,130 @@ export function LessonPlayer({ lesson, lessonId }: LessonPlayerProps) {
     setResult(res);
   }
 
+  /** "Can't speak now" / "Can't listen now": no attempt, no penalty, paused for an hour. */
+  function handleCant(kind: PauseKind) {
+    if (!item || result) return;
+    const { exercise } = item;
+    pauses.pause(kind);
+    playSfx('tap');
+    noteSkips.current([{ exerciseId: exercise.id, refs: exercise.refs, kind }]);
+    showToast(`${kind === 'speaking' ? 'Can’t speak now?' : 'Can’t listen now?'} ${pausedMessage(kind)}`);
+    // A dialogue still asks for the replies; it only leaves out saying them.
+    if (exercise.type === 'dialogue') return;
+    stopSpeaking();
+    moveTo(skipCurrent(queue));
+  }
+
+  /** "I don't need this word" toggles: a second tap undoes it (PLAN §17). */
   function handleNotNeeded(ref: string, ko: string | null) {
-    if (!item || notNeeded.includes(ref)) return;
+    if (!item) return;
+    // An "Already know" Undo still showing belongs to the previous item: close it.
+    clearToast();
+    const exerciseId = item.exercise.id;
+    if (notNeeded.includes(ref)) {
+      setNotNeeded(notNeeded.filter((r) => r !== ref));
+      const undo = notNeededRestore.current.get(ref);
+      notNeededRestore.current.delete(ref);
+      if (undo) {
+        fireAndForget(async () => {
+          const token = await undo.token;
+          if (token) await undoFlag(token);
+        });
+        setQueue((q) => unskipRef(q, undo.items));
+      }
+      fireAndForget(() =>
+        recordNote({
+          lessonId,
+          exerciseId,
+          refs: [ref],
+          kind: 'other',
+          text: ko ? `I need this word after all: ${ko}` : 'I need this word after all.',
+        }),
+      );
+      playSfx('tap');
+      showToast('Undone');
+      return;
+    }
     setNotNeeded([...notNeeded, ref]);
-    fireAndForget(() => recordFlag([ref], 'not_needed'));
+    notNeededRestore.current.set(ref, {
+      items: droppedByRef(queue, ref),
+      token: recordFlag([ref], 'not_needed').catch(() => null),
+    });
     fireAndForget(() =>
       recordNote({
         lessonId,
-        exerciseId: item.exercise.id,
+        exerciseId,
         refs: [ref],
         kind: 'not_needed',
         text: ko ? `I don't need this word: ${ko}` : "I don't need this word.",
       }),
     );
+    playSfx('pop');
     setQueue((q) => skipRef(q, ref));
+  }
+
+  /** Undoes a flag's progress change (the token arrives when recordFlag is done). */
+  function undoToken(key: string) {
+    const pending = flagTokens.current.get(key);
+    flagTokens.current.delete(key);
+    if (!pending) return;
+    fireAndForget(async () => {
+      const token = await pending;
+      if (token) await undoFlag(token);
+    });
   }
 
   function handleFlag(flag: Flag) {
     if (!item) return;
+    // An "Already know" Undo still showing belongs to the previous item: once
+    // this item is flagged, undoing that would leave this flag set unseen.
+    clearToast();
     const { exercise } = item;
     const current = flags[exercise.id] ?? [];
-    if (current.includes(flag)) return;
+    const tokenKey = `${exercise.id}|${flag}`;
+
+    // A pressed flag: clear it and restore the item exactly as before.
+    if (current.includes(flag)) {
+      setFlags({ ...flags, [exercise.id]: current.filter((f) => f !== flag) });
+      undoToken(tokenKey);
+      if (flag === 'known') {
+        const restore = knownRestore.current.get(item.sourceId) ?? [];
+        knownRestore.current.delete(item.sourceId);
+        setQueue((q) => unmarkKnown(q, item.sourceId, restore));
+      }
+      playSfx('tap');
+      showToast('Undone');
+      return;
+    }
+
     setFlags({ ...flags, [exercise.id]: [...current, flag] });
-    fireAndForget(() => recordFlag(exercise.refs, flag));
+    flagTokens.current.set(tokenKey, recordFlag(exercise.refs, flag).catch(() => null));
+    playSfx('pop');
     if (flag !== 'known') return;
     const answered = result !== null;
-    const q = markKnown(queue, answered);
     if (answered) {
-      setQueue(q);
-    } else if (isDone(q)) {
-      finish(q);
-    } else {
-      // Skipped: no attempt is recorded.
-      stopSpeaking();
-      setQueue(q);
+      knownRestore.current.set(item.sourceId, pendingRetries(queue));
+      setQueue(markKnown(queue, true));
+      return;
     }
+    // Not answered yet: skipped (no attempt is recorded), with Undo for a few seconds.
+    stopSpeaking();
+    const before = queue;
+    const reviewAddedBefore = savedReviewAdded.current;
+    const flagsBefore = flags;
+    const next = markKnown(queue, false);
+    moveTo(next);
+    if (isDone(skipPaused(next)) && !hl?.saved.length) return;
+    showToast('Skipped: you already know this.', {
+      label: 'Undo',
+      run: () => {
+        undoToken(tokenKey);
+        savedReviewAdded.current = reviewAddedBefore;
+        setFlags(flagsBefore);
+        setResult(null);
+        setQueue(before);
+      },
+    });
   }
 
   function close() {
@@ -194,14 +420,23 @@ export function LessonPlayer({ lesson, lessonId }: LessonPlayerProps) {
     window.location.hash = href('home');
   }
 
-  if (finished) {
+  // Everything was skipped before the first exercise (e.g. a speaking-only
+  // lesson while speaking is paused): show the summary straight away.
+  const summary: Finished | null =
+    finished ?? (isDone(queue) ? { stats: queueStats(queue), timeMs: 0, newWords: newWordsOf(queue) } : null);
+
+  if (summary) {
     return (
       <div className="lesson-player">
         <LessonSummary
           title={lesson.title}
-          stats={finished.stats}
-          newWords={finished.newWords}
-          timeMs={finished.timeMs}
+          stats={summary.stats}
+          newWords={summary.newWords}
+          savedWords={(hl?.saved ?? []).map((w) => ({
+            ko: w.hangul,
+            en: w.english ? shortMeaning(w.english) : null,
+          }))}
+          timeMs={summary.timeMs}
           onDone={() => {
             window.location.hash = href('home');
           }}
@@ -217,10 +452,17 @@ export function LessonPlayer({ lesson, lessonId }: LessonPlayerProps) {
   const pct = total === 0 ? 0 : Math.round((doneNow / total) * 100);
   const exercise = item.exercise;
   const Component = EXERCISES[exercise.type] as ExerciseComponent<Exercise>;
+  // "Can't ... now" for what isn't paused yet (a dialogue keeps running while speaking is paused).
+  const cantKinds = pauseKindsOf(exercise).filter((kind) => pauses[kind] === null);
+  const tilesMark =
+    (exercise.type === 'tile_build' && exercise.direction === 'en_to_ko') || exercise.type === 'match_pairs';
 
   // A dialogue grows line by line. While it runs, the player fills the screen and
   // the chat scrolls inside, so the flag buttons stay put under the finger.
-  const chatLayout = exercise.type === 'dialogue' && !result;
+  // With the Help panel open, or word marking on (its hint takes room too), there
+  // may be no room left for the replies and Check inside one screen (they would
+  // slide under "Can't speak now" and the flags), so the page then scrolls as usual.
+  const chatLayout = exercise.type === 'dialogue' && !result && helpLevel === 0 && !hl?.marking;
   const playerClass = result
     ? 'lesson-player has-feedback'
     : chatLayout
@@ -248,11 +490,18 @@ export function LessonPlayer({ lesson, lessonId }: LessonPlayerProps) {
       {lesson.scenario && <ScenarioBanner scenario={lesson.scenario} />}
 
       <div className="lesson-exercise-head">
-        <p className="lesson-section-label">{item.attempt > 0 ? 'Practise again' : item.sectionTitle}</p>
-        {!result && (
-          <HelpButton exercise={exercise} level={helpLevel} onLevel={(level) => setHelp({ key: item.key, level })} />
-        )}
+        <p className="lesson-section-label">
+          {item.label ?? (item.attempt > 0 ? 'Practise again' : item.sectionTitle)}
+        </p>
+        <div className="lesson-head-tools">
+          <MarkWordsButton />
+          {!result && (
+            <HelpButton exercise={exercise} level={helpLevel} onLevel={(level) => setHelp({ key: item.key, level })} />
+          )}
+        </div>
       </div>
+
+      <MarkingHint tiles={tilesMark} />
 
       {!result && (
         <HelpPanel
@@ -273,11 +522,15 @@ export function LessonPlayer({ lesson, lessonId }: LessonPlayerProps) {
         />
       </div>
 
+      {!result && <SkipButtons kinds={cantKinds} onSkip={handleCant} />}
+
       {/* Before answering the flags sit under the exercise; afterwards they move into
           the feedback bar so they are never hidden behind it on a phone. */}
       {!result && <FlagButtons set={flags[exercise.id] ?? []} onFlag={handleFlag} />}
 
       <div className="lesson-player-spacer" />
+
+      <Toast toast={toast} onDone={clearToast} />
 
       {result && (
         <FeedbackBar

@@ -13,6 +13,11 @@
   --accent-text: #ffffff;
   --good: #1f8a4c;
   --bad: #c2372b;
+  /* "Almost": half right (small typing slips, PLAN §17). */
+  --almost: #a86400;
+  /* The 3D ledge under buttons (Duolingo-style bottom edge). */
+  --ledge: #c3c8d2;
+  --accent-ledge: #1f3f99;
   --radius: 12px;
   --tap: 44px;
   --tabbar-h: 56px;
@@ -45,6 +50,9 @@
     --accent-text: #0d1020;
     --good: #4cc47f;
     --bad: #ff7a6e;
+    --almost: #f2b54a;
+    --ledge: #0b0d10;
+    --accent-ledge: #4a64c4;
     --celebrate-gold: #ffc940;
     --celebrate-pink: #ff7eb0;
   }
@@ -143,12 +151,15 @@ a {
   cursor: pointer;
   user-select: none;
   touch-action: manipulation;
+  /* A 3D ledge; it shrinks while pressed (see "Press feedback" below). */
+  box-shadow: 0 3px 0 var(--ledge);
 }
 
 .button.primary {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--accent-text);
+  box-shadow: 0 4px 0 var(--accent-ledge);
 }
 
 /* Tap feedback (the iOS grey tap highlight is turned off on body). */
@@ -199,6 +210,45 @@ a {
 .button:disabled {
   opacity: 0.55;
   cursor: default;
+}
+
+/* Press feedback (src/lib/ui/press.ts, PLAN §17). press.ts adds .is-pressing
+   and a ripple; the motion lives in the media query at the end of this file.
+   Pressables are positioned so the ripple's clipping host can sit inside.
+   :where() keeps this at zero specificity, so any explicit position wins. */
+:where(button, [role='button'], a.button, a.tab, .pressable) {
+  position: relative;
+}
+
+/* 3D buttons sink onto their ledge while pressed (instant: not animated). */
+.button:not(:disabled).is-pressing,
+.button:not(:disabled):active {
+  box-shadow: 0 1px 0 var(--ledge);
+}
+
+.button.primary:not(:disabled).is-pressing,
+.button.primary:not(:disabled):active {
+  box-shadow: 0 1px 0 var(--accent-ledge);
+}
+
+.press-ripple-host {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  /* Safari: clip transformed children to the rounded corners. */
+  -webkit-mask-image: radial-gradient(#fff, #000);
+  mask-image: radial-gradient(#fff, #000);
+}
+
+.press-ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0;
+  transform: scale(0);
+  pointer-events: none;
 }
 
 /* Forms */
@@ -283,13 +333,55 @@ a {
     overflow-x: clip;
   }
 
-  .button,
-  .tab {
-    transition: transform var(--motion-fast) var(--ease-out);
+  /* Press: squish fast on the way down, spring back with an overshoot on
+     release. Uses the individual scale/translate properties, so it stacks
+     with transform animations (pop, shake) instead of fighting them.
+     --press-scale comes from press.ts (0.95 small, about 0.98 for wide). */
+  :where(button, [role='button'], a.button, a.tab, .pressable) {
+    transition:
+      scale 320ms var(--ease-spring),
+      translate 320ms var(--ease-spring);
   }
 
-  .button:not(:disabled):active,
-  .tab:active {
-    transform: scale(0.97);
+  :where(button, [role='button'], a.button, a.tab, .pressable):where(:not(:disabled, [aria-disabled='true'])):is(
+      .is-pressing,
+      :active
+    ) {
+    scale: var(--press-scale, 0.96);
+    transition-duration: 70ms;
+    transition-timing-function: ease-out;
+  }
+
+  /* 3D buttons (with a bottom ledge) also sink a little. */
+  :is(.button, .tile, .ledge):where(:not(:disabled, [aria-disabled='true'])):is(.is-pressing, :active) {
+    translate: 0 2px;
+  }
+
+  /* Merge with the on-screen keyboard's own colour transitions. */
+  .korean-keyboard .kk-key {
+    transition:
+      background-color var(--motion-fast) var(--ease-out),
+      border-color var(--motion-fast) var(--ease-out),
+      color var(--motion-fast) var(--ease-out),
+      scale 320ms var(--ease-spring),
+      translate 320ms var(--ease-spring);
+  }
+
+  .press-ripple {
+    animation: press-ripple 520ms var(--ease-out) forwards;
+  }
+}
+
+@keyframes press-ripple {
+  0% {
+    opacity: 0.26;
+    transform: scale(0);
+  }
+  55% {
+    opacity: 0.16;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
   }
 }

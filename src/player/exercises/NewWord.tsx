@@ -1,8 +1,9 @@
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import type { NewWordExercise } from '../../lib/lesson/types.ts';
 import { speak } from '../../lib/audio/speak.ts';
 import { DEFAULT_INSTRUCTIONS, type ExerciseProps } from '../contract.ts';
-import { findWordSpan, splitBySpan } from './textParts.ts';
+import { KoText } from '../words/KoText.tsx';
+import { findWordSpan } from './textParts.ts';
 import './NewWord.css';
 
 function SpeakerIcon() {
@@ -23,7 +24,8 @@ function SpeakerIcon() {
 /** Introduces one new word: word card, then the word inside an example sentence. */
 export function NewWord({ exercise, onAnswer, answered }: ExerciseProps<NewWordExercise>) {
   const { word, sentence, tip } = exercise;
-  const [before, match, after] = splitBySpan(sentence.ko, findWordSpan(sentence.ko, word.ko));
+  const sentenceKo = sentence.ko.normalize('NFC');
+  const span = useMemo(() => findWordSpan(sentenceKo, word.ko), [sentenceKo, word.ko]);
   // Each tap gets a token, so a second tap stops the first word-then-sentence run.
   const playToken = useRef(0);
 
@@ -40,9 +42,7 @@ export function NewWord({ exercise, onAnswer, answered }: ExerciseProps<NewWordE
 
       <div className="new-word-card">
         <div className="new-word-text">
-          <span className="ko-big" lang="ko">
-            {word.ko}
-          </span>
+          <KoText text={word.ko} className="ko-big" />
           <span className="new-word-en">{word.en}</span>
         </div>
         <button type="button" className="audio-button large" onClick={() => void play()} aria-label="Play the word and the sentence">
@@ -51,11 +51,7 @@ export function NewWord({ exercise, onAnswer, answered }: ExerciseProps<NewWordE
       </div>
 
       <div className="new-word-sentence">
-        <p className="ko-sentence" lang="ko">
-          {before}
-          {match && <mark className="new-word-highlight">{match}</mark>}
-          {after}
-        </p>
+        <KoText as="p" text={sentenceKo} className="ko-sentence" emphasis={span} />
         <p className="en-gloss">{sentence.en}</p>
       </div>
 

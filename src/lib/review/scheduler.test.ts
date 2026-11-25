@@ -10,6 +10,7 @@ import {
   lessonAccuracy,
   newProgress,
   newWordTarget,
+  restoreProgress,
   type NewWordTargetInput,
   type Progress,
   type Skill,
@@ -504,5 +505,61 @@ describe('PLAN §16: challenging, not_needed and Help', () => {
       item('nn', { due_date: '2026-10-01', flag: 'not_needed', flag_at: ts('2026-10-01') }),
     ];
     expect(dueQueue(items, D1, 10).map((i) => i.key)).toEqual(['pm', 'ch-new', 'ch-old', 'overdue']);
+  });
+});
+
+describe('PLAN §17: half-right answers and undoing a flag', () => {
+  const partialOk = (p: Progress, today: string, skill: Skill = 'writing') =>
+    applyAttempt(p, { correct: true, skill, today, nowIso: ts(today), partial: true });
+  const helpedOk = (p: Progress, today: string, skill: Skill = 'writing') =>
+    applyAttempt(p, { correct: true, skill, today, nowIso: ts(today), helped: true });
+
+  it('a correct partial answer works exactly like a helped one', () => {
+    const starts = [
+      prog({ box: 3, due_date: D1, days_correct: ['2026-11-20'], skills_correct: ['reading'] }),
+      prog({ box: 6, mastered_at: ts(D1), due_date: D1 }),
+      applyFlag(prog({ box: 2 }), 'practise_more', D1, ts(D1)),
+      prog(),
+    ];
+    for (const start of starts) {
+      expect(partialOk(start, D1)).toEqual(helpedOk(start, D1));
+    }
+  });
+
+  it('partial: the box stays, it is not a correct day, and it is due tomorrow', () => {
+    const p = partialOk(prog({ box: 2, due_date: D1 }), D1);
+    expect(p).toMatchObject({ box: 2, correct_count: 1, days_correct: [], skills_correct: [], due_date: addDays(D1, 1) });
+  });
+
+  it('partial never clears a practise_more flag', () => {
+    let p = applyFlag(prog({ box: 3 }), 'practise_more', D1, ts(D1));
+    p = partialOk(p, addDays(D1, 1));
+    p = partialOk(p, addDays(D1, 2));
+    expect(p.flag).toBe('practise_more');
+  });
+
+  it('wrong and partial is the same as wrong', () => {
+    const start = prog({ box: 4, days_correct: ['2026-11-20'], skills_correct: ['reading'] });
+    expect(applyAttempt(start, { correct: false, skill: 'writing', today: D1, nowIso: ts(D1), partial: true })).toEqual(
+      wrong(start, D1, 'writing'),
+    );
+  });
+
+  it('partial and helped together are still just "not yet known"', () => {
+    const start = prog({ box: 3 });
+    expect(applyAttempt(start, { correct: true, skill: 'writing', today: D1, nowIso: ts(D1), partial: true, helped: true })).toEqual(
+      helpedOk(start, D1),
+    );
+  });
+
+  it('restoreProgress gives back the snapshot exactly, without sharing arrays', () => {
+    const before = prog({ box: 4, days_correct: ['2026-11-20'], skills_correct: ['reading'], flag: 'too_easy', flag_at: ts('2026-11-20') });
+    const flagged = applyFlag(before, 'known', D1, ts(D1));
+    expect(flagged).not.toEqual(before);
+    const restored = restoreProgress(before);
+    expect(restored).toEqual(before);
+    expect(restored.days_correct).not.toBe(before.days_correct);
+    restored.days_correct.push(D1);
+    expect(before.days_correct).toEqual(['2026-11-20']);
   });
 });

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { SpeakRepeatExercise } from '../../lib/lesson/types.ts';
 import { speak, stopSpeaking } from '../../lib/audio/speak.ts';
 import { DEFAULT_INSTRUCTIONS, type ExerciseProps } from '../contract.ts';
+import { KoText } from '../words/KoText.tsx';
 import { SpeakControls } from './SpeakControls.tsx';
 import './SpeakRepeat.css';
 
@@ -42,9 +43,7 @@ export function SpeakRepeat({ exercise, onAnswer, answered }: ExerciseProps<Spea
       <p className="exercise-instruction">{exercise.instruction ?? DEFAULT_INSTRUCTIONS.speak_repeat}</p>
 
       <div className="speak-repeat-card">
-        <p className="ko-big" lang="ko">
-          {ko}
-        </p>
+        <KoText as="p" text={ko} className="ko-big" />
         <p className="en-gloss">{en}</p>
       </div>
 

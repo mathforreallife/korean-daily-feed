@@ -1,23 +1,35 @@
 ---
 name: lesson-format
-description: The exact JSON format of a Korean Daily Feed lesson, the rules every lesson must follow (a real-life scenario, practice over vocab, time split, writing and new-word shares, dialogue role-plays, look-alike distractors, one correct answer, Hangul only) and a full example. Use whenever writing, editing, validating or checking a lesson file.
+description: The exact JSON format of a Korean Daily Feed lesson, the rules every lesson must follow (a real-life scenario, practice over vocab, no unknown words (vocab control), time split, writing and new-word shares, dialogue role-plays, look-alike distractors, one correct answer, Hangul only) and a full example. Use whenever writing, editing, validating or checking a lesson file.
 ---
 
 # Lesson format
 
 A lesson is one JSON file, about 10 minutes long. The app plays it one exercise at a time. `npm run validate:lesson <file>` checks it against the JSON Schema (`src/lib/lesson/lesson.schema.json`) and every rule below that a script can check. The `korean-checker` agent checks the rest (the Korean itself, meaning, one-correct-answer).
 
+## The goal: A1, every word understood
+The goal for now is **CEFR A1** (about TOPIK I level 1). Understanding every word fully matters more than covering many words.
+
+**No unknown words (vocab control, PLAN §17).** Every Korean word anywhere in the lesson must be a word the learner already knows or one of today's `new_word_ids`. That means every Korean field (sentences, answers, prompts, dialogue lines, examples, `accepted_ko`/`expected_ko`), **wrong options and distractor tiles too**, and the Korean quoted in tips, explanations, hints, `formal_tip`s and English lines. Known words are:
+- words of earlier units in `data/curriculum.json` and the Duolingo start point (the unit with `review_of_duolingo`); in the nightly run, instead, the learner's known list that `gen:context` writes (`--known tmp/known.json`) plus the Duolingo start point;
+- the learner's My words;
+- proper names listed in `names` (Hangul, e.g. `["지수", "민준"]`);
+- the Korean words of a grammar pattern once it is taught (싶어요 of V-고 싶어요 from its unit on, or when it is in `grammar_ids`).
+
+Particles and endings may be attached to a known word (학생이에요, 가세요, 더워요), and everyday contractions of known words are fine (이게/이건/이걸 of 이거, 전 of 저, 누가 of 누구, 스무 살 of 스물). Two limits: the **past tense** needs its grammar point taught (-았/었/했어요 = g042 for verbs, N이었어요/였어요 = g043 for nouns), in wrong options too; and a set phrase or a grammar example does not make its verb known (안녕히 가세요 does not let you use 가요/갔어요 before 가다 is known, 주세요 does not allow 줘요 before 주다). A wrong option may be a **wrong form of a known word** (가요 / 가세요 / 가서, 이에요 / 예요 / 이예요), never a brand-new word. If you want a word the learner hasn't met, either teach it as a new word or leave it out; never "gloss it in the English". `validate:lesson` errors on every unknown word and says where it is and why.
+
 ## Golden rules
 0. **Practice over vocab.** Every lesson is built around one real-life **scenario** (`scenario`: meeting colleagues, ordering at a café, asking the way…). Most of the time goes to *using known words in new situations*: other persons (저/친구/선생님), questions and answers, statements and negatives, other particles and endings. New words are 3 or fewer and their `new_word` exercises take **at most 25% of the time** (validator: warning above 25%, error above 35%). Every lesson has at least one `dialogue` role-play set in the scenario.
-1. **Hangul only.** No romanization anywhere: not in Korean fields, not in English fields, not in tips. Write Korean words inside English text in Hangul ("Use 이에요 after a consonant"). Avoid people's names in English translations; use 저/선생님/친구 instead of names.
+1. **Hangul only.** No romanization anywhere: not in Korean fields, not in English fields, not in tips. Write Korean words inside English text in Hangul ("Use 이에요 after a consonant"). Korean names stay in Hangul even in English lines ("My name is 지수."), and every name goes in `names`. Prefer 저/선생님/친구 when no name is needed.
 2. **Polite 요 form by default.** Use 반말 only when the unit's `politeness` is `casual`. The formal form appears only as a `formal_tip` that starts with exactly `Formal way:`.
 3. **Never only new words.** Every lesson has reading, a little writing, and speaking. New words always appear inside sentences.
-4. **Exactly one correct answer** for every `tile_build`, `choose_form`, `listen_choose` and every `you` turn of a `dialogue`. Distractors must be **look-alikes** of the right answer (가요 / 가세요 / 가서, 학생 / 학교 / 학년, 이에요 / 예요 / 에요) and must not combine into a second valid answer.
+4. **Exactly one correct answer** for every `tile_build`, `choose_form`, `listen_choose` and every `you` turn of a `dialogue`. Distractors must be **look-alikes** of the right answer (가요 / 가세요 / 가서, 이에요 / 예요 / 에요, 저는 / 저도 / 제가), made of **known words** (a look-alike word such as 학교 for 학생 only once 학교 is known), and must not combine into a second valid answer.
 5. **Writing (typing Korean) is at most 1/5 of the lesson time**, counted from `est_seconds`.
-6. **Each new word is used at least 3 times** in its first lesson, in at least 3 different exercise types covering at least 2 skills (e.g. `new_word` + `tile_build` + `speak_repeat`).
-7. **Importance first.** New words come from the current unit's `core_word_ids` in order (the generator context lists them).
-8. All strings are NFC Unicode. Korean uses normal spacing (띄어쓰기) and ends with `.` `?` or `!` when it is a full sentence.
-9. Text is spoken by the browser's Korean voice, so `ko` text holds no symbols, emojis, brackets or slashes.
+6. **Each new word is used in at least 4 exercises** in its first lesson, so it is fully understood before the lesson ends: it must appear **in the Korean** of 4+ exercises (not only in `refs`; wrong options don't count) and be in the `refs` of 4+ exercises of at least 3 types covering at least 2 skills (e.g. `new_word` + `listen_choose` + `tile_build` + `dialogue`).
+7. **Importance first, and few.** New words come from the current unit's `core_word_ids` in order (the generator context lists them). Usually 2 a day (3 on a strong day, 0–1 on a weak one; `gen:context` works out `new_word_target`).
+8. **Recognise first.** A grammar point marked `"recognition_first": true` in `data/grammar.json` (for example g074, -지 않아요) is first practised only by reading and listening (`listen_choose`, `match_pairs`, `choose_form`, ko→en `tile_build`). Don't ask the learner to type or say it until a later lesson.
+9. All strings are NFC Unicode. Korean uses normal spacing (띄어쓰기) and ends with `.` `?` or `!` when it is a full sentence.
+10. Text is spoken by the browser's Korean voice, so `ko` text holds no symbols, emojis, brackets or slashes.
 
 ## Top level
 ```jsonc
@@ -34,11 +46,14 @@ A lesson is one JSON file, about 10 minutes long. The app plays it one exercise 
     "setting": "It's your first morning at a new office. Colleagues come over to say hello and ask about you."
   },
   "new_word_ids": ["w0047", "w0048"],            // 0–3, from data/words.json or "myword:<uuid>"
+  "names": ["지수", "민준"],                     // optional: proper names used anywhere in the lesson, Hangul only
   "review_refs": ["word:w0008", "grammar:g002"], // items reviewed in this lesson
   "grammar_ids": ["g009", "g008", "g010"],       // grammar points taught or practised
   "sections": [ /* see below; 2–5 sections */ ]
 }
 ```
+`names` is optional: list every person's name the lesson uses (Hangul only, no spaces; not a word-bank word). Vocab control accepts them, with particles (지수예요, 민준 씨). An unused name is a warning.
+
 `scenario` is optional in the schema, but `validate:lesson` warns when a `daily` or `sample` lesson has none (a `catch_up` lesson may skip it). Keep `title` and `setting` in English, with any Korean in Hangul. Exercises should live in the scenario too: sentences, instructions ("Your new colleague answers…") and the dialogue.
 
 ## Sections
@@ -115,7 +130,7 @@ The player speaks each `them` line (with its English shown), and on each `you` t
 - Each `you` line: 2–4 `options`, all distinct (not just by spacing or punctuation), `answer` in range, and `options[answer]` exactly equal to `ko`.
 - **Look-alike replies:** every wrong option is close to the right reply (jamo similarity ≥ 0.4; aim for one changed particle, ending or syllable: 이/가, 이에요/예요, 아니에요/아니예요, 저도/제도, 합니다/하세요) and **wrong in this context**, even without the English. Don't offer two replies that would both be fine answers (저는 반가워요 vs 저도 반가워요 is too close to call; 제도 is simply wrong).
 - `refs` on a `you` line (optional, recommended) name what that turn practises, so a wrong turn is traced to exactly those items. They must be a subset of the exercise's `refs`.
-- `them` lines may use a word or two above the level when the English makes it clear; `you` lines use only known words and this lesson's new words.
+- Every line (`them` and `you`) and every option uses only known words and this lesson's new words (vocab control, above). The other person's lines are where new words get heard in context.
 - With `skill: "speaking"` the dialogue counts as the lesson's speaking exercise. Budget about 15 s per line.
 
 ### `new_word`: introduce a word inside a sentence
@@ -139,7 +154,7 @@ The player speaks each `them` line (with its English shown), and on each `you` t
   ],
   "answer": 0 }
 ```
-3–4 options. `options[answer].ko` equals `audio_ko`. Each wrong option's `ko` sounds similar to `audio_ko` (shares syllables or most jamo). The player shuffles options.
+3–4 options. `options[answer].ko` equals `audio_ko`. Each wrong option's `ko` sounds similar to `audio_ko` (shares syllables or most jamo) and uses only known words (this example assumes 학교 and 학년 are known). The player shuffles options.
 
 ### `tile_build`: build a sentence from tiles
 ```jsonc
@@ -220,6 +235,10 @@ The prompt must pin down the answer so a short list of `expected_ko` covers ever
 2–6 steps. The player says the English, then the Korean, pauses for the learner to repeat, then says the Korean again.
 
 ## Checks done by `validate:lesson`
+`npm run validate:lesson -- <lesson.json> [--context tmp/context.json] [--known tmp/known.json]`
+- **Vocab control** (needs `data/words.json` and `data/curriculum.json`): every Korean word in every field, wrong options included, is known (earlier units + Duolingo start point, or `--known` + Duolingo start point), new today, a My word, a `names` entry or a word of a taught grammar pattern. Each error names the exercise, the field and the word, and says what it is ("from unit u12, which comes later", "not in the word bank", "belongs to grammar g047, not taught yet") and how to fix it. `unit_id` must be a unit in `data/curriculum.json`.
+- Each new word appears in the Korean of ≥ 4 exercises.
+- `names`: Hangul only, no duplicates, not a word-bank word; an unused name is a warning.
 - JSON Schema: required fields, types, enums, id formats.
 - Unique ids; every `refs`/`new_word_ids`/`grammar_ids` entry exists in `data/` (or is a `myword:` ref listed in the context).
 - Total `est_seconds` 480–720; section minutes add up to 8–12.
@@ -228,7 +247,7 @@ The prompt must pin down the answer so a short list of `expected_ko` covers ever
 - A `daily` or `sample` lesson without `scenario` gets a warning; `scenario.title`/`setting` are not empty and have no romanization.
 - At least one speaking exercise (a `dialogue` with `skill: speaking` counts) and at least one `tile_build` or `translate_type`; the lesson is not only `new_word`.
 - `dialogue`: 3–8 lines with at least one `you` line; per `you` line 2–4 distinct options, `answer` in range, `options[answer]` equal to `ko`, every wrong option a look-alike (jamo similarity ≥ 0.4, error), line `refs` a subset of the exercise `refs`; every `ko`/option is clean Korean and every `en` and the `scenario` free of romanization.
-- 0–3 new words; each new word is in ≥ 3 exercises of ≥ 3 types and ≥ 2 skills.
+- 0–3 new words; each new word is in the `refs` of ≥ 4 exercises of ≥ 3 types and ≥ 2 skills.
 - No Latin letters in any Korean field; no known romanizations in English fields.
 - `formal_tip` starts with `Formal way: `.
 - Answer indexes in range; options and tiles unique; `answer_tiles` join to `answer_text`; `sentence.ko` contains `word.ko`; `choose_form` has exactly one `___`.
@@ -239,6 +258,6 @@ See `example-lesson.json` next to this file (the app's demo lesson, `src/data/de
 - **Warm-up (2 min):** known words of the scenario (match), 예요 after a vowel (의사예요), and a greeting said aloud.
 - **New words (1 min):** only 2 (이름, 뭐), each in a scenario sentence, then heard among look-alikes.
 - **Practice (4 min):** the same few words in different cases: a name with 예요, 이/가 아니에요 after a vowel and after a consonant, 저도 for "too" and "either", Korean→English and English→Korean tiles, one short typed sentence.
-- **Role-play (3 min):** a 6-line dialogue with 3 `you` turns whose wrong replies differ by one particle or ending, an answer said aloud to a new question, and a hands-free listen-and-repeat chain.
+- **Role-play (3 min):** a 6-line dialogue with 3 `you` turns whose wrong replies differ by one particle or ending (the last one: a colleague offers coffee, 커피 괜찮아요?, and the learner thanks her with 감사합니다, not 감사하세요), an answer said aloud to a new question, and a hands-free listen-and-repeat chain.
 
-New words take 11% of the time, writing 8%, speaking more than a third.
+Every Korean word in it is from u01–u02 (the lesson is in u03), one of the 2 new words, a word of the grammar it teaches (아니에요 of g008), or a name in `names` (지수, 민준). Each new word appears in the Korean of 5 or 6 exercises. New words take 11% of the time, writing 8%, speaking more than a third.

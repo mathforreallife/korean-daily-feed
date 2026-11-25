@@ -90,6 +90,11 @@ export interface AttemptInput {
   nowIso: string;
   /** True when the learner used Help (a hint or the answer) on this exercise. */
   helped?: boolean;
+  /**
+   * Half right (PLAN §17): a typed answer that was only right after fixing
+   * small slips. A correct partial answer works exactly like a helped one.
+   */
+  partial?: boolean;
 }
 
 /**
@@ -102,13 +107,15 @@ export interface AttemptInput {
  * - Correct with Help (PLAN §16): counts as "not yet known". correct_count goes
  *   up, but the box stays, today is not a correct day, the skill is not added,
  *   and the item is due tomorrow.
- * - Wrong with Help: the same as wrong.
+ * - Correct but half right (partial, PLAN §17: fixed after small typing
+ *   slips): exactly like correct with Help.
+ * - Wrong with Help, or wrong and partial: the same as wrong.
  * Flags are kept (the generator reads them by flag_at), except that a
  * "practise_more" or "challenging" flag is cleared once the item has been
  * answered correctly (without help) on 2 different days since the flag.
  */
 export function applyAttempt(p: Progress, input: AttemptInput): Progress {
-  const { correct, skill, today, nowIso, helped = false } = input;
+  const { correct, skill, today, nowIso, helped = false, partial = false } = input;
 
   if (!correct) {
     return {
@@ -123,7 +130,7 @@ export function applyAttempt(p: Progress, input: AttemptInput): Progress {
     };
   }
 
-  if (helped) {
+  if (helped || partial) {
     return {
       ...p,
       correct_count: p.correct_count + 1,
@@ -200,6 +207,15 @@ export function applyFlag(p: Progress, flag: Flag, today: string, nowIso: string
     case 'not_needed':
       return { ...flagged, due_date: addDays(today, NOT_NEEDED_INTERVAL) };
   }
+}
+
+/**
+ * A copy of a progress snapshot, for undoing a flag (PLAN §17: every flag can
+ * be undone and restores the item exactly as it was). Arrays are copied so the
+ * restored row never shares state with the snapshot.
+ */
+export function restoreProgress(snapshot: Progress): Progress {
+  return { ...snapshot, days_correct: [...snapshot.days_correct], skills_correct: [...snapshot.skills_correct] };
 }
 
 /**

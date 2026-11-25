@@ -2,7 +2,7 @@
 // Not imported by the app.
 
 type Row = Record<string, unknown>;
-type Op = 'upsert' | 'update' | 'select';
+type Op = 'upsert' | 'update' | 'select' | 'delete';
 type Filter = { kind: 'eq' | 'neq' | 'lte'; col: string; value: unknown } | { kind: 'in'; col: string; values: unknown[] };
 
 export interface FakeCall {
@@ -55,11 +55,17 @@ function matches(row: Row, filters: readonly Filter[]): boolean {
 export class FakeSupabase {
   online = true;
   session: { user: { id: string } } | null = { user: { id: 'user-1' } };
-  /** Reject attempts / feedback notes whose lesson_id isn't in `lessons` with 409 / 23503. */
+  /**
+   * Reject attempts / feedback notes / my_words whose lesson_id isn't in
+   * `lessons`, and my_words whose matched_word_id isn't in `words` (when that
+   * table exists), with 409 / 23503.
+   */
   enforceFk = false;
-  tables: Record<string, Row[]> = { attempts: [], item_progress: [], lessons: [], feedback_notes: [] };
+  tables: Record<string, Row[]> = { attempts: [], item_progress: [], lessons: [], feedback_notes: [], my_words: [] };
   calls: FakeCall[] = [];
   failures: FakeFailure[] = [];
+  /** Hold a call open until the returned promise settles (a slow network), or undefined to run it at once. */
+  hold: ((call: FakeCall) => Promise<void> | undefined) | null = null;
 
   auth = {
     getSession: async () => ({ data: { session: this.session }, error: null }),
@@ -115,6 +121,10 @@ export class FakeSupabase {
       for (const r of table) if (matches(r, call.filters)) Object.assign(r, call.values);
       return ok(null, 204);
     }
+    if (call.op === 'delete') {
+      this.tables[call.table] = table.filter((r) => !matches(r, call.filters));
+      return ok(null, 204);
+    }
     // upsert
     const conflict = String(call.options.onConflict ?? 'id')
       .split(',')
@@ -124,10 +134,14 @@ export class FakeSupabase {
     if (!call.options.ignoreDuplicates && new Set(keys).size !== keys.length) {
       return { data: null, error: { message: 'ON CONFLICT DO UPDATE command cannot affect row a second time', code: '21000' }, status: 500 };
     }
-    if (this.enforceFk && (call.table === 'attempts' || call.table === 'feedback_notes')) {
+    if (this.enforceFk && ['attempts', 'feedback_notes', 'my_words'].includes(call.table)) {
+      const fkError = { data: null, error: { message: 'violates foreign key constraint', code: '23503' }, status: 409 };
       const ids = new Set(this.tables.lessons?.map((l) => l.id));
-      if (call.rows.some((r) => r.lesson_id !== null && !ids.has(r.lesson_id))) {
-        return { data: null, error: { message: 'violates foreign key constraint', code: '23503' }, status: 409 };
+      if (call.rows.some((r) => r.lesson_id != null && !ids.has(r.lesson_id))) return fkError;
+      const words = this.tables.words;
+      if (call.table === 'my_words' && words) {
+        const wordIds = new Set(words.map((w) => w.id));
+        if (call.rows.some((r) => r.matched_word_id != null && !wordIds.has(r.matched_word_id))) return fkError;
       }
     }
     for (const row of call.rows) {
@@ -154,6 +168,10 @@ class FakeQuery implements PromiseLike<FakeResult> {
     this.call.op = 'upsert';
     this.call.rows = structuredClone(Array.isArray(rows) ? rows : [rows]);
     this.call.options = options;
+    return this;
+  }
+  delete(): this {
+    this.call.op = 'delete';
     return this;
   }
   update(values: Row): this {
@@ -197,6 +215,7 @@ class FakeQuery implements PromiseLike<FakeResult> {
     onrejected?: ((reason: unknown) => B | PromiseLike<B>) | null,
   ): PromiseLike<A | B> {
     return Promise.resolve()
+      .then(() => this.fake.hold?.(this.call))
       .then(() => this.fake.execute(this.call, this.order_, this.range_))
       .then(onfulfilled, onrejected);
   }

@@ -61,7 +61,24 @@ Researched on 2026-11-22 by the `curriculum-planner` workflow (three research ag
 - **Starting point.** Duolingo redesigned its Korean course in 2025. In the new course, Section 1 Units 1–4 are: Order at a cafe, Order food and drinks, Possessive pronouns and adjectives, Introduce yourself and others. Unit `u01` reviews that content and is what the Day-1 placement check tests.
 - **Grammar order.** The required spine from PLAN.md §7.2 is kept. Detailed ordering and irregular-verb placement follow TTMIK Core Grammar 1–3, 세종한국어 1–2, Sogang 1A/1B and the NIKL 1급/2급 inventory. One deliberate change: short 안 negation comes early (u11), because you need "I don't eat X" from the first verb units. 못 and -(으)ㄹ 수 있어요 stay at the negation step.
 - **Word importance.** A word must be beginner-graded (NIKL A / KRDict 초급). It is then ordered by how useful it is in everyday *spoken* 요-form conversation, not by written-corpus frequency (which would put 사회, 정부 and the like first).
-- **Politeness.** All sources put casual 반말 late (NIKL: choosing the speech level is a 3급 skill), so 반말 comes near the end of A1. Formal 합니다 appears only as "Formal way:" tips.
+- **Politeness.** All sources put casual 반말 late (NIKL: choosing the speech level is a 3급 skill), so 반말 comes after the A1 units, at the start of A2 (u22). Formal 합니다 appears only as "Formal way:" tips.
+
+## A1 target and level split (checked 2026-11-24)
+
+After the second demo the goal became CEFR A1 (PLAN.md §17). Every unit now has `"level": "A1"` or `"A2"`, and all A1 units come first.
+
+| Source | URL | What it informed | Date checked |
+|---|---|---|---|
+| Council of Europe, CEFR global scale (Table 1, CEFR 3.3) | https://www.coe.int/en/web/common-european-framework-reference-languages/table-1-cefr-3.3-common-reference-levels-global-scale | The A1 can-do wording: familiar everyday expressions for concrete needs, introducing yourself, simple questions about where you live, people you know and things you have. Each unit's goals were rewritten as short A1 can-do statements in that style. | 2026-11-24 |
+| Council of Europe, CEFR descriptors search | https://www.coe.int/en/web/common-european-framework-reference-languages/cefr-descriptors-search | A1 vs A2 boundary for spoken interaction (A1: simple questions and answers on very familiar topics, slow and with help; A2: routine exchanges, plans, comparisons, reasons). | 2026-11-24 |
+| NIKL 국제 통용 한국어 표준 교육과정 overview (새국어생활 2018, 28_0201) and the 1급/2급 grammar inventory (listed above) | https://www.korean.go.kr/nkview/nklife/2018_2/28_0201.pdf | 1급 ≈ A1, 2급 ≈ A2. 1급 grammar (이에요, 은/는, 있어요, -아요, 을/를, 에/에서, past, -고 싶다, -(으)ㄹ 거예요, 안/못, -고, -아서, -(으)세요, -아/어 주세요) maps to u01–u21; speech-level choice (반말), -(으)니까, -기 전에, -아/어 보다, -(으)면 and -(으)ㄹ게요 sit at 2급 or later, so u22–u26 are A2. | 2026-11-24 |
+| 세종한국어 1 (King Sejong Institute level 1, listed above) | http://www.sejongbarcelona.cat/wp-content/uploads/2018/09/Sejong-1-Trabajo-PDF.pdf | Level-1 topics (greetings, self-introduction, things, numbers and prices, family, places, daily life, time, food, transport, shopping) as a cross-check that u01–u21 cover A1 without extra topics. | 2026-11-24 |
+| TOPIK I beginner vocabulary lists and KRDict 초급 grades (listed above) | https://www.topikguide.com/topik-beginner-level-vocabulary-list-with-meanings/ | All 334 A1 words are 초급 everyday words; no words were added. Understanding each word fully matters more than coverage. | 2026-11-24 |
+
+What changed:
+- **A1 = u01–u21** (334 words), **A2 = u22–u26** (72 words: 반말, -고 있어요, -아/어야 돼요, -지만, comparisons, -(으)니까, before/after, -아/어 봤어요, -(으)면, -(으)ㄹ게요).
+- **Negation.** 안 (안 가요) is the main negation, taught in u11 because it is the most common in speech. -지 않아요 is new grammar point `g074` in u24 (A2), marked `recognition_first: true`: a more formal and written alternative, recognised before it is produced.
+- **Vocab control.** `npm run validate:data` now checks that every Korean word in a unit's title, goals and speaking goals, in a grammar example or common-mistake answer, and in a word example is a word of that unit or an earlier one (u01 is the Duolingo start point), a Korean word of a grammar point already taught, or a listed name. Examples that broke this were rewritten, and 몇 moved from u05 to u06, where 몇 + counter is taught.
 
 ## Still to do
 - Use the KRDict Open API (needs a free key) to check every gloss and store the official word grade per entry.

@@ -405,24 +405,32 @@ describe('speaking and practice requirements', () => {
 });
 
 describe('new words: coverage boundaries and targets', () => {
-  it('passes with exactly 3 exercises, 3 types, 2 skills', () => {
-    // w0013: e05 new_word (reading), e10 tile_build (reading), e14 speak_respond (speaking).
-    expect(errorsOf((l) => keepRefOnly(l, 'word:w0013', ['e05', 'e10', 'e14']))).toEqual([]);
+  it('passes with exactly 4 exercises, 3 types, 2 skills', () => {
+    // w0013: e05 new_word (reading), e10 tile_build (reading), e11 match_pairs (reading), e14 speak_respond (speaking).
+    expect(errorsOf((l) => keepRefOnly(l, 'word:w0013', ['e05', 'e10', 'e11', 'e14']))).toEqual([]);
   });
 
-  it('fails with 3 exercises but only 2 types', () => {
+  it('fails with 3 exercises even when they cover 3 types and 2 skills', () => {
+    expect(errorsOf((l) => keepRefOnly(l, 'word:w0013', ['e05', 'e10', 'e14']))).toEqual([
+      expect.stringMatching(/new word w0013: used in 3 exercises, 3 types, 2 skills \(need ≥4 exercises/),
+    ]);
+  });
+
+  it('fails with 4 exercises but only 2 types', () => {
     const errors = errorsOf((l) => {
-      keepRefOnly(l, 'word:w0013', ['e05', 'e10', 'e14']);
-      ex(l, 'e14').refs = ex(l, 'e14').refs.filter((r) => r !== 'word:w0013');
+      keepRefOnly(l, 'word:w0013', ['e05', 'e10']);
       ex(l, 'e09').refs.push('word:w0013');
+      ex(l, 'e04').refs.push('word:w0013');
     });
-    expect(errors).toEqual([expect.stringMatching(/new word w0013: used in 3 exercises, 2 types, 1 skills/)]);
+    expect(errors).toEqual([expect.stringMatching(/new word w0013: used in 4 exercises, 2 types, 1 skills/)]);
   });
 
   it('fails with 3 types but only 1 skill', () => {
-    expect(errorsOf((l) => keepRefOnly(l, 'word:w0013', ['e05', 'e10', 'e11']))).toEqual([
-      expect.stringMatching(/new word w0013: used in 3 exercises, 3 types, 1 skills/),
-    ]);
+    const errors = errorsOf((l) => {
+      keepRefOnly(l, 'word:w0013', ['e05', 'e10', 'e11']);
+      ex(l, 'e09').refs.push('word:w0013');
+    });
+    expect(errors).toEqual([expect.stringMatching(/new word w0013: used in 4 exercises, 3 types, 1 skills/)]);
   });
 
   it('fails with 2 exercises even when they cover 2 types and 2 skills', () => {

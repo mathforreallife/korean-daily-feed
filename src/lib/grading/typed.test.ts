@@ -8,6 +8,10 @@ describe('gradeTyped', () => {
       spacingOnly: false,
       matched: '저는 학생이에요.',
       note: null,
+      almost: false,
+      closest: null,
+      diff: [],
+      slips: 0,
     });
   });
 
@@ -29,6 +33,10 @@ describe('gradeTyped', () => {
       spacingOnly: true,
       matched: '저는 학생이에요.',
       note: 'Correct! Watch the spacing: 저는 학생이에요.',
+      almost: false,
+      closest: null,
+      diff: [],
+      slips: 0,
     });
     expect(gradeTyped('저 는 학생 이에요', ['저는 학생이에요']).note).toBe(
       'Correct! Watch the spacing: 저는 학생이에요.',
@@ -50,6 +58,10 @@ describe('gradeTyped', () => {
       spacingOnly: false,
       matched: null,
       note: null,
+      almost: false,
+      closest: null,
+      diff: [],
+      slips: 0,
     });
     expect(gradeTyped('학생이에요', ['저는 학생이에요.']).correct).toBe(false);
   });

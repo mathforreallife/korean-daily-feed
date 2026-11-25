@@ -248,4 +248,34 @@ These come from the learner's feedback after playing the demo lesson. They overr
 - **Animations.** Transitions between exercises, feedback for right and wrong answers, tile movement and a celebration at the end. All are turned off under `prefers-reduced-motion`.
 - **PC keyboard** (step 7, built now): an on-screen 2-beolsik keyboard under Korean text fields on devices with a mouse and no touch, plus mapping of the physical keyboard.
 - **Romanization.** None at all, and no toggle (CLAUDE.md wins over §3).
-- **New words on in-between days.** 2 (best guess; confirm with the learner).
+- **New words on in-between days.** 2 (confirmed by the learner on 2026-11-24).
+
+## 17. Changes after the second demo (2026-11-24)
+From the learner's feedback on the second demo. These override earlier sections where they differ.
+- **Goal for now: A1.** The course aims at CEFR A1 (about TOPIK I level 1) first. Each unit lists A1 can-do goals. Anything beyond A1 is marked `"level": "A2"` and comes after the A1 units. Understanding every word fully matters more than covering many words.
+- **No unknown words in sentences (vocab control).** Every Korean word in a lesson must be either a word the learner has already met (a word from an earlier unit, from the Duolingo start point, or from the learner's progress) or one of today's new words. Proper names are listed in `lesson.names`. Grammar endings and particles are fine once their grammar point has been taught. `npm run validate:lesson` errors on any other word. In the nightly run, `gen:context` passes the exact known-word list (`--known`). Each new word is used in at least 4 exercises, so it is fully understood before the lesson ends.
+- **Mark a word you don't know.** A highlighter button (quick access, next to Help) turns on word marking. In that mode every Korean word on screen can be tapped. Tapping shows its meaning, a play button and "Save to practise". Saved words go into My words (`source: 'lesson'`), get a `practise_more` flag when they are in the word bank, and come back in the end-of-lesson review and in the next lessons. Tapping a saved word again removes it.
+- **Skip speaking or listening for now** (like Duolingo).
+  - Speaking exercises show "Can't speak now" and listening exercises show "Can't listen now". Tapping it skips the exercise with no penalty and pauses that kind for 1 hour on this device.
+  - Settings shows any pause with a Resume button, and the lesson start screen has the same two switches.
+  - A dialogue still asks for the reply but skips saying it.
+  - Skips are sent as notes (`kind: 'skipped'`), so the next lesson can make up the speaking or listening.
+- **Every flag can be undone.** Tapping a pressed flag ("Challenging", "Practise more next time", "Too easy", "Already know") or "I don't need this word" clears it and restores the item exactly as it was before.
+- **Typing: small mistakes are half right.** If a typed answer is wrong only by small slips, it counts as half right. Small slips are:
+  - look-alike vowels (ㅓ/ㅕ, ㅗ/ㅛ, ㅜ/ㅠ, ㅏ/ㅑ, ㅐ/ㅔ, ㅒ/ㅖ)
+  - plain/tense/aspirated consonants
+  - a missing or extra final consonant
+  - one extra, missing or swapped letter
+  - at most 2 slips, and at most 1 for every 4 syllables
+
+  The app shows the correct answer with the wrong letters highlighted and says "Almost! Fix the small mistake and try again". The learner retypes until it is right; after 3 tries the answer is shown. The attempt is stored with `partial: true`. For the scheduler, half right works like a helped answer: the box stays and the word is due tomorrow.
+- **Snappier buttons.** Every button gives instant feedback:
+  - a press-down squish and a springy release
+  - a ripple from the tap point
+  - a pop when something is selected
+  - stronger right and wrong effects
+
+  There are optional short sound effects (synthesised, no files). Settings has a "Sound effects" switch, on by default. All motion is off under `prefers-reduced-motion`.
+- **One Help button.** Translate-type no longer has its own "Show hint"; the hint is Help's first step.
+- **Negation:** 안 (안 가요) is taught first, because it is the most common in speech; -지 않아요 comes later as a formal and written alternative.
+- **Korean names stay in Hangul**, even in English lines ("My name is 지수"), because there is no romanization.

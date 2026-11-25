@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ListenRepeatChainExercise } from '../../lib/lesson/types.ts';
 import { speak, stopSpeaking, unlockAudio } from '../../lib/audio/speak.ts';
 import { DEFAULT_INSTRUCTIONS, type ExerciseProps } from '../contract.ts';
+import { KoText } from '../words/KoText.tsx';
 import { createChainRunner, DEFAULT_PAUSE_SECONDS, type ChainPhase, type ChainPosition, type ChainRunner } from './chainRunner.ts';
 import './ListenRepeatChain.css';
 
@@ -126,9 +127,7 @@ export function ListenRepeatChain({ exercise, onAnswer, answered }: ExerciseProp
           const cls = `lrc-step${isCurrent ? ' current' : ''}${isPast ? ' past' : ''}`;
           return (
             <li key={i} className={cls} aria-current={isCurrent ? 'step' : undefined}>
-              <span className="ko-sentence" lang="ko">
-                {step.ko}
-              </span>
+              <KoText text={step.ko} className="ko-sentence" />
               <span className="en-gloss">{step.en}</span>
               {isCurrent && current.phase === 'repeat' && status === 'running' && (
                 <span

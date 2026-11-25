@@ -107,8 +107,8 @@
           "audio_ko": "학생이에요.",
           "options": [
             { "en": "I'm a student.", "ko": "학생이에요." },
-            { "en": "It's a school.", "ko": "학교예요." },
-            { "en": "It's a private academy.", "ko": "학원이에요." }
+            { "en": "I'm a teacher.", "ko": "선생님이에요." },
+            { "en": "You're a student.", "ko": "학생이세요." }
           ],
           "answer": 0
         },
@@ -212,7 +212,7 @@
           "hands_free": false,
           "prompt_ko": "선생님이에요?",
           "prompt_en": "Are you a teacher? Say no, you are an office worker.",
-          "expected_ko": ["아니요, 회사원이에요.", "아니요, 저는 회사원이에요.", "아뇨, 회사원이에요.", "아뇨, 저는 회사원이에요."],
+          "expected_ko": ["아니요, 회사원이에요.", "아니요, 저는 회사원이에요."],
           "model_answer_ko": "아니요, 저는 회사원이에요."
         },
         {

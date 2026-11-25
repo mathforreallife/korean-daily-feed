@@ -14,6 +14,11 @@ export interface ExerciseResult {
   /** True when the learner used Help (a hint or the answer) on this exercise. */
   helped?: boolean;
   /**
+   * Half right (PLAN §17): a typed answer that was only right after fixing
+   * small slips. Stored on the attempt; the scheduler treats it like helped.
+   */
+  partial?: boolean;
+  /**
    * The specific refs that were missed inside the exercise (e.g. the one pair
    * matched wrongly, the dialogue turn answered wrongly). Empty/undefined = the
    * whole exercise's refs when wrong.

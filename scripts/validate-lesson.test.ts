@@ -44,7 +44,7 @@ describe('loadBanks', () => {
   it('skips missing banks and reports them', () => {
     const { ctx, missing } = loadBanks(path.join(tmp, 'nothing-here'));
     expect(ctx).toEqual({});
-    expect(missing).toEqual(['words.json', 'grammar.json', 'hangul.json']);
+    expect(missing).toEqual(['words.json', 'grammar.json', 'hangul.json', 'curriculum.json']);
   });
 
   it('builds word, grammar and jamo lookups', () => {
@@ -52,7 +52,8 @@ describe('loadBanks', () => {
     writeFileSync(path.join(dir, 'words.json'), JSON.stringify({ version: 1, words: [{ id: 'w0050', hangul: '학생', english: 'student' }] }));
     writeFileSync(path.join(dir, 'grammar.json'), JSON.stringify({ version: 1, grammar: [{ id: 'g003' }] }));
     const { ctx, missing } = loadBanks(dir);
-    expect(missing).toEqual(['hangul.json']);
+    expect(missing).toEqual(['hangul.json', 'curriculum.json']);
+    expect(ctx.vocab).toBeUndefined();
     expect(ctx.words?.get('w0050')).toEqual({ hangul: '학생', english: 'student' });
     expect(ctx.grammarIds).toEqual(new Set(['g003']));
     expect(ctx.jamoIds).toBeUndefined();

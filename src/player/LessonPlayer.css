@@ -296,7 +296,8 @@
   background: color-mix(in srgb, var(--accent) 12%, var(--bg));
   color: var(--text);
   font-weight: 600;
-  cursor: default;
+  /* Tapping a pressed flag clears it (PLAN §17). */
+  cursor: pointer;
 }
 
 /* Feedback bar: sticks to the bottom of the screen, above the safe area. */
@@ -499,4 +500,177 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+/* ---------- PLAN §17 ---------- */
+
+/* Marker + Help, side by side in the exercise header. */
+.lesson-head-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.feedback-icon {
+  display: inline-flex;
+  flex: none;
+}
+
+/* "Can't speak now" / "Can't listen now": quiet text buttons, like Duolingo. */
+.skip-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 16px;
+}
+
+.skip-button {
+  min-height: var(--tap);
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.skip-button:active {
+  background: var(--surface);
+}
+
+.skip-button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* A short message near the top ("Undone", "Speaking exercises are off for 1 hour."). */
+/* Below the header row, so the Close button and the progress bar stay visible;
+   taps go through the message to what is under it (only its action catches them). */
+.player-toast-slot {
+  position: fixed;
+  top: calc(64px + env(safe-area-inset-top));
+  left: 16px;
+  right: 16px;
+  z-index: 40;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.player-toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 480px;
+  padding: 8px 8px 8px 16px;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 700;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.2);
+  pointer-events: none;
+}
+
+.player-toast > span {
+  padding: 6px 0;
+}
+
+.player-toast-action {
+  pointer-events: auto;
+  min-height: var(--tap);
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg) 20%, transparent);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.player-toast-action:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* Lesson start: speaking and listening switches. */
+.pause-switches {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pause-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.pause-switch:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.pause-switch-label {
+  display: flex;
+  flex-direction: column;
+}
+
+.pause-switch-until {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.pause-switch-track {
+  position: relative;
+  flex: none;
+  width: 48px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--border);
+}
+
+.pause-switch-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--bg);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+}
+
+.pause-switch.on .pause-switch-track {
+  background: var(--good);
+}
+
+.pause-switch.on .pause-switch-thumb {
+  transform: translateX(20px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pause-switch-thumb {
+    transition: transform var(--motion-fast) var(--ease-out);
+  }
+}
+
+.lesson-summary-saved-note {
+  margin: 0;
 }

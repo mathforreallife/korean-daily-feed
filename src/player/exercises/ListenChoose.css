@@ -37,3 +37,13 @@
   color: var(--muted);
   word-break: keep-all;
 }
+
+/* The Korean that was heard, shown once answered (its words can be marked). */
+.listen-choose-heard {
+  margin: 0;
+}
+
+.listen-choose-heard-label {
+  color: var(--muted);
+  font-weight: 700;
+}

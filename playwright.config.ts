@@ -9,7 +9,10 @@ export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 1 : 0,
+  // One retry everywhere: headless WebKit on Windows sometimes stalls its frame
+  // clock under full parallel load, so an "element is stable" wait never ends.
+  // A test that needs the retry is still reported as "flaky", not hidden.
+  retries: 1,
   reporter: process.env.CI ? 'github' : 'list',
   use: {
     baseURL: `http://localhost:${PORT}/`,

@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { ListenChooseExercise } from '../../lib/lesson/types.ts';
 import { speak, stopSpeaking } from '../../lib/audio/speak.ts';
+import { playSfx } from '../../lib/audio/sfx.ts';
 import { DEFAULT_INSTRUCTIONS, type ExerciseProps } from '../contract.ts';
+import { KoText } from '../words/KoText.tsx';
+import { ChoiceOption } from './ChoiceOption.tsx';
 import { seededOrder } from './seededShuffle.ts';
 import './ListenChoose.css';
 
@@ -87,27 +90,35 @@ export function ListenChoose({ exercise, onAnswer, answered, result }: ExerciseP
             state = ' selected';
           }
           return (
-            <button
+            <ChoiceOption
               key={i}
-              type="button"
-              role="radio"
-              aria-checked={i === (answered ? chosen : selected)}
+              checked={i === (answered ? chosen : selected)}
               className={`choice${state}`}
               disabled={answered}
-              onClick={() => setSelected(i)}
+              onSelect={() => {
+                playSfx('select');
+                setSelected(i);
+              }}
             >
               <span className="listen-choose-option">
                 <span>{option.en}</span>
                 {answered && (i === answer || i === chosen) && (
-                  <span className="listen-choose-ko" lang="ko">
-                    {option.ko}
-                  </span>
+                  <KoText text={option.ko} className="listen-choose-ko" />
                 )}
               </span>
-            </button>
+            </ChoiceOption>
           );
         })}
       </div>
+
+      {/* The Korean is only shown once answered, so it never gives the answer away.
+          Outside the option buttons, so its words can be marked (PLAN §17). */}
+      {answered && (
+        <p className="listen-choose-heard">
+          <span className="listen-choose-heard-label">You heard: </span>
+          <KoText text={audio_ko} className="ko-sentence" />
+        </p>
+      )}
 
       {!answered && (
         <div className="action-bar">

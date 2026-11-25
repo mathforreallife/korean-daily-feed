@@ -5,6 +5,8 @@ export interface LessonSummaryProps {
   title: string;
   stats: QueueStats;
   newWords: { ko: string; en: string }[];
+  /** Words marked "Save to practise" in this lesson (PLAN §17); en is null when not in the word bank. */
+  savedWords?: { ko: string; en: string | null }[];
   /** Milliseconds from Start to the last Continue. */
   timeMs: number;
   onDone: () => void;
@@ -19,7 +21,7 @@ function formatDuration(ms: number): string {
 }
 
 /** The end-of-lesson screen. */
-export function LessonSummary({ title, stats, newWords, timeMs, onDone }: LessonSummaryProps) {
+export function LessonSummary({ title, stats, newWords, savedWords = [], timeMs, onDone }: LessonSummaryProps) {
   return (
     <section className="screen lesson-summary" aria-labelledby="lesson-summary-title">
       <h1 id="lesson-summary-title" tabIndex={-1}>
@@ -54,6 +56,23 @@ export function LessonSummary({ title, stats, newWords, timeMs, onDone }: Lesson
                   {w.ko}
                 </span>
                 <span className="muted">{w.en}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      {savedWords.length > 0 && (
+        <>
+          <h2 className="lesson-summary-heading">Words you saved</h2>
+          <p className="muted lesson-summary-saved-note">They’re in My words and come back in your next lessons.</p>
+          <ul className="lesson-summary-words lesson-summary-saved">
+            {savedWords.map((w) => (
+              <li key={w.ko}>
+                <span lang="ko" className="ko lesson-summary-ko">
+                  {w.ko}
+                </span>
+                <span className="muted">{w.en ?? 'Not in the word bank yet'}</span>
               </li>
             ))}
           </ul>

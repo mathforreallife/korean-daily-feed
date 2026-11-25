@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import {
   canSpeak,
@@ -12,12 +12,17 @@ import {
 } from '../lib/audio/speak';
 import {
   DEFAULT_SPEECH_MODEL,
+  formatPauseTime,
   getVoicePreferences,
   MAX_SPEECH_RATE,
   MIN_SPEECH_RATE,
+  usePauses,
   useSettings,
   type AppSettings,
+  type PauseKind,
 } from '../lib/settings';
+import { playSfx, sfxSupported, unlockSfx, type SfxName } from '../lib/audio/sfx';
+import { replayClass } from '../lib/ui';
 import './SettingsScreen.css';
 
 const QUALITY_LABEL: Record<VoiceQuality, string> = {
@@ -28,7 +33,7 @@ const QUALITY_LABEL: Record<VoiceQuality, string> = {
 
 const NEW_WORD_CHOICES: readonly (number | null)[] = [null, 0, 1, 2, 3];
 
-/** Settings: voice, speech recognition, typing, lessons and account (PLAN §8, §16). */
+/** Settings: voice, sounds, speech recognition, pauses, typing, lessons and account (PLAN §8, §16, §17). */
 export function SettingsScreen({ email }: { email: string | undefined }) {
   const { settings, update } = useSettings();
 
@@ -36,7 +41,9 @@ export function SettingsScreen({ email }: { email: string | undefined }) {
     <section className="screen settings">
       <h1>Settings</h1>
       <VoiceSection settings={settings} update={update} />
+      <SoundSection settings={settings} update={update} />
       <SpeechSection settings={settings} update={update} />
+      <PausesSection />
       <TypingSection settings={settings} update={update} />
       <LessonsSection settings={settings} update={update} />
       <AccountSection email={email} />
@@ -183,6 +190,65 @@ function VoiceSection({ settings, update }: SectionProps) {
   );
 }
 
+// ── Sound effects ────────────────────────────────────────────────────────────
+
+const SFX_PREVIEW: readonly { name: SfxName; label: string }[] = [
+  { name: 'correct', label: 'Right answer' },
+  { name: 'almost', label: 'Almost' },
+  { name: 'wrong', label: 'Wrong answer' },
+  { name: 'complete', label: 'Lesson done' },
+];
+
+function SoundSection({ settings, update }: SectionProps) {
+  const supported = sfxSupported();
+  const [next, setNext] = useState(0);
+  const [played, setPlayed] = useState<string | null>(null);
+
+  function play() {
+    const item = SFX_PREVIEW[next % SFX_PREVIEW.length];
+    if (!item) return;
+    unlockSfx(); // a tap, so audio may start
+    playSfx(item.name);
+    setPlayed(item.label);
+    setNext((n) => (n + 1) % SFX_PREVIEW.length);
+  }
+
+  return (
+    <section className="settings-section" aria-labelledby="settings-sounds">
+      <h2 id="settings-sounds">Sounds</h2>
+      <Toggle
+        label="Sound effects"
+        hint="Short sounds for taps and for right, almost and wrong answers. The Korean voice is not affected."
+        checked={settings.soundEffects}
+        onChange={(v) => {
+          update({ soundEffects: v });
+          if (v) {
+            unlockSfx();
+            playSfx('pop');
+          }
+        }}
+      />
+      {supported ? (
+        <div className="settings-preview">
+          <button className="button" type="button" onClick={play} disabled={!settings.soundEffects}>
+            <SpeakerIcon />
+            Play
+          </button>
+          <span className="muted" role="status">
+            {!settings.soundEffects
+              ? 'Sound effects are off.'
+              : played
+                ? `Played: ${played}`
+                : 'Each tap plays the next sound.'}
+          </span>
+        </div>
+      ) : (
+        <p className="muted settings-note">This browser can’t play sound effects.</p>
+      )}
+    </section>
+  );
+}
+
 // ── Speech recognition ───────────────────────────────────────────────────────
 
 function SpeechSection({ settings, update }: SectionProps) {
@@ -314,6 +380,51 @@ function SpeechSection({ settings, update }: SectionProps) {
   );
 }
 
+// ── Speaking and listening pauses (this device only) ─────────────────────────
+
+const PAUSE_LABEL: Record<PauseKind, string> = {
+  speaking: 'Speaking exercises',
+  listening: 'Listening exercises',
+};
+
+function PausesSection() {
+  const pauses = usePauses();
+  return (
+    <section className="settings-section" aria-labelledby="settings-pauses">
+      <h2 id="settings-pauses">Speaking and listening</h2>
+      <p className="muted settings-note">
+        Can’t speak or listen right now? Pause those exercises on this device. They come back by themselves after an
+        hour, and the next lessons make up for them.
+      </p>
+      {(['speaking', 'listening'] as const).map((kind) => {
+        const until = pauses[kind];
+        return (
+          <div key={kind} className={`settings-pause${until ? ' paused' : ''}`}>
+            <span className="settings-pause-text" role="status">
+              {until ? (
+                <>
+                  {PAUSE_LABEL[kind]} paused until <strong>{formatPauseTime(until)}</strong>
+                </>
+              ) : (
+                <>{PAUSE_LABEL[kind]} are on</>
+              )}
+            </span>
+            {until ? (
+              <button className="button primary" type="button" onClick={() => pauses.resume(kind)}>
+                Resume
+              </button>
+            ) : (
+              <button className="button" type="button" onClick={() => pauses.pause(kind)}>
+                Pause for 1 hour
+              </button>
+            )}
+          </div>
+        );
+      })}
+    </section>
+  );
+}
+
 // ── Typing ───────────────────────────────────────────────────────────────────
 
 function TypingSection({ settings, update }: SectionProps) {
@@ -348,6 +459,7 @@ function Toggle({
   onChange(v: boolean): void;
 }) {
   const hintId = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
   return (
     <label className="settings-toggle">
       <span className="settings-toggle-text">
@@ -360,9 +472,15 @@ function Toggle({
         type="checkbox"
         role="switch"
         className="settings-switch"
+        ref={inputRef}
         checked={checked}
         aria-describedby={hintId}
-        onChange={(e) => onChange(e.target.checked)}
+        onChange={(e) => {
+          const on = e.target.checked;
+          if (on) replayClass(inputRef.current, 'burst', 700);
+          playSfx(on ? 'pop' : 'tap');
+          onChange(on);
+        }}
       />
     </label>
   );
@@ -389,7 +507,11 @@ function LessonsSection({ settings, update }: SectionProps) {
               type="button"
               className="settings-segment"
               aria-pressed={settings.newWordTarget === n}
-              onClick={() => update({ newWordTarget: n })}
+              onClick={(e) => {
+                replayClass(e.currentTarget, 'pop', 400);
+                playSfx('select');
+                update({ newWordTarget: n });
+              }}
             >
               {n === null ? 'Auto' : n}
             </button>

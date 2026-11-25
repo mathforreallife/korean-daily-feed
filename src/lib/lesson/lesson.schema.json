@@ -76,6 +76,16 @@
         "$ref": "#/$defs/newWordId"
       }
     },
+    "names": {
+      "description": "Proper names used in the lesson, in Hangul (지수, 민준). Vocab control accepts them as known words.",
+      "type": "array",
+      "maxItems": 10,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[가-힣]{1,6}$"
+      }
+    },
     "review_refs": {
       "type": "array",
       "uniqueItems": true,

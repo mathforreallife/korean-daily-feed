@@ -25,7 +25,10 @@ export interface MoreSheetProps {
   only?: boolean;
   /** Refs already marked "I don't need this word" in this lesson. */
   notNeeded: readonly string[];
-  /** The learner doesn't need this word: the player flags it and skips it. */
+  /**
+   * "I don't need this word" toggles: the player flags the word and skips it,
+   * or, when it is already marked, undoes that (PLAN §17).
+   */
   onNotNeeded: (ref: string, ko: string | null) => void;
   onClose: () => void;
 }
@@ -282,7 +285,9 @@ function NotNeededView({ exercise, bank, notNeeded, onNotNeeded }: NotNeededView
   const anyDone = refs.some((r) => notNeeded.includes(r.ref));
   return (
     <div className="more-not-needed">
-      <p className="more-muted">Choose the word you don’t need. It’s skipped for the rest of this lesson.</p>
+      <p className="more-muted">
+        Choose the word you don’t need. It’s skipped for the rest of this lesson. Tap it again to undo.
+      </p>
       <ul className="more-menu">
         {refs.map((r) => {
           const done = notNeeded.includes(r.ref);
@@ -290,18 +295,15 @@ function NotNeededView({ exercise, bank, notNeeded, onNotNeeded }: NotNeededView
             <li key={r.ref}>
               <button
                 type="button"
-                className={done ? 'more-menu-item pressed' : 'more-menu-item'}
+                className={done ? 'more-menu-item pressed pop' : 'more-menu-item'}
                 aria-pressed={done}
-                aria-disabled={done}
-                onClick={() => {
-                  if (!done) onNotNeeded(r.ref, r.ko);
-                }}
+                onClick={() => onNotNeeded(r.ref, r.ko)}
               >
                 <span className="more-word-choice">
                   {r.ko ? <span lang="ko">{r.ko}</span> : <span>One of my words</span>}
                   {r.en && <span className="more-muted">{r.en}</span>}
                 </span>
-                {done && <span className="more-done">Skipped</span>}
+                {done && <span className="more-done">Skipped — tap to undo</span>}
               </button>
             </li>
           );

@@ -55,9 +55,9 @@
       "politeness_notes": "이에요/예요 is the everyday polite form for strangers, colleagues and staff. Formal way: N입니다 (학생입니다, 의사입니다), used in news, presentations and formal self-introductions; the question is N입니까?",
       "common_mistakes": [
         {
-          "wrong": "학생예요",
-          "right": "학생이에요",
-          "why": "학생 ends in the consonant ㅇ, so it takes 이에요."
+          "wrong": "선생님예요",
+          "right": "선생님이에요",
+          "why": "선생님 ends in the consonant ㅁ, so it takes 이에요."
         },
         {
           "wrong": "의사이에요",
@@ -65,8 +65,8 @@
           "why": "의사 ends in a vowel, so it takes 예요."
         },
         {
-          "wrong": "학생이예요",
-          "right": "학생이에요",
+          "wrong": "선생님이예요",
+          "right": "선생님이에요",
           "why": "A common spelling mix-up. The ending is 이에요 or 예요, never 이예요."
         },
         {
@@ -94,8 +94,8 @@
       "politeness_notes": "저/제 are humble and correct in both polite and formal speech. Formal way: 저는 회사원입니다. 제 이름은 … 입니다. Casual (later): 나는 / 내.",
       "common_mistakes": [
         {
-          "wrong": "저 이름",
-          "right": "제 이름",
+          "wrong": "저 가방",
+          "right": "제 가방",
           "why": "Before a noun, 'my' is 제, not 저."
         },
         {
@@ -354,14 +354,14 @@
           "why": "Don't add 는 after 도 either; 도 alone is enough."
         },
         {
-          "wrong": "커피를도 마셔요.",
-          "right": "커피도 마셔요.",
-          "why": "도 also replaces the object marker 을/를 (later)."
+          "wrong": "커피를도 주세요.",
+          "right": "커피도 주세요.",
+          "why": "도 also replaces the object marker 을/를 (you will meet it later)."
         },
         {
-          "wrong": "주말도에 일해요.",
-          "right": "주말에도 일해요.",
-          "why": "With 에 or 에서, 도 comes after the particle (later)."
+          "wrong": "저는 학생이에요도.",
+          "right": "저도 학생이에요.",
+          "why": "도 goes right after the noun it adds ('me too'), not at the end of the sentence."
         }
       ]
     },
@@ -652,8 +652,8 @@
           "why": "살 ends in a consonant, so it takes 이에요."
         },
         {
-          "wrong": "뭐 명이에요?",
-          "right": "몇 명이에요?",
+          "wrong": "뭐 살이에요?",
+          "right": "몇 살이에요?",
           "why": "뭐 means 'what (thing)'. Questions about numbers use 몇."
         }
       ]
@@ -879,8 +879,8 @@
           "why": "하 + 어요 is always contracted to 해요."
         },
         {
-          "wrong": "엄마는 회사에서 일하아요.",
-          "right": "엄마는 회사에서 일해요.",
+          "wrong": "엄마는 지금 일하아요.",
+          "right": "엄마는 지금 일해요.",
           "why": "All 하다 verbs end in 해요."
         }
       ]
@@ -993,8 +993,8 @@
           "why": "어때요 is descriptive, so the noun takes no object marker."
         },
         {
-          "wrong": "한국 음식 어떻게요?",
-          "right": "한국 음식 어때요?",
+          "wrong": "김치 어떻게요?",
+          "right": "김치 어때요?",
           "why": "어떻게 means 'how (by what means)'; to ask for an opinion use 어때요."
         }
       ]
@@ -1023,8 +1023,8 @@
           "why": "Adjectives take -(으)ㄴ; -는 is only for 있다/없다 words."
         },
         {
-          "wrong": "맛있은 음식이에요.",
-          "right": "맛있는 음식이에요.",
+          "wrong": "맛있은 빵이에요.",
+          "right": "맛있는 빵이에요.",
           "why": "있다/없다 words take -는."
         },
         {
@@ -1058,8 +1058,8 @@
       "politeness_notes": "The particle is the same in every politeness level. Formal way: 우유를 마십니다.",
       "common_mistakes": [
         {
-          "wrong": "저는 책를 읽어요.",
-          "right": "저는 책을 읽어요.",
+          "wrong": "저는 책를 사요.",
+          "right": "저는 책을 사요.",
           "why": "책 ends in a consonant, so it takes 을."
         },
         {
@@ -1097,8 +1097,8 @@
           "why": "좋다 is an adjective and cannot take an object; use 좋아해요 with 을/를."
         },
         {
-          "wrong": "저는 과일이 좋아해요.",
-          "right": "저는 과일을 좋아해요.",
+          "wrong": "저는 우유가 좋아해요.",
+          "right": "저는 우유를 좋아해요.",
           "why": "좋아하다 is an action verb, so its object takes 을/를."
         },
         {
@@ -1139,7 +1139,7 @@
     {
       "id": "g032",
       "pattern": "안 + V / A (short negation): 안 먹어요, 안 비싸요, N 안 해요 (공부 안 해요)",
-      "meaning": "not, don't, doesn't: put 안 in front of the verb or adjective",
+      "meaning": "not, don't, doesn't: put 안 in front of the verb or adjective (the everyday way to say 'not' in speech)",
       "form_rules": [
         "Put 안 directly before the verb or adjective: 안 가요, 안 먹어요, 안 비싸요, 안 바빠요.",
         "Noun + 하다 action verbs: 안 goes between the noun and 해요: 공부 안 해요, 일 안 해요, 말 안 해요.",
@@ -1151,7 +1151,7 @@
         "ko": "저는 고기를 안 먹어요.",
         "en": "I don't eat meat."
       },
-      "politeness_notes": "Same 안 in every style. Casual (later): 안 먹어. Formal way: 안 먹습니다 (written: 먹지 않습니다).",
+      "politeness_notes": "Same 안 in every style, and the most common negation in speech. Casual (later): 안 먹어. The longer -지 않아요 (먹지 않아요) means the same; it is more formal or written and comes later in the course. Formal way: 안 먹습니다.",
       "common_mistakes": [
         {
           "wrong": "안 공부해요.",
@@ -1384,8 +1384,8 @@
           "why": "June drops the ㄱ: 유월."
         },
         {
-          "wrong": "제 생일은 십월이에요.",
-          "right": "제 생일은 시월이에요.",
+          "wrong": "지금은 십월이에요.",
+          "right": "지금은 시월이에요.",
           "why": "October drops the ㅂ: 시월."
         },
         {
@@ -1771,9 +1771,9 @@
           "why": "The ㅂ disappears completely and turns into 우."
         },
         {
-          "wrong": "옷을 입워요",
-          "right": "옷을 입어요",
-          "why": "입다 is a regular action verb. The ㅂ rule is for descriptive verbs like 덥다 and 춥다."
+          "wrong": "역이 가깝어요.",
+          "right": "역이 가까워요.",
+          "why": "가깝다 follows the same rule: the ㅂ turns into 우, so 가까 + 워요."
         }
       ]
     },
@@ -2671,9 +2671,9 @@
           "why": "가 + 아 contracts to 가, like 가요."
         },
         {
-          "wrong": "요가 하어 봤어요?",
-          "right": "요가 해 봤어요?",
-          "why": "하다 becomes 해."
+          "wrong": "운동 하어 봤어요?",
+          "right": "운동해 봤어요?",
+          "why": "하다 becomes 해, so 운동하다 → 운동해 봤어요."
         },
         {
           "wrong": "김치를 먹어 봐요.",
@@ -2762,6 +2762,48 @@
           "wrong": "제가 먹게요.",
           "right": "제가 먹을게요.",
           "why": "A consonant stem needs 을게요."
+        }
+      ]
+    },
+    {
+      "id": "g074",
+      "pattern": "V/A-지 않아요 (long negation; recognise first)",
+      "meaning": "not, don't: the longer, more formal or written way to say 안 + verb (가지 않아요 = 안 가요)",
+      "recognition_first": true,
+      "form_rules": [
+        "Add 지 않아요 to the verb or adjective stem: 가다 → 가지 않아요, 먹다 → 먹지 않아요, 비싸다 → 비싸지 않아요.",
+        "It means the same as 안: 가지 않아요 = 안 가요. In everyday speech, keep using 안.",
+        "No vowel or irregular change before 지: 춥지 않아요, 바쁘지 않아요, 듣지 않아요.",
+        "Past: 지 않았어요 (가지 않았어요 = 안 갔어요).",
+        "Noun + 하다 verbs: 공부하지 않아요 (= 공부 안 해요).",
+        "Nouns use N이/가 아니에요 instead: 학생이 아니에요.",
+        "Learn to recognise it first: you will see it in writing, signs, the news and formal speech."
+      ],
+      "example": {
+        "ko": "오늘은 날씨가 춥지 않아요.",
+        "en": "The weather isn't cold today."
+      },
+      "politeness_notes": "In speech, 안 가요 is more natural; 가지 않아요 sounds more careful or written. Casual: 가지 않아. Formal way: 가지 않습니다 (common in writing and announcements).",
+      "common_mistakes": [
+        {
+          "wrong": "가요지 않아요.",
+          "right": "가지 않아요.",
+          "why": "지 않아요 attaches to the stem (가), not to the 요 form."
+        },
+        {
+          "wrong": "추워지 않아요.",
+          "right": "춥지 않아요.",
+          "why": "The ㅂ rule does not apply before 지; attach 지 않아요 to the stem 춥."
+        },
+        {
+          "wrong": "먹지 않았요.",
+          "right": "먹지 않았어요.",
+          "why": "The past of 않아요 is 않았어요."
+        },
+        {
+          "wrong": "학생지 않아요.",
+          "right": "학생이 아니에요.",
+          "why": "Nouns do not take -지 않아요; use N이/가 아니에요."
         }
       ]
     }

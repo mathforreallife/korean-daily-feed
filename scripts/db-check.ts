@@ -57,6 +57,47 @@ try {
   for (const [name, rls] of byName) {
     if (!TABLES.includes(name) && !rls) bad(`extra table ${name} has RLS OFF`);
   }
+
+  // Columns and checks the app writes (later migrations).
+  const COLUMNS: [table: string, column: string][] = [
+    ['attempts', 'helped'],
+    ['attempts', 'missed_refs'],
+    ['attempts', 'detail'],
+    ['attempts', 'partial'],
+    ['my_words', 'lesson_id'],
+  ];
+  const cols = await db.query<{ table_name: string; column_name: string }>(
+    `select table_name, column_name from information_schema.columns where table_schema = 'public'`,
+  );
+  const hasCol = new Set(cols.rows.map((r) => `${r.table_name}.${r.column_name}`));
+  for (const [t, c] of COLUMNS) {
+    if (hasCol.has(`${t}.${c}`)) ok(`column ${t}.${c} exists`);
+    else bad(`column ${t}.${c} missing (run npm run db:migrate)`);
+  }
+  const CHECKS: [constraint: string, mustAllow: string[]][] = [
+    ['feedback_notes_kind_check', ['question', 'problem', 'not_needed', 'skipped', 'unknown_word', 'other']],
+    ['my_words_source_check', ['duolingo', 'busuu', 'lesson', 'other']],
+    ['item_progress_flag_check', ['known', 'too_easy', 'practise_more', 'challenging', 'not_needed']],
+  ];
+  const defs = await db.query<{ conname: string; def: string }>(
+    `select c.conname, pg_get_constraintdef(c.oid) as def from pg_constraint c
+     join pg_namespace n on n.oid = c.connamespace where n.nspname = 'public' and c.contype = 'c'`,
+  );
+  const defByName = new Map(defs.rows.map((r) => [r.conname, r.def]));
+  for (const [name, values] of CHECKS) {
+    const def = defByName.get(name);
+    const missing = values.filter((v) => !def?.includes(`'${v}'`));
+    if (def && missing.length === 0) ok(`${name} allows ${values.join(', ')}`);
+    else bad(`${name} ${def ? `does not allow ${missing.join(', ')}` : 'is missing'} (run npm run db:migrate)`);
+  }
+  const grants = await db.query<{ privilege_type: string }>(
+    `select privilege_type from information_schema.role_table_grants
+     where table_schema = 'public' and table_name = 'my_words' and grantee = 'authenticated'`,
+  );
+  const privs = new Set(grants.rows.map((r) => r.privilege_type));
+  const needed = ['SELECT', 'INSERT', 'DELETE'];
+  if (needed.every((p) => privs.has(p))) ok('signed-in learner can read, add and delete their own My words');
+  else bad(`authenticated lacks ${needed.filter((p) => !privs.has(p)).join(', ')} on my_words`);
 } finally {
   await db.end();
 }
@@ -77,6 +118,11 @@ for (const t of TABLES) {
   const { error } = await anon.from('settings').insert({ gemini_api_key: 'x' });
   if (isDenied(error)) ok("anonymous visitors can't write settings");
   else bad(`anonymous visitors are not blocked from writing settings${error ? ` (${error.message})` : ''}`);
+}
+{
+  const { error } = await anon.from('my_words').insert({ hangul: '네', source: 'lesson' });
+  if (isDenied(error)) ok("anonymous visitors can't add My words");
+  else bad(`anonymous visitors are not blocked from adding My words${error ? ` (${error.message})` : ''}`);
 }
 
 const settingsRes = await fetch(`${env.SUPABASE_URL}/auth/v1/settings`, {

@@ -6,6 +6,8 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { DialogueExercise, Exercise, Lesson } from '../src/lib/lesson/types.ts';
 import { refForNewWord, validateLesson } from '../src/lib/lesson/validate.ts';
+import { checkLessonVocab } from '../src/lib/vocab/control.ts';
+import { createWordIndex, matchWord, tokenizeKorean } from '../src/lib/vocab/index.ts';
 import { loadBanks, run } from './validate-lesson.ts';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -78,6 +80,52 @@ describe('example lesson', () => {
       if (kind === 'grammar') expect(grammarPool.has(id), ref).toBe(true);
     }
     for (const g of example.grammar_ids) expect(grammarPool.has(g), g).toBe(true);
+  });
+
+  it('uses no unknown words, and each new word in the Korean of at least 4 exercises (PLAN §17)', () => {
+    const { ctx } = loadBanks(dataDir);
+    const report = checkLessonVocab(example, ctx.vocab!);
+    expect(report.errors).toEqual([]);
+    for (const id of example.new_word_ids) expect(report.newWordUses[id]!.length, id).toBeGreaterThanOrEqual(4);
+    expect(example.names?.length).toBeGreaterThan(0);
+  });
+
+  it('has the korean-checker fixes of the second demo (regression)', () => {
+    const byId = new Map(exercises.map((e) => [e.id, e]));
+    // e06: no past-tense option the learner can't parse.
+    const e06 = byId.get('e06');
+    if (e06?.type !== 'listen_choose') throw new Error('e06 is not listen_choose');
+    expect(e06.options.map((o) => o.ko).join(' ')).not.toMatch(/였|었/);
+    // e13: 그래요 (w0040) is used in the dialogue, so it is tracked.
+    const e13 = byId.get('e13');
+    expect(e13?.refs).toContain('word:w0040');
+    expect(example.review_refs).toEqual(expect.arrayContaining(['word:w0040', 'word:w0017', 'word:w0032', 'word:w0003']));
+    // e14: the spoken answers without 가 are accepted, like e12.
+    const e14 = byId.get('e14');
+    if (e14?.type !== 'speak_respond') throw new Error('e14 is not speak_respond');
+    expect(e14.expected_ko).toEqual(expect.arrayContaining(['아니요, 의사 아니에요. 회사원이에요.', '아니요, 저는 의사 아니에요. 회사원이에요.']));
+    // Every bank word of every dialogue line (them and you) is tracked: in the dialogue's refs or the lesson's review_refs.
+    const { ctx } = loadBanks(dataDir);
+    const index = createWordIndex(ctx.vocab!.words);
+    const early = new Set(units.filter((u) => ['u01', 'u02', 'u03'].includes(u.id)).flatMap((u) => u.core_word_ids));
+    for (const e of exercises) {
+      if (e.type !== 'dialogue') continue;
+      for (const line of e.lines) {
+        for (const t of tokenizeKorean(line.ko).filter((x) => x.isWord)) {
+          const hit = matchWord(index, t.text);
+          // Only words of u01–u03 (아니에요 is grammar g008, not the late word 아니).
+          if (!hit || !early.has(hit.entry.id) || (example.names ?? []).includes(t.text)) continue;
+          expect([...e.refs, ...example.review_refs], `${e.id} ${t.text}`).toContain(`word:${hit.entry.id}`);
+        }
+      }
+    }
+  });
+
+  it('keeps every exercise type the e2e suites rely on', () => {
+    const types = new Set(exercises.map((e) => e.type));
+    for (const t of ['match_pairs', 'choose_form', 'speak_repeat', 'new_word', 'listen_choose', 'tile_build', 'translate_type', 'dialogue', 'speak_respond', 'listen_repeat_chain']) {
+      expect(types.has(t as Exercise['type']), t).toBe(true);
+    }
   });
 
   it('practises speaking in several ways', () => {

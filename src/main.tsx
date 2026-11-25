@@ -4,13 +4,23 @@ import { App } from './app/App';
 import { supabase } from './lib/supabase';
 import { flushOutbox, pullProgress, startSync } from './lib/sync/index.ts';
 import { startSettingsSync } from './lib/settings/index.ts';
+import { installPressFeedback } from './lib/ui/index.ts';
+import { installSfxUnlock } from './lib/audio/sfx.ts';
 import './styles/global.css';
+// The reusable feedback classes (.pop, .anim-correct, .burst...) on every screen.
+import './player/motion.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />
   </StrictMode>,
 );
+
+// Snappy buttons (PLAN §17): a squish, a springy release and a ripple on every
+// button, and Web Audio unlocked on the first tap (iOS needs a gesture) so the
+// sound effects can play.
+installPressFeedback();
+installSfxUnlock();
 
 // Offline-first sync: send queued writes now, when back online, when the app
 // comes back to the foreground and every minute.

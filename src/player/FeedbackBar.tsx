@@ -2,6 +2,7 @@ import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import type { Exercise } from '../lib/lesson/types.ts';
 import { correctAnswerParts, type ExerciseResult } from './contract.ts';
 import { LangText } from './LangText.tsx';
+import { KoText } from './words/KoText.tsx';
 
 const FORMAL_PREFIX = 'Formal way:';
 
@@ -19,6 +20,7 @@ export interface FeedbackBarProps {
 function titleFor(result: ExerciseResult): string {
   const level = result.detail?.help_level;
   if (result.helped && level === 2) return 'Answered with help';
+  if (result.correct && result.partial) return 'Right, after a small fix';
   if (result.correct) return result.helped ? 'Correct, with a hint' : 'Correct!';
   return 'Not quite';
 }
@@ -28,10 +30,7 @@ function FormalTip({ text }: { text: string }) {
   const rest = text.startsWith(FORMAL_PREFIX) ? text.slice(FORMAL_PREFIX.length).trim() : text;
   return (
     <p className="feedback-tip">
-      <strong>{FORMAL_PREFIX}</strong>{' '}
-      <span lang="ko" className="ko">
-        {rest}
-      </span>
+      <strong>{FORMAL_PREFIX}</strong> <KoText text={rest} className="ko" />
     </p>
   );
 }
@@ -69,8 +68,10 @@ export function FeedbackBar({ exercise, result, onContinue, flags, onMore }: Fee
     <div className={`feedback-bar ${state}`} role="status" aria-live="polite">
       <div className="feedback-inner">
         {state !== 'info' && (
-          <p className="feedback-title">
-            <FeedbackIcon correct={state === 'correct'} />
+          <p className={`feedback-title ${state === 'correct' ? 'anim-correct' : 'anim-wrong'}`}>
+            <span className={state === 'correct' ? 'feedback-icon burst' : 'feedback-icon'}>
+              <FeedbackIcon correct={state === 'correct'} />
+            </span>
             {titleFor(result)}
           </p>
         )}
@@ -78,7 +79,7 @@ export function FeedbackBar({ exercise, result, onContinue, flags, onMore }: Fee
           <p className="feedback-answer">
             <span className="feedback-label">Correct answer:</span>{' '}
             <span className="feedback-answer-text">
-              <LangText parts={correctAnswerParts(exercise)} />
+              <LangText parts={correctAnswerParts(exercise)} markable />
             </span>
           </p>
         )}

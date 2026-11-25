@@ -4,10 +4,16 @@
 // replayed. On the learner's turn they pick a reply among look-alikes (given
 // order), then Check: the turn shows right/wrong, the correct reply is spoken
 // and the next lines appear. Correct only if every turn was right first time.
+// PLAN §17: while speaking is paused the replies are still picked but the
+// "say it" step is left out; while listening is paused nothing is spoken.
 import { useEffect, useRef, useState } from 'react';
 import type { DialogueExercise, DialogueYourLine } from '../../lib/lesson/types.ts';
 import { speak, stopSpeaking } from '../../lib/audio/speak.ts';
+import { playSfx } from '../../lib/audio/sfx.ts';
+import { isPaused, usePauses } from '../../lib/settings/index.ts';
 import { DEFAULT_INSTRUCTIONS, type ExerciseProps } from '../contract.ts';
+import { KoText } from '../words/KoText.tsx';
+import { ChoiceOption } from './ChoiceOption.tsx';
 import { dialogueResult, yourTurns } from './dialogue.ts';
 import './Dialogue.css';
 
@@ -17,8 +23,9 @@ function wait(ms: number): Promise<void> {
   return new Promise((resolve) => window.setTimeout(resolve, ms));
 }
 
-/** Speaks a line, but never waits forever (iOS sometimes drops the end event). */
+/** Speaks a line, but never waits forever (iOS sometimes drops the end event). Silent while listening is paused. */
 function say(text: string): Promise<void> {
+  if (isPaused('listening')) return Promise.resolve();
   const cap = Math.min(8000, 1500 + text.length * 220);
   return Promise.race([speak(text), wait(cap)]);
 }
@@ -76,6 +83,7 @@ export function Dialogue({ exercise, onAnswer, answered }: ExerciseProps<Dialogu
   const reported = useRef(false);
   const endRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const speakingPaused = usePauses().speaking !== null;
 
   useEffect(() => {
     if (answeredAtMount) return;
@@ -88,19 +96,50 @@ export function Dialogue({ exercise, onAnswer, answered }: ExerciseProps<Dialogu
     };
   }, [lines, answeredAtMount]);
 
+  /** True while the chat box is scrolled to its newest line (it then stays pinned there). */
+  const pinned = useRef(true);
+
   // Keep the newest line in view, like a chat. While the player gives the chat a
   // fixed height, scroll inside it, never the page, so nothing around it moves.
+  // Without that layout (Help open, word marking on) the page is not scrolled as
+  // lines appear: moving it while the learner reads Help or taps words would
+  // move what is under their finger. Once answered, the page scrolls to the end
+  // so the last lines sit above the feedback bar.
   useEffect(() => {
     if (shown === 0) return;
     const behavior: ScrollBehavior = prefersReducedMotion() ? 'auto' : 'smooth';
     const box = scrollRef.current;
-    const boxScrolls = box !== null && getComputedStyle(box).overflowY === 'auto';
-    if (boxScrolls) {
+    if (box !== null && getComputedStyle(box).overflowY === 'auto') {
+      pinned.current = true;
       box.scrollTo?.({ top: box.scrollHeight, behavior });
       return;
     }
-    endRef.current?.scrollIntoView?.({ block: 'nearest', behavior });
+    if (answered) endRef.current?.scrollIntoView?.({ block: 'nearest', behavior });
   }, [shown, answered]);
+
+  // The chat box changes size (Help, the marking hint, the screen): stay on the
+  // newest line if the learner was there, so the replies and Check stay in view.
+  useEffect(() => {
+    const box = scrollRef.current;
+    if (box === null) return;
+    const onScroll = () => {
+      pinned.current = box.scrollHeight - box.scrollTop - box.clientHeight < 24;
+    };
+    box.addEventListener('scroll', onScroll, { passive: true });
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(() => {
+        if (pinned.current && getComputedStyle(box).overflowY === 'auto') box.scrollTop = box.scrollHeight;
+      });
+      observer.observe(box);
+      const list = box.querySelector('.dialogue-lines');
+      if (list) observer.observe(list);
+    }
+    return () => {
+      box.removeEventListener('scroll', onScroll);
+      observer?.disconnect();
+    };
+  }, []);
 
   const turns = yourTurns(exercise);
   /** The 'you' line waiting for an answer, if it is shown. */
@@ -118,6 +157,9 @@ export function Dialogue({ exercise, onAnswer, answered }: ExerciseProps<Dialogu
     if (!reported.current && turns.every((i) => next[i] !== undefined)) {
       reported.current = true;
       onAnswer(dialogueResult(exercise, next));
+    } else {
+      // The player plays the sound for the last turn (the whole dialogue's result).
+      playSfx(selected === line.answer ? 'correct' : 'wrong');
     }
   }
 
@@ -133,9 +175,7 @@ export function Dialogue({ exercise, onAnswer, answered }: ExerciseProps<Dialogu
             line.speaker === 'them' ? (
               <li key={i} className="dialogue-line them">
                 <div className="dialogue-bubble">
-                  <p className="dialogue-ko" lang="ko">
-                    {line.ko}
-                  </p>
+                  <KoText as="p" text={line.ko} className="dialogue-ko" />
                   <button
                     type="button"
                     className="dialogue-play"
@@ -155,7 +195,11 @@ export function Dialogue({ exercise, onAnswer, answered }: ExerciseProps<Dialogu
                 revealAll={answeredAtMount}
                 active={i === current && !answered}
                 selected={i === current ? selected : null}
-                onSelect={setSelected}
+                sayIt={!speakingPaused}
+                onSelect={(n) => {
+                  playSfx('select');
+                  setSelected(n);
+                }}
                 onCheck={check}
               />
             ),
@@ -175,29 +219,29 @@ interface YourTurnProps {
   revealAll: boolean;
   active: boolean;
   selected: number | null;
+  /** Show "Say it out loud." (false while speaking is paused). */
+  sayIt: boolean;
   onSelect: (i: number) => void;
   onCheck: () => void;
 }
 
-function YourTurn({ line, chosen, revealAll, active, selected, onSelect, onCheck }: YourTurnProps) {
+function YourTurn({ line, chosen, revealAll, active, selected, sayIt, onSelect, onCheck }: YourTurnProps) {
   if (chosen === null && !revealAll) {
     return (
       <li className="dialogue-line you pending">
         <p className="dialogue-turn-label">Your reply</p>
         <div className="choices dialogue-options" role="radiogroup" aria-label="Your reply">
           {line.options.map((option, i) => (
-            <button
+            <ChoiceOption
               key={i}
-              type="button"
-              role="radio"
-              aria-checked={i === selected}
+              checked={i === selected}
               className={i === selected ? 'choice selected' : 'choice'}
               lang="ko"
               disabled={!active}
-              onClick={() => onSelect(i)}
+              onSelect={() => onSelect(i)}
             >
-              {option}
-            </button>
+              <KoText text={option} bare />
+            </ChoiceOption>
           ))}
         </div>
         {active && (
@@ -223,9 +267,7 @@ function YourTurn({ line, chosen, revealAll, active, selected, onSelect, onCheck
         </p>
       )}
       <div className="dialogue-bubble">
-        <p className="dialogue-ko" lang="ko">
-          {line.ko}
-        </p>
+        <KoText as="p" text={line.ko} className="dialogue-ko" />
         <button
           type="button"
           className="dialogue-play"
@@ -236,7 +278,7 @@ function YourTurn({ line, chosen, revealAll, active, selected, onSelect, onCheck
         </button>
       </div>
       <p className="dialogue-en">{line.en}</p>
-      <p className="dialogue-say">Say it out loud.</p>
+      {sayIt && <p className="dialogue-say">Say it out loud.</p>}
     </li>
   );
 }

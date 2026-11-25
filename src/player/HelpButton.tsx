@@ -1,5 +1,6 @@
 // The Help button (PLAN §16): the first tap shows a hint, "Show answer" then
-// reveals the answer. The player records helped=true on the result, and an
+// reveals the answer. It is the only help: translate_type's own "Show hint"
+// became Help's first step (PLAN §17). The player records helped=true on the result, and an
 // answer given after "Show answer" counts as wrong-with-help.
 import { useEffect, useState } from 'react';
 import type { Exercise } from '../lib/lesson/types.ts';
@@ -77,13 +78,13 @@ export function HelpPanel({ exercise, level, onLevel, onExplain }: HelpPanelProp
     <div className="help-panel" role="region" aria-label="Help">
       {hint && (
         <p className="help-hint">
-          <LangText parts={hint.parts} />
+          <LangText parts={hint.parts} markable />
         </p>
       )}
       {answer && (
         <>
           <p className="help-answer">
-            <LangText parts={answer.parts} />
+            <LangText parts={answer.parts} markable />
           </p>
           <p className="help-note muted">With the answer shown, this counts as not known yet.</p>
         </>

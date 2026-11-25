@@ -80,6 +80,10 @@ describe('gradeTyped edge cases', () => {
       spacingOnly: false,
       matched: null,
       note: null,
+      almost: false,
+      closest: null,
+      diff: [],
+      slips: 0,
     });
   });
 
@@ -92,8 +96,9 @@ describe('gradeTyped edge cases', () => {
     expect(gradeTyped('가요요', accepted).correct).toBe(false);
   });
 
-  it('does not treat internal punctuation as optional', () => {
-    expect(gradeTyped('네 학생이에요', ['네, 학생이에요.']).correct).toBe(false);
+  it('accepts an answer that differs only in internal punctuation, with a note (PLAN §17)', () => {
+    const r = gradeTyped('네 학생이에요', ['네, 학생이에요.']);
+    expect(r).toMatchObject({ correct: true, spacingOnly: false, almost: false, note: 'Correct! Watch the punctuation: 네, 학생이에요.' });
   });
 
   it('accepts a spacing-only difference even with extra final punctuation', () => {
@@ -110,7 +115,16 @@ describe('gradeTyped edge cases', () => {
 
   it('prefers an exact match even when a spacing match comes first', () => {
     const r = gradeTyped('저는 학생이에요', ['저는학생이에요', '저는 학생이에요.']);
-    expect(r).toEqual({ correct: true, spacingOnly: false, matched: '저는 학생이에요.', note: null });
+    expect(r).toEqual({
+      correct: true,
+      spacingOnly: false,
+      matched: '저는 학생이에요.',
+      note: null,
+      almost: false,
+      closest: null,
+      diff: [],
+      slips: 0,
+    });
   });
 
   it('returns the first matching accepted answer, as written', () => {
@@ -141,7 +155,7 @@ describe('gradeTyped edge cases', () => {
 
   it('ends the note with a sentence mark, keeping the lesson’s own one', () => {
     expect(gradeTyped('좋아요', ['좋 아요~']).note).toBe('Correct! Watch the spacing: 좋 아요~');
-    expect(gradeTyped('네네', ['네, 네,']).correct).toBe(false); // internal comma is not optional
+    expect(gradeTyped('네네', ['네, 네,']).note).toBe('Correct! Watch the spacing: 네, 네.'); // commas never make it wrong
     expect(gradeTyped('네학생', ['네 학생,']).note).toBe('Correct! Watch the spacing: 네 학생.');
   });
 

@@ -8,6 +8,8 @@ import { useEffect, useState } from 'react';
 import { DEFAULT_INSTRUCTIONS, type ExerciseProps } from '../contract.ts';
 import type { MatchPairsExercise } from '../../lib/lesson/types.ts';
 import { speak } from '../../lib/audio/speak.ts';
+import { playSfx } from '../../lib/audio/sfx.ts';
+import { useHighlight } from '../words/context.ts';
 import { initPairs, isComplete, pairsReducer, pairsReview, type PairsAction, type PairsState } from './pairs.ts';
 import './MatchPairs.css';
 
@@ -15,6 +17,9 @@ const WRONG_FLASH_MS = 700;
 
 export function MatchPairs({ exercise, onAnswer, answered }: ExerciseProps<MatchPairsExercise>) {
   const [state, setState] = useState<PairsState>(() => initPairs(exercise.pairs, exercise.id));
+  const hl = useHighlight();
+  /** Word marking (PLAN §17): a Korean item opens the word card instead of being picked. */
+  const marking = !!hl?.marking;
 
   // Clear the red flash after a moment.
   useEffect(() => {
@@ -26,6 +31,9 @@ export function MatchPairs({ exercise, onAnswer, answered }: ExerciseProps<Match
   function tap(action: PairsAction) {
     if (answered) return;
     const next = pairsReducer(state, action);
+    if (next.matchedKo.length > state.matchedKo.length) playSfx('pop');
+    else if (next.mistakes > state.mistakes) playSfx('wrong');
+    else if (next !== state) playSfx('select');
     setState(next);
     if (next !== state && isComplete(next)) {
       const correct = next.mistakes === 0;
@@ -44,8 +52,12 @@ export function MatchPairs({ exercise, onAnswer, answered }: ExerciseProps<Match
     }
   }
 
-  function tapKo(index: number) {
+  function tapKo(index: number, el: HTMLElement) {
     const pair = exercise.pairs[index];
+    if (marking) {
+      if (pair) hl?.openWord(pair.ko, el);
+      return;
+    }
     if (pair && !state.matchedKo.includes(index)) void speak(pair.ko);
     tap({ type: 'ko', index });
   }
@@ -72,10 +84,15 @@ export function MatchPairs({ exercise, onAnswer, answered }: ExerciseProps<Match
                 key={i}
                 type="button"
                 lang="ko"
-                className={itemClass(selected, matched, state.wrong?.ko === i)}
+                className={
+                  marking
+                    ? `${itemClass(selected, matched, state.wrong?.ko === i)} marking${hl?.isSaved(exercise.pairs[i]?.ko ?? '') ? ' saved' : ''}`
+                    : itemClass(selected, matched, state.wrong?.ko === i)
+                }
                 aria-pressed={selected}
-                disabled={matched || answered}
-                onClick={() => tapKo(i)}
+                aria-haspopup={marking ? 'dialog' : undefined}
+                disabled={!marking && (matched || answered)}
+                onClick={(e) => tapKo(i, e.currentTarget)}
               >
                 {exercise.pairs[i]?.ko}
               </button>

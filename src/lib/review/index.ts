@@ -10,6 +10,7 @@ export {
   lessonAccuracy,
   newProgress,
   newWordTarget,
+  restoreProgress,
 } from './scheduler.ts';
 export type {
   AttemptInput,

@@ -810,8 +810,8 @@
         "self-introduction"
       ],
       "example": {
-        "ko": "무슨 일 해요? — 저는 의사예요.",
-        "en": "What do you do for work? — I'm a doctor."
+        "ko": "제 일이 아니에요.",
+        "en": "It is not my job."
       }
     },
     {
@@ -1372,8 +1372,8 @@
         "numbers"
       ],
       "example": {
-        "ko": "전화번호가 몇 번이에요?",
-        "en": "What's your phone number?"
+        "ko": "아이가 몇 살이에요?",
+        "en": "How old is the child?"
       }
     },
     {
@@ -2138,8 +2138,8 @@
         "transport"
       ],
       "example": {
-        "ko": "회사는 역 근처에 있어요.",
-        "en": "The office is near the station."
+        "ko": "우리 집은 역 근처에 있어요.",
+        "en": "Our home is near the station."
       }
     },
     {
@@ -6144,8 +6144,8 @@
         "comparison"
       ],
       "example": {
-        "ko": "점심시간이 너무 짧아요.",
-        "en": "The lunch break is too short."
+        "ko": "주말이 너무 짧아요.",
+        "en": "The weekend is too short."
       },
       "polite_form": "짧아요"
     },
@@ -6195,8 +6195,8 @@
         "places"
       ],
       "example": {
-        "ko": "옆집이 너무 시끄러워요.",
-        "en": "The neighbours next door are so noisy."
+        "ko": "여기는 너무 시끄러워요.",
+        "en": "It's so noisy here."
       },
       "polite_form": "시끄러워요"
     },

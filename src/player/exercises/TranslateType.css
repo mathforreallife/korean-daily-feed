@@ -20,35 +20,40 @@
   background: var(--surface);
 }
 
-.translate-type-hint {
+/* Half right (PLAN §17): the answer with the wrong syllables marked. */
+.translate-type-almost {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
   gap: 4px;
-}
-
-.translate-type-hint-toggle {
-  min-height: var(--tap);
-  padding: 8px 4px;
-  border: none;
-  background: none;
-  color: var(--accent);
-  font-weight: 600;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-
-.translate-type-hint-toggle:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
-  border-radius: 6px;
-}
-
-.translate-type-hint-text {
-  margin: 0;
-  padding: 10px 14px;
+  padding: 12px 14px;
+  border: 2px solid var(--almost);
   border-radius: var(--radius);
-  background: var(--surface);
+  background: color-mix(in srgb, var(--almost) 12%, var(--bg));
+}
+
+.translate-type-almost-title {
+  margin: 0;
+  font-weight: 800;
+}
+
+.translate-type-almost-answer {
+  margin: 0;
+}
+
+.typing-slip {
+  padding: 0 1px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--bad) 22%, transparent);
+  color: var(--bad);
+  font-weight: 800;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.translate-type-tries {
+  margin: 0;
+  font-size: 0.9rem;
 }
 
 .translate-type-answer {

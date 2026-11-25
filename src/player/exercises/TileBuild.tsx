@@ -2,10 +2,15 @@
 // Bank tiles keep their slot (shown as an invisible .tile.used placeholder once
 // placed), so the layout never jumps. Correct iff the placed tiles equal
 // answer_tiles in order.
+// Word marking (PLAN §17): while it is on, tapping a Korean tile opens the
+// word card instead of moving the tile.
 import { useState } from 'react';
 import { DEFAULT_INSTRUCTIONS, type ExerciseProps } from '../contract.ts';
 import type { TileBuildExercise } from '../../lib/lesson/types.ts';
 import { speak } from '../../lib/audio/speak.ts';
+import { playSfx } from '../../lib/audio/sfx.ts';
+import { useHighlight } from '../words/context.ts';
+import { KoText } from '../words/KoText.tsx';
 import { checkTiles, initTiles, placeTile, returnTile, type TileState } from './tiles.ts';
 import './TileBuild.css';
 
@@ -29,18 +34,37 @@ export function TileBuild({ exercise, onAnswer, answered, result }: ExerciseProp
     initTiles(exercise.answer_tiles, exercise.distractor_tiles, exercise.id),
   );
 
+  const hl = useHighlight();
   const koToEn = exercise.direction === 'ko_to_en';
   // Tiles are Korean when building Korean (en_to_ko), English otherwise.
   const tileLang = koToEn ? 'en' : 'ko';
+  /** Korean tiles open the word card instead of moving. */
+  const marking = !!hl?.marking && !koToEn;
 
-  function place(bankIndex: number) {
+  function place(bankIndex: number, el: HTMLElement) {
+    if (marking) {
+      hl?.openWord(tiles.bank[bankIndex] ?? '', el);
+      return;
+    }
     if (answered) return;
+    playSfx('tap');
     setTiles((s) => placeTile(s, bankIndex));
   }
 
-  function unplace(position: number) {
+  function unplace(position: number, el: HTMLElement) {
+    if (marking) {
+      const bankIndex = tiles.placed[position];
+      if (bankIndex !== undefined) hl?.openWord(tiles.bank[bankIndex] ?? '', el);
+      return;
+    }
     if (answered) return;
+    playSfx('tap');
     setTiles((s) => returnTile(s, position));
+  }
+
+  function tileClass(text: string, extra = ''): string {
+    if (!marking) return `tile${extra}`;
+    return `tile marking${hl?.isSaved(text) ? ' saved' : ''}${extra}`;
   }
 
   function check() {
@@ -73,9 +97,7 @@ export function TileBuild({ exercise, onAnswer, answered, result }: ExerciseProp
             >
               Slow
             </button>
-            <p className="ko-sentence tile-build-prompt-text" lang="ko">
-              {exercise.prompt}
-            </p>
+            <KoText as="p" text={exercise.prompt} className="ko-sentence tile-build-prompt-text" />
           </>
         ) : (
           <p className="tile-build-prompt-text tile-build-prompt-en" lang="en">
@@ -89,10 +111,11 @@ export function TileBuild({ exercise, onAnswer, answered, result }: ExerciseProp
           <button
             key={bankIndex}
             type="button"
-            className="tile"
+            className={tileClass(tiles.bank[bankIndex] ?? '')}
             lang={tileLang}
-            disabled={answered}
-            onClick={() => unplace(position)}
+            disabled={answered && !marking}
+            aria-haspopup={marking ? 'dialog' : undefined}
+            onClick={(e) => unplace(position, e.currentTarget)}
           >
             {tiles.bank[bankIndex]}
           </button>
@@ -106,12 +129,13 @@ export function TileBuild({ exercise, onAnswer, answered, result }: ExerciseProp
             <button
               key={bankIndex}
               type="button"
-              className={`tile${used ? ' used' : ''}`}
+              className={tileClass(text, used ? ' used' : '')}
               lang={tileLang}
-              disabled={answered || used}
+              disabled={used || (answered && !marking)}
               aria-hidden={used || undefined}
+              aria-haspopup={marking && !used ? 'dialog' : undefined}
               tabIndex={used ? -1 : undefined}
-              onClick={() => place(bankIndex)}
+              onClick={(e) => place(bankIndex, e.currentTarget)}
             >
               {text}
             </button>
@@ -122,13 +146,20 @@ export function TileBuild({ exercise, onAnswer, answered, result }: ExerciseProp
       {answered ? (
         <p className="tile-build-answer">
           <span className="tile-build-answer-label">Answer: </span>
-          <span className={koToEn ? undefined : 'ko-sentence'} lang={koToEn ? 'en' : 'ko'}>
-            {exercise.answer_text}
-          </span>
+          {koToEn ? (
+            <span lang="en">{exercise.answer_text}</span>
+          ) : (
+            <KoText text={exercise.answer_text} className="ko-sentence" />
+          )}
         </p>
       ) : (
         <div className="action-bar">
-          <button type="button" className="button primary" disabled={tiles.placed.length === 0} onClick={check}>
+          <button
+            type="button"
+            className="button primary"
+            disabled={tiles.placed.length === 0 || marking}
+            onClick={check}
+          >
             Check
           </button>
         </div>

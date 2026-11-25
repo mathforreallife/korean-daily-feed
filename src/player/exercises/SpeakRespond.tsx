@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { SpeakRespondExercise } from '../../lib/lesson/types.ts';
 import { speak, stopSpeaking } from '../../lib/audio/speak.ts';
 import { DEFAULT_INSTRUCTIONS, type ExerciseProps } from '../contract.ts';
+import { KoText } from '../words/KoText.tsx';
 import { SpeakControls } from './SpeakControls.tsx';
 import './SpeakRespond.css';
 
@@ -50,9 +51,7 @@ export function SpeakRespond({ exercise, onAnswer, answered }: ExerciseProps<Spe
 
       <div className="speak-respond-prompt">
         <div className="speak-respond-text">
-          <p className="ko-big" lang="ko">
-            {prompt_ko}
-          </p>
+          <KoText as="p" text={prompt_ko} className="ko-big" />
           <p className="en-gloss">{prompt_en}</p>
         </div>
         <div className="speak-respond-audio">
@@ -87,9 +86,7 @@ export function SpeakRespond({ exercise, onAnswer, answered }: ExerciseProps<Spe
         </button>
         {showExample && (
           <div className="speak-respond-model" id={`${exercise.id}-example`}>
-            <p className="ko-sentence" lang="ko">
-              {model_answer_ko}
-            </p>
+            <KoText as="p" text={model_answer_ko} className="ko-sentence" />
             <button
               type="button"
               className="audio-button"

@@ -11,6 +11,12 @@
 // - "Already know" on an unanswered exercise skips it (no attempt) and removes
 //   any pending re-queue of it; on an answered one it only removes the re-queue.
 // - Accuracy counts first tries only, without new_word cards and skipped items.
+// - "Can't speak/listen now" (PLAN §17): skipCurrent skips the current item with
+//   no attempt, and skipWhile skips every item a pause covers as the queue moves.
+// - Flags can be undone (PLAN §17): unskipRef and unmarkKnown put back exactly
+//   the items skipRef and markKnown dropped (droppedByRef / pendingRetries).
+// - Extra review items (the words saved with the highlighter) are appended at
+//   the end with appendReview; they are not first tries, so not in accuracy.
 import type { Exercise, Lesson, SectionKind } from '../lib/lesson/types.ts';
 
 export interface QueueItem {
@@ -23,6 +29,8 @@ export interface QueueItem {
   key: string;
   /** The lesson exercise this item comes from (its own id, or the parent's for a focused retry). */
   sourceId: string;
+  /** A label shown instead of the section title (e.g. "Words you saved"). */
+  label?: string;
 }
 
 export interface PlayerQueue {
@@ -137,6 +145,104 @@ export function markKnown(q: PlayerQueue, answered: boolean): PlayerQueue {
   const skipped =
     item.attempt === 0 && !next.skipped.includes(item.exercise.id) ? [...next.skipped, item.exercise.id] : next.skipped;
   return { ...next, skipped, index: q.index + 1 };
+}
+
+/**
+ * Skips the current item without an attempt (e.g. "Can't speak now") and
+ * moves on. A first try counts as skipped; pending retries of it are dropped.
+ */
+export function skipCurrent(q: PlayerQueue): PlayerQueue {
+  const item = currentItem(q);
+  if (!item) return q;
+  const items = q.items.filter((it, i) => i <= q.index || it.sourceId !== item.sourceId || item.attempt > 0);
+  const skipped =
+    item.attempt === 0 && !q.skipped.includes(item.exercise.id) ? [...q.skipped, item.exercise.id] : q.skipped;
+  return { ...q, items, skipped, index: q.index + 1 };
+}
+
+/** Skips (with skipCurrent) the current item and the ones after it while `skip` says so. */
+export function skipWhile(q: PlayerQueue, skip: (item: QueueItem) => boolean): PlayerQueue {
+  let next = q;
+  for (let item = currentItem(next); item && skip(item); item = currentItem(next)) next = skipCurrent(next);
+  return next;
+}
+
+/** An item skipRef dropped, with the key of the item it came after (to put it back in place). */
+export interface DroppedItem {
+  item: QueueItem;
+  after: string | null;
+}
+
+/** The items after the current one that skipRef(q, ref) would drop, for undo. */
+export function droppedByRef(q: PlayerQueue, ref: string): DroppedItem[] {
+  const out: DroppedItem[] = [];
+  q.items.forEach((it, i) => {
+    if (i > q.index && it.exercise.refs.includes(ref)) out.push({ item: it, after: q.items[i - 1]?.key ?? null });
+  });
+  return out;
+}
+
+/** The pending retries of the current item that markKnown would drop, for undo. */
+export function pendingRetries(q: PlayerQueue): QueueItem[] {
+  const item = currentItem(q);
+  if (!item) return [];
+  return q.items.filter((it, i) => i > q.index && it.sourceId === item.sourceId);
+}
+
+/** Keys already in the queue. */
+function keysOf(q: PlayerQueue): Set<string> {
+  return new Set(q.items.map((it) => it.key));
+}
+
+/**
+ * Undoes "I don't need this word": puts the items skipRef dropped (from
+ * droppedByRef) back where they were (after the same item; never before the
+ * current one), and un-counts them as skipped.
+ */
+export function unskipRef(q: PlayerQueue, restore: readonly DroppedItem[]): PlayerQueue {
+  const taken = keysOf(q);
+  const items = [...q.items];
+  const firstIds = new Set<string>();
+  for (const { item, after } of restore) {
+    if (taken.has(item.key)) continue;
+    const anchor = after === null ? -1 : items.findIndex((it) => it.key === after);
+    items.splice(Math.max(anchor + 1, q.index + 1), 0, item);
+    taken.add(item.key);
+    if (item.attempt === 0) firstIds.add(item.exercise.id);
+  }
+  if (items.length === q.items.length) return q;
+  return { ...q, items, skipped: q.skipped.filter((id) => !firstIds.has(id)) };
+}
+
+/**
+ * Undoes "Already know" on an answered item: it is no longer known, and the
+ * retries markKnown dropped (from pendingRetries) go back at the end.
+ */
+export function unmarkKnown(q: PlayerQueue, sourceId: string, restore: readonly QueueItem[]): PlayerQueue {
+  const taken = keysOf(q);
+  const back = restore.filter((it) => !taken.has(it.key));
+  return { ...q, items: [...q.items, ...back], known: q.known.filter((id) => id !== sourceId) };
+}
+
+/**
+ * Appends review exercises at the end (e.g. one per saved word). They are
+ * extra practice: attempt 1, so they never count toward accuracy and are
+ * never re-queued. Ids already in the queue are skipped.
+ */
+export function appendReview(
+  q: PlayerQueue,
+  exercises: readonly Exercise[],
+  opts: { sectionTitle: string; label: string },
+): PlayerQueue {
+  const taken = keysOf(q);
+  const added: QueueItem[] = [];
+  for (const ex of exercises) {
+    const it: QueueItem = { ...makeItem(ex, opts.sectionTitle, 'review', 1), label: opts.label };
+    if (taken.has(it.key)) continue;
+    taken.add(it.key);
+    added.push(it);
+  }
+  return added.length === 0 ? q : { ...q, items: [...q.items, ...added] };
 }
 
 /** Progress for the progress bar: items finished out of all items (retries included). */

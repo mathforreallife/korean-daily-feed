@@ -23,9 +23,25 @@ export interface AttemptRow {
   missed_refs?: string[];
   /** Extra detail for the nightly generator (a JSON object), or null. */
   detail?: Record<string, unknown> | null;
+  /** Half right: correct only after fixing small typing slips (PLAN §17). Missing on older queued rows. */
+  partial?: boolean;
 }
 
-export type NoteKind = 'question' | 'problem' | 'not_needed' | 'other';
+export type NoteKind = 'question' | 'problem' | 'not_needed' | 'skipped' | 'unknown_word' | 'other';
+
+/**
+ * A my_words row saved with the highlighter (PLAN §17), without user_id (the
+ * server fills it from auth.uid()). The id is made on the device.
+ */
+export interface MyWordRow {
+  id: string;
+  hangul: string;
+  english: string;
+  source: 'lesson';
+  matched_word_id: string | null;
+  lesson_id: string | null;
+  created_at: string;
+}
 
 /** A feedback_notes row, without user_id (the server fills it from auth.uid()). */
 export interface NoteRow {
@@ -47,7 +63,17 @@ export type OutboxOp =
   | { kind: 'attempt'; row: AttemptRow }
   | { kind: 'note'; row: NoteRow }
   | { kind: 'progress'; ref: string; row: ProgressRow }
+  /** Remove an item_progress row (undoing a flag on an item that had no progress before). */
+  | { kind: 'progress_delete'; ref: string; key: ItemKey }
+  | { kind: 'my_word'; row: MyWordRow }
+  /** Remove a my_words row this device created (by its id; a missing row is fine). */
+  | { kind: 'my_word_delete'; id: string }
   | { kind: 'lesson_status'; lessonId: string; status: LessonStatusUpdate; at: string };
+
+/** Ops that set an item's whole progress row: only the latest one per ref is sent. */
+export function isProgressOp(op: OutboxOp): op is Extract<OutboxOp, { kind: 'progress' | 'progress_delete' }> {
+  return op.kind === 'progress' || op.kind === 'progress_delete';
+}
 
 export type StoredOp = OutboxOp & { seq: number };
 
@@ -65,7 +91,7 @@ export function pendingCount(): Promise<number> {
   return withStores(OUTBOX, 'readonly', (tx) => req(tx.objectStore(OUTBOX).count()));
 }
 
-async function removeOps(seqs: readonly number[]): Promise<void> {
+export async function removeOps(seqs: readonly number[]): Promise<void> {
   if (seqs.length === 0) return;
   await withStores(OUTBOX, 'readwrite', (tx) => {
     const store = tx.objectStore(OUTBOX);
@@ -101,7 +127,13 @@ async function attempt(run: () => PromiseLike<PostgrestLikeResult>): Promise<{ o
 
 /** Fill the columns older queued rows lack, so a batch never sends null into a not-null column. */
 function fullAttemptRow(r: AttemptRow): Required<AttemptRow> {
-  return { ...r, helped: r.helped ?? false, missed_refs: r.missed_refs ?? [], detail: r.detail ?? null };
+  return {
+    ...r,
+    helped: r.helped ?? false,
+    missed_refs: r.missed_refs ?? [],
+    detail: r.detail ?? null,
+    partial: r.partial ?? false,
+  };
 }
 
 function sendAttempts(client: SupabaseClient, rows: AttemptRow[]) {
@@ -116,6 +148,22 @@ function sendNotes(client: SupabaseClient, rows: NoteRow[]) {
 
 function sendProgress(client: SupabaseClient, rows: ProgressRow[]) {
   return attempt(() => client.from('item_progress').upsert(rows, { onConflict: 'user_id,item_type,item_id' }));
+}
+
+function sendProgressDelete(client: SupabaseClient, key: ItemKey) {
+  return attempt(() => client.from('item_progress').delete().eq('item_type', key.item_type).eq('item_id', key.item_id));
+}
+
+/**
+ * Insert saved words. A word the learner already has (same hangul, from any
+ * source) or a re-send is ignored: unique (user_id, hangul) + do nothing.
+ */
+function sendMyWords(client: SupabaseClient, rows: MyWordRow[]) {
+  return attempt(() => client.from('my_words').upsert(rows, { onConflict: 'user_id,hangul', ignoreDuplicates: true }));
+}
+
+function sendMyWordDeletes(client: SupabaseClient, ids: string[]) {
+  return attempt(() => client.from('my_words').delete().in('id', ids));
 }
 
 function sendLessonStatus(client: SupabaseClient, op: Extract<OutboxOp, { kind: 'lesson_status' }>) {
@@ -138,19 +186,29 @@ function sendLessonStatus(client: SupabaseClient, op: Extract<OutboxOp, { kind: 
 }
 
 type GroupOf<K extends OutboxOp['kind']> = { kind: K; ops: Extract<StoredOp, { kind: K }>[] };
-type Group = GroupOf<'attempt'> | GroupOf<'note'> | GroupOf<'progress'> | GroupOf<'lesson_status'>;
+type Group =
+  | GroupOf<'attempt'>
+  | GroupOf<'note'>
+  | GroupOf<'progress'>
+  | GroupOf<'progress_delete'>
+  | GroupOf<'my_word'>
+  | GroupOf<'my_word_delete'>
+  | GroupOf<'lesson_status'>;
+
+/** Kinds sent one op per request. */
+const SINGLE: ReadonlySet<OutboxOp['kind']> = new Set(['lesson_status', 'progress_delete']);
 
 function single(op: StoredOp): Group {
   // The cast is safe: op.kind and op are the same variant.
   return { kind: op.kind, ops: [op] } as Group;
 }
 
-/** Consecutive attempts / notes / progress ops go in one request; lesson status ops one by one. */
+/** Consecutive ops of one kind go in one request; lesson status and progress deletes one by one. */
 function groupOps(ops: readonly StoredOp[]): Group[] {
   const groups: Group[] = [];
   for (const op of ops) {
     const last = groups[groups.length - 1];
-    if (op.kind !== 'lesson_status' && last?.kind === op.kind && last.ops.length < BATCH) {
+    if (!SINGLE.has(op.kind) && last?.kind === op.kind && last.ops.length < BATCH) {
       (last.ops as StoredOp[]).push(op);
     } else {
       groups.push(single(op));
@@ -167,6 +225,14 @@ async function sendGroup(client: SupabaseClient, g: Group): Promise<{ outcome: O
       return sendNotes(client, g.ops.map((o) => o.row));
     case 'progress':
       return sendProgress(client, g.ops.map((o) => o.row));
+    case 'progress_delete': {
+      const op = g.ops[0];
+      return op ? sendProgressDelete(client, op.key) : { outcome: 'ok', res: null };
+    }
+    case 'my_word':
+      return sendMyWords(client, g.ops.map((o) => o.row));
+    case 'my_word_delete':
+      return sendMyWordDeletes(client, g.ops.map((o) => o.id));
     case 'lesson_status': {
       const op = g.ops[0];
       return op ? sendLessonStatus(client, op) : { outcome: 'ok', res: null };
@@ -179,11 +245,38 @@ function logDrop(op: StoredOp, res: PostgrestLikeResult | null): void {
 }
 
 /**
+ * A saved word the server rejected. A foreign-key error (23503: its lesson or
+ * word-bank word doesn't exist there) is re-sent without the lesson, then
+ * without the word link, rather than lost. A unique violation (23505) means the
+ * word is already saved: that is fine.
+ */
+async function resolveMyWord(client: SupabaseClient, row: MyWordRow, res: PostgrestLikeResult | null): Promise<Outcome> {
+  if (res?.error?.code === '23505') return 'ok';
+  const fallbacks: MyWordRow[] = [];
+  if (row.lesson_id !== null) fallbacks.push({ ...row, lesson_id: null });
+  if (row.matched_word_id !== null) fallbacks.push({ ...row, lesson_id: null, matched_word_id: null });
+  for (const next of fallbacks) {
+    if (res?.error?.code !== '23503') break;
+    const retry = await sendMyWords(client, [next]);
+    if (retry.outcome !== 'drop') return retry.outcome;
+    if (retry.res?.error?.code === '23505') return 'ok';
+    res = retry.res;
+  }
+  return 'drop';
+}
+
+/**
  * Decide on one op the server rejected with a non-retryable 4xx. An attempt or
  * note whose lesson no longer exists on the server (foreign-key error 23503) is
- * re-sent with lesson_id null rather than lost; anything else is dropped.
+ * re-sent with lesson_id null rather than lost; a saved word see resolveMyWord;
+ * anything else is dropped.
  */
 async function resolveRejected(client: SupabaseClient, op: StoredOp, res: PostgrestLikeResult | null): Promise<Outcome> {
+  if (op.kind === 'my_word') {
+    const outcome = await resolveMyWord(client, op.row, res);
+    if (outcome === 'drop') logDrop(op, res);
+    return outcome;
+  }
   if ((op.kind === 'attempt' || op.kind === 'note') && op.row.lesson_id !== null && res?.error?.code === '23503') {
     const retry =
       op.kind === 'attempt'
@@ -206,13 +299,13 @@ async function flushRound(client: SupabaseClient): Promise<RoundResult> {
   const all = await readOutbox();
   if (all.length === 0) return { sent: 0, stopped: false, empty: true };
 
-  // Coalesce progress upserts: only the latest pending row per item is sent.
+  // Coalesce progress upserts / deletes: only the latest pending op per item is sent.
   const latest = new Map<string, number>();
-  for (const op of all) if (op.kind === 'progress') latest.set(op.ref, op.seq);
+  for (const op of all) if (isProgressOp(op)) latest.set(op.ref, op.seq);
   const superseded: number[] = [];
   const ops: StoredOp[] = [];
   for (const op of all) {
-    if (op.kind === 'progress' && latest.get(op.ref) !== op.seq) superseded.push(op.seq);
+    if (isProgressOp(op) && latest.get(op.ref) !== op.seq) superseded.push(op.seq);
     else ops.push(op);
   }
   await removeOps(superseded);

@@ -220,8 +220,8 @@ const WARM_PAIRS = [
 
 const DIALOGUE = {
   scenario: 'A colleague comes over to your desk on your first morning.',
-  them: ['안녕하세요. 반가워요.', '제 이름은 지수예요. 한국 사람이에요?', '아, 그래요? 한국어 잘해요!'],
-  replies: ['저도 반가워요. 이름이 뭐예요?', '아니요, 한국 사람이 아니에요.', '아니에요. 감사합니다.'],
+  them: ['안녕하세요. 반가워요.', '제 이름은 지수예요. 한국 사람이에요?', '그래요? 커피 괜찮아요?'],
+  replies: ['저도 반가워요. 이름이 뭐예요?', '아니요, 한국 사람이 아니에요.', '네, 감사합니다.'],
   turn1Wrong: '저도 반가워요. 이름을 뭐예요?',
   turn1Refs: ['grammar:g009', 'grammar:g010', 'word:w0005', 'word:w0008', 'word:w0047', 'word:w0048'],
 };
@@ -519,6 +519,8 @@ test.describe('Help button', () => {
   });
 
   test('dialogue: Help gives a hint and then the reply; the dialogue is saved as helped', async ({ page }, testInfo) => {
+    // The whole role-play plays out line by line (about 10 s); leave room when the suite runs in parallel.
+    test.setTimeout(60_000);
     const { writes, errors } = await setup(page);
     await startDemo(page);
     await skip(page, 12); // → e13 dialogue
@@ -719,10 +721,24 @@ test.describe('More sheet', () => {
     await expect
       .poll(() => notes(writes, 'not_needed').map((n) => [n.exercise_id, n.refs, n.lesson_id]), { timeout: 10_000 })
       .toEqual([['e04', ['word:w0047'], null]]);
-    // Pressing it again does nothing.
-    await word.click({ force: true });
-    await page.waitForTimeout(400);
-    expect(notes(writes, 'not_needed')).toHaveLength(1);
+    // Pressing it again undoes it (PLAN §17): the exercises come back, the flag row goes, and a note says so.
+    await word.click();
+    await expect(word).toHaveAttribute('aria-pressed', 'false');
+    await expect(progressBar(page)).toHaveAttribute('aria-valuemax', '15');
+    await expect(page.locator('.player-toast')).toContainText('Undone');
+    await expect
+      .poll(() => notes(writes, 'other').map((n) => [n.exercise_id, n.refs, n.text]), { timeout: 10_000 })
+      .toEqual([['e04', ['word:w0047'], 'I need this word after all: 이름']]);
+    // 이름 had a row from "Got it" before the flag: it goes back to that row, unflagged.
+    await expect
+      .poll(() => writes.rows('item_progress').filter((p) => p.item_id === 'w0047').at(-1)?.flag, { timeout: 10_000 })
+      .toBeNull();
+    expect(writes.deletes('item_progress')).toEqual([]);
+    // And once more: skipped again.
+    await word.click();
+    await expect(word).toHaveAttribute('aria-pressed', 'true');
+    await expect(progressBar(page)).toHaveAttribute('aria-valuemax', '10');
+    await expect.poll(() => notes(writes, 'not_needed').length, { timeout: 10_000 }).toBe(2);
 
     await sheet(page).getByRole('button', { name: 'Close' }).click();
     await continueOn(page);
@@ -983,9 +999,11 @@ test.describe('animations', () => {
     const { errors } = await setup(page);
     await recordAnimationStarts(page);
     await playShortLesson(page);
-    const seen = await startedAnimations(page);
+    // Under a loaded parallel run the celebration may start a moment after the heading shows: poll.
     for (const where of ['exercise', 'feedback-bar', 'celebration']) {
-      expect(seen.some((s) => s.includes(where)), `an animation on .${where}`).toBe(true);
+      await expect
+        .poll(async () => (await startedAnimations(page)).some((s) => s.includes(where)), { message: `an animation on .${where}`, timeout: 5_000 })
+        .toBe(true);
     }
     const summary = page.locator('.lesson-summary');
     await expect(summary.locator('.celebration-score')).toContainText('100%');

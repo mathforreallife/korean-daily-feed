@@ -7,12 +7,16 @@
 //   unless this device has a change it couldn't push yet; then the local
 //   change is pushed instead.
 // - Column mapping: gemini_api_key, speech_model, pc_keyboard, new_word_target
-//   are columns; voiceName, speechRate, physicalKeyMapping live in prefs (jsonb).
+//   are columns; voiceName, speechRate, physicalKeyMapping, soundEffects live in
+//   prefs (jsonb).
 //   Unknown prefs keys written by anything else are kept untouched.
 
 import { useSyncExternalStore } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { supabase } from '../supabase.ts';
+
+// Per-device pauses for speaking/listening exercises (PLAN §17). Not synced.
+export * from './pauses.ts';
 
 export interface AppSettings {
   /** Chosen Korean voice name; null = pick the best one automatically. */
@@ -28,6 +32,8 @@ export interface AppSettings {
   speechModel: string;
   /** New words per lesson; null = Auto (the generator decides). */
   newWordTarget: number | null;
+  /** Short synthesised sound effects (PLAN §17). On by default. */
+  soundEffects: boolean;
 }
 
 export const DEFAULT_SPEECH_MODEL = 'gemini-2.5-flash';
@@ -45,6 +51,7 @@ export const DEFAULT_SETTINGS: Readonly<AppSettings> = Object.freeze({
   geminiApiKey: null,
   speechModel: DEFAULT_SPEECH_MODEL,
   newWordTarget: null,
+  soundEffects: true,
 });
 
 const CACHE_KEY = 'kdf-settings';
@@ -92,6 +99,7 @@ export function normalizeSettings(raw: Partial<Record<keyof AppSettings, unknown
     geminiApiKey: cleanString(raw.geminiApiKey),
     speechModel: cleanString(raw.speechModel) ?? DEFAULT_SPEECH_MODEL,
     newWordTarget: cleanTarget(raw.newWordTarget),
+    soundEffects: typeof raw.soundEffects === 'boolean' ? raw.soundEffects : DEFAULT_SETTINGS.soundEffects,
   };
 }
 
@@ -119,7 +127,7 @@ export interface SettingsRow {
   prefs: Record<string, unknown>;
 }
 
-const OWN_PREFS = ['voiceName', 'voiceHistory', 'speechRate', 'physicalKeyMapping'] as const;
+const OWN_PREFS = ['voiceName', 'voiceHistory', 'speechRate', 'physicalKeyMapping', 'soundEffects'] as const;
 
 export function toRow(c: Pick<CacheShape, 'settings' | 'voiceHistory' | 'otherPrefs'>): SettingsRow {
   const s = c.settings;
@@ -134,6 +142,7 @@ export function toRow(c: Pick<CacheShape, 'settings' | 'voiceHistory' | 'otherPr
       voiceHistory: c.voiceHistory,
       speechRate: s.speechRate,
       physicalKeyMapping: s.physicalKeyMapping,
+      soundEffects: s.soundEffects,
     },
   };
 }
@@ -148,6 +157,7 @@ export function fromRow(row: Partial<Record<keyof SettingsRow, unknown>>): Omit<
     voiceName: prefs.voiceName,
     speechRate: prefs.speechRate,
     physicalKeyMapping: prefs.physicalKeyMapping,
+    soundEffects: prefs.soundEffects,
     geminiApiKey: row.gemini_api_key,
     speechModel: row.speech_model,
     pcKeyboard: row.pc_keyboard,
