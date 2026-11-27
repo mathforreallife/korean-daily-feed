@@ -279,3 +279,13 @@ From the learner's feedback on the second demo. These override earlier sections 
 - **One Help button.** Translate-type no longer has its own "Show hint"; the hint is Help's first step.
 - **Negation:** 안 (안 가요) is taught first, because it is the most common in speech; -지 않아요 comes later as a formal and written alternative.
 - **Korean names stay in Hangul**, even in English lines ("My name is 지수"), because there is no romanization.
+
+## 18. Speech decisions for step 6 (2026-11-27)
+The learner's answers to the step 6 questions. The full spec is `docs/step6-speech-spec.md`; where they differ, this section wins.
+- **Strictness:** jamo similarity of 0.80 or more is right, 0.60–0.80 is "Almost, try again", and below 0.60 is wrong.
+- **Tries:** up to 3 graded tries per speaking exercise. A pass on any try counts as **fully right** (not half right). 3 misses count as wrong.
+- **Explain after 2 misses:** right after the second miss, the app explains the mistake. It shows what was heard next to the right sentence with the wrong sounds highlighted, says in plain English which sound was off (for example "You said ㅂ where it should be ㅁ in 물"), with a short tip for that sound pair, and plays the right pronunciation (normal, then slow; with play buttons to hear it again). The third try comes after that.
+- **"Skip, I said it"** counts like a helped answer: not yet known, the box doesn't go up and the item is due tomorrow (`helped: true`, `detail.self_graded: true`).
+- **Gemini model:** `gemini-3.5-flash-lite` by default (`gemini-2.5-flash` retires on 1 Dec 2026; saved settings with the old name move over automatically). The model stays a setting.
+- **Data note:** the learner is in the EEA, so Settings says that under Google's terms her clips get paid-tier data terms even on the free quota.
+- **Defaults taken from the spec:** an optional, ungraded practice mic on the dialogue "say it" step; Gemini is offered after the first error that retrying can't fix (speech recognition off, Home Screen app, Korean not supported), otherwise after 2 failures in a row; what was heard is always shown in Hangul; in the Home Screen app Gemini is used automatically when a key is set; once chosen, Gemini stays on until the page reloads; listen-and-repeat chains stay hands-free with no mic.

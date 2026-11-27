@@ -340,6 +340,7 @@ async function checkScreen(page: Page, label: string, problems: string[], opts: 
 
 /** The Continue button must be fully on screen (not under the home indicator / below the fold). */
 async function checkContinueOnScreen(page: Page, label: string, problems: string[]) {
+  await settleAnimations(page); // the feedback bar slides up; measure it after it lands
   const box = await feedback(page).getByRole('button', { name: 'Continue' }).boundingBox();
   const vh = await page.evaluate(() => window.innerHeight);
   if (!box || box.y < 0 || box.y + box.height > vh + 0.5) {

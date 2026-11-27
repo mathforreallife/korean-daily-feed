@@ -1,9 +1,9 @@
 // Grading for typed Korean answers (translate_type). PLAN §9 Grading.
 
 import { normalizeAnswer, stripSpaces } from './normalize.ts';
-import { analyzeSlips, type DiffRun } from './slips.ts';
+import { analyzeSlips, type DiffRun, type SlipOptions } from './slips.ts';
 
-export type { DiffRun } from './slips.ts';
+export type { DiffRun, SlipOptions } from './slips.ts';
 
 /** The note shown for a half-right answer (PLAN §17). */
 export const ALMOST_NOTE = 'Almost! Fix the small mistake and try again.';
@@ -68,8 +68,10 @@ function notAlmost(): Pick<TypedGrade, 'almost' | 'closest' | 'diff' | 'slips'> 
  * correct=false, almost=true, with the closest accepted answer and a diff.
  * The closest is the one with the fewest slips (then fewest hard slips, then
  * the first in the list).
+ * `options.isWord` (e.g. the word bank) keeps a hard slip that makes a
+ * different real word or form wrong (see slips.ts).
  */
-export function gradeTyped(given: string, accepted: string[]): TypedGrade {
+export function gradeTyped(given: string, accepted: string[], options: SlipOptions = {}): TypedGrade {
   const g = normalizeAnswer(given);
   const wrong: TypedGrade = { correct: false, spacingOnly: false, matched: null, note: null, ...notAlmost() };
   if (g === '') return wrong;
@@ -106,7 +108,7 @@ export function gradeTyped(given: string, accepted: string[]): TypedGrade {
   for (const a of normalized) {
     if (a.norm === '') continue;
     const tidy = a.raw.normalize('NFC').trim().replace(/\s+/gu, ' ');
-    const r = analyzeSlips(g, a.norm, tidy);
+    const r = analyzeSlips(g, a.norm, tidy, options);
     if (r && (!best || r.slips < best.slips || (r.slips === best.slips && r.hard < best.hard))) {
       best = { raw: a.raw, slips: r.slips, hard: r.hard, diff: r.diff };
     }

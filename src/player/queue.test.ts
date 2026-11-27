@@ -243,7 +243,7 @@ describe('focused retry', () => {
     expect(ids(q)).toEqual(['e01#0', 'e02#0']);
   });
 
-  it('queueStats counts focused retries as retried, not as first tries', () => {
+  it('queueStats counts focused retries as one exercise practised again, not as first tries', () => {
     let q = createQueue(lesson([choose('e01')]));
     q = advance(answerCurrent(q, false, [retry('e01-r1', []), retry('e01-r2', [])]));
     q = step(step(q, true), true);
@@ -251,7 +251,8 @@ describe('focused retry', () => {
     const s = queueStats(q);
     expect(s.firstTries).toBe(1);
     expect(s.accuracy).toBe(0);
-    expect(s.retried).toBe(2);
+    // Two focused retries of the same exercise: "1 exercise practised again".
+    expect(s.retried).toBe(1);
   });
 });
 

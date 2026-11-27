@@ -1,6 +1,14 @@
 // Small slips in typed answers count as half right (PLAN §17).
 import { describe, expect, it } from 'vitest';
 import { ALMOST_NOTE, analyzeSlips, charSlip, gradeTyped, isConsonantFamily, isLookalikeVowel } from './index.ts';
+import { PARTICLES, WHOLE_WORDS } from './slips.ts';
+import { createWordIndex, matchWord, type WordEntry } from '../vocab/lookup.ts';
+import wordsJson from '../../../data/words.json';
+
+const BANK = (wordsJson as { words: WordEntry[] }).words;
+const bankIndex = createWordIndex(BANK);
+/** The word bank as the grader's real-word test (what the player can pass). */
+const isWord = (w: string) => matchWord(bankIndex, w) !== null;
 
 /** The diff as text with the wrong runs in [brackets]. */
 function marked(given: string, accepted: string[]): string | null {
@@ -72,8 +80,8 @@ describe('gradeTyped: almost (half right)', () => {
   });
 
   it('accepts 요 typed as 여 and the other look-alike vowels', () => {
-    // ㅛ/ㅕ is not a look-alike pair: only a hard slip, so only in 4+ syllables.
-    expect(marked('가여', ['가요'])).toBeNull();
+    // ㅛ/ㅕ is not a look-alike pair: a hard slip, which a short answer may have too.
+    expect(marked('가여', ['가요'])).toBe('가[요]');
     expect(marked('저는 학생이에여', ['저는 학생이에요'])).toBe('저는 학생이에[요]');
     expect(marked('감사합니다', ['감사합니다'])).toBeNull(); // correct, not almost
     expect(almost('감샤합니다', '감사합니다')).toBe(true); // ㅏ/ㅑ
@@ -82,11 +90,10 @@ describe('gradeTyped: almost (half right)', () => {
     expect(almost('얘기', '예기')).toBe(true); // ㅒ/ㅖ
   });
 
-  it('only the PLAN §17 vowel pairs: other vowel changes in short answers are wrong', () => {
-    expect(almost('거기', '고기')).toBe(false); // 'there' for 'meat'
-    expect(almost('오디', '어디')).toBe(false);
-    expect(almost('너', '노')).toBe(false);
-    expect(almost('웨요', '왜요')).toBe(false);
+  it('another vowel change is a hard slip (one other letter), in short answers too', () => {
+    expect(marked('오디', ['어디'])).toBe('[어]디');
+    expect(almost('거기', '고기')).toBe(true); // letters only: no word bank given
+    expect(almost('웨요', '왜요')).toBe(false); // ㅙ → ㅞ is two keys
   });
 
   it('never calls the copula 이에요/예요 mixed up a slip', () => {
@@ -155,11 +162,15 @@ describe('gradeTyped: almost (half right)', () => {
     expect(gradeTyped('네, 하생이에요', ['네 학생이에요']).slips).toBe(1);
   });
 
-  it('allows one other wrong letter only in answers of 4+ syllables', () => {
-    // 가요 / 와요 / 아요: a different word, too short to call it a slip.
-    expect(almost('와요', '가요')).toBe(false);
-    expect(almost('아요', '가요')).toBe(false);
-    expect(almost('먹아요', '먹어요')).toBe(false);
+  it('allows one other wrong letter at any length (PLAN §17: 1 slip per 4 syllables)', () => {
+    expect(almost('와요', '가요')).toBe(false); // ㄱ → ㅇ and ㅏ → ㅘ: two keys
+    expect(marked('아요', ['가요'])).toBe('[가]요');
+    expect(marked('먹아요', ['먹어요'])).toBe('먹[어]요');
+    expect(marked('친그', ['친구'])).toBe('친[구]');
+    expect(almost('물', '눌')).toBe(true);
+    // Still only one slip in 1–4 syllables.
+    expect(almost('친그야', '친구예요')).toBe(false);
+    expect(almost('아요', '가요요')).toBe(false);
     // Long enough: one wrong letter is a slip.
     expect(marked('저는 학생이에어', ['저는 학생이에요'])).toBe('저는 학생이에[요]');
     expect(almost('학교에 갔어요', '학교에 갔아요')).toBe(true);
@@ -170,9 +181,14 @@ describe('gradeTyped: almost (half right)', () => {
     expect(gradeTyped('학꾜에 갔아요', ['학교에 갔어요']).slips).toBe(2);
   });
 
-  it('allows one extra or missing key that moves the syllable split (4+ syllables)', () => {
+  it('allows one extra or missing key that moves the syllable split, at any length', () => {
     expect(marked('사과를 머거요', ['사과를 먹어요'])).toBe('사과를 [먹어]요');
-    expect(almost('머거요', '먹어요')).toBe(false); // too short
+    // The review's short 요-form answers: one key each.
+    expect(marked('머거요', ['먹어요'])).toBe('[먹어]요');
+    expect(marked('이써요', ['있어요'])).toBe('[있어]요');
+    expect(marked('좋ㅏ요', ['좋아요'])).toBe('좋[아]요');
+    expect(marked('살암', ['사람'])).toBe('[사람]');
+    expect(gradeTyped('이써요', ['있어요']).slips).toBe(1);
     expect(almost('저는 학ㅅㅇ이에요', '저는 학생이에요')).toBe(true); // vowel key missed
     expect(almost('저는 학생ㅇ이에요', '저는 학생이에요')).toBe(true); // a stray key
     expect(almost('저는 학생이에ㅛ', '저는 학생이에요')).toBe(true); // ㅇ missed
@@ -189,6 +205,31 @@ describe('gradeTyped: almost (half right)', () => {
     expect(almost('학교에 와', '학교에 가')).toBe(false);
     // Without the space too.
     expect(almost('학생는바빠요', '학생은 바빠요')).toBe(false);
+  });
+
+  it('a particle-like last syllable that is part of the word is not a particle', () => {
+    // 사과 → 사가: the ㅗ of ㅘ missed, a one-key slip, not 과 swapped for 가.
+    expect(marked('사가 주세요', ['사과 주세요'])).toBe('사[과] 주세요');
+    expect(almost('사고 주세요', '사과 주세요')).toBe(true);
+    expect(almost('아의예요', '아이예요')).toBe(true); // ㅢ: one extra key
+    expect(almost('누과예요', '누가예요')).toBe(true);
+    // A real particle after the word is still guarded.
+    expect(almost('사과가 좋아요', '사과는 좋아요')).toBe(false);
+    expect(almost('아이은 바빠요', '아이는 바빠요')).toBe(false);
+    expect(almost('학생는 바빠요', '학생은 바빠요')).toBe(false);
+    // A particle after a one-syllable word or after a whole word is still a particle.
+    expect(almost('제과 해요', '제가 해요')).toBe(false);
+    expect(almost('나이과 많아요', '나이가 많아요')).toBe(false);
+    expect(almost('물를 주세요', '물을 주세요')).toBe(false);
+    // The copula guard still holds after a whole word.
+    expect(almost('아이에요', '아이예요')).toBe(false);
+  });
+
+  it('WHOLE_WORDS has every bank word that ends in a particle-like syllable', () => {
+    // A new bank word like 가게 must be listed, or a slip on its last syllable reads as a particle swap.
+    const words = BANK.flatMap((w) => w.hangul.normalize('NFC').trim().split(/\s+/u));
+    const missing = words.filter((w) => w.length >= 2 && PARTICLES.has(w.slice(-1)) && !WHOLE_WORDS.has(w));
+    expect(missing).toEqual([]);
   });
 
   it('still allows a look-alike slip right next to a particle', () => {
@@ -252,6 +293,46 @@ describe('gradeTyped: almost (half right)', () => {
     const r = gradeTyped('먹여요', ['  먹어요 .'.normalize('NFD')]);
     expect(r.almost).toBe(true);
     expect(r.diff.map((d) => d.text).join('')).toBe('먹어요 .');
+  });
+});
+
+describe('gradeTyped with the word bank (isWord)', () => {
+  const almostBank = (given: string, accepted: string) => gradeTyped(given, [accepted], { isWord }).almost;
+
+  it('a hard slip that makes a different real word stays wrong', () => {
+    expect(almostBank('거기', '고기')).toBe(false); // 'there' for 'meat'
+    expect(almostBank('너', '노')).toBe(false); // 너 is a word
+    expect(almostBank('자요', '사요')).toBe(false); // sleep for buy
+    expect(almostBank('사과를 자요', '사과를 사요')).toBe(false); // long answers too
+    expect(almostBank('어디 자요', '어디 가요')).toBe(false);
+  });
+
+  it('a hard slip that makes a different form of the word stays wrong', () => {
+    expect(almostBank('먹아요', '먹어요')).toBe(false); // a real stem + ending: a grammar mistake
+  });
+
+  it('a hard slip that makes no word is still a slip', () => {
+    expect(almostBank('머거요', '먹어요')).toBe(true);
+    expect(almostBank('이써요', '있어요')).toBe(true);
+    expect(almostBank('좋ㅏ요', '좋아요')).toBe(true);
+    expect(almostBank('친그', '친구')).toBe(true);
+    expect(almostBank('살암', '사람')).toBe(true);
+    expect(almostBank('오디', '어디')).toBe(true);
+  });
+
+  it('never blocks soft slips (PLAN §17 lists them as slips even when the result is a word)', () => {
+    expect(almostBank('내', '네')).toBe(true);
+    expect(almostBank('져는 학생이에요', '저는 학생이에요')).toBe(true);
+  });
+
+  it('only the word the hard slip is in counts, not the real words typed right around it', () => {
+    // 저는 is a real word, typed as in the answer; the slip is in 학생이에어, no word.
+    expect(almostBank('저는 학생이에어', '저는 학생이에요')).toBe(true);
+    expect(almostBank('친구를 머거요', '친구를 먹어요')).toBe(true);
+  });
+
+  it('wrong-but-real forms with a different syllable count are never slips', () => {
+    for (const g of ['가세요', '가서', '가', '가요요']) expect(almostBank(g, '가요'), g).toBe(false);
   });
 });
 

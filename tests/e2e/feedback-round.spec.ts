@@ -721,14 +721,15 @@ test.describe('More sheet', () => {
     await expect
       .poll(() => notes(writes, 'not_needed').map((n) => [n.exercise_id, n.refs, n.lesson_id]), { timeout: 10_000 })
       .toEqual([['e04', ['word:w0047'], null]]);
-    // Pressing it again undoes it (PLAN §17): the exercises come back, the flag row goes, and a note says so.
+    // Pressing it again undoes it (PLAN §17): the exercises come back, the flag row goes, and as the
+    // not_needed note was already sent, an "Undo not_needed:" note cancels it for the generator.
     await word.click();
     await expect(word).toHaveAttribute('aria-pressed', 'false');
     await expect(progressBar(page)).toHaveAttribute('aria-valuemax', '15');
     await expect(page.locator('.player-toast')).toContainText('Undone');
     await expect
       .poll(() => notes(writes, 'other').map((n) => [n.exercise_id, n.refs, n.text]), { timeout: 10_000 })
-      .toEqual([['e04', ['word:w0047'], 'I need this word after all: 이름']]);
+      .toEqual([['e04', ['word:w0047'], 'Undo not_needed: 이름. I need this word after all (ignore the not_needed note).']]);
     // 이름 had a row from "Got it" before the flag: it goes back to that row, unflagged.
     await expect
       .poll(() => writes.rows('item_progress').filter((p) => p.item_id === 'w0047').at(-1)?.flag, { timeout: 10_000 })

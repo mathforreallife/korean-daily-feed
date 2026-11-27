@@ -100,6 +100,7 @@ async function setup(page: Page) {
 interface Attempt {
   id: string;
   exercise_id: string;
+  skill?: string;
   correct: boolean;
   answer_given: string;
   helped?: boolean;
@@ -291,7 +292,7 @@ test.describe('mark a word you don’t know', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lesson done');
     await expect(page.locator('.lesson-summary-saved .lesson-summary-ko')).toHaveText(['안녕하세요']);
     await expect.poll(() => attempts(writes).map((a) => [a.exercise_id, a.correct]), { timeout: 10_000 }).toEqual([
-      ['saved-1', true],
+      [expect.stringMatching(/^saved-1-/), true], // the id carries a per-lesson hash
     ]);
     expect(errors).toEqual([]);
   });
@@ -353,17 +354,24 @@ test.describe('skip speaking or listening for now', () => {
     await continueOn(page);
     // e14 (speaking) and e15 (speaking + listening) are skipped: the lesson is done.
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lesson done');
-    // Exercises a pause skipped on its own are sent as skipped notes too (once each).
+    // Exercises a pause skipped on its own are sent as skipped notes too (once each), and so is
+    // the dialogue's left-out "say it" step (e13).
     await expect
       .poll(() => notes(writes, 'skipped').map((n) => [n.exercise_id, n.text]), { timeout: 10_000 })
       .toEqual([
         ['e03', 'speaking'],
         ['e06', 'listening'],
+        ['e13', 'speaking'],
         ['e14', 'speaking'],
         ['e15', 'speaking'],
       ]);
 
     await expect.poll(() => attempts(writes).map((a) => a.exercise_id), { timeout: 10_000 }).toEqual(['e04', 'e05', 'e13']);
+    // The dialogue was only read (its say-it step was left out): no speaking credit.
+    expect(attempts(writes).find((a) => a.exercise_id === 'e13')).toMatchObject({
+      skill: 'reading',
+      detail: expect.objectContaining({ speaking_skipped: true }),
+    });
 
     // Settings shows both pauses with Resume.
     await page.goto('./#/settings');

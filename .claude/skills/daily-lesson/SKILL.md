@@ -19,7 +19,7 @@ Needed env vars: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `LEARNER_EMAIL`. I
 ```sh
 npm run gen:context            # writes tmp/context.json and tmp/known.json
 ```
-`tmp/known.json` is the exact list of words the learner knows (word ids from their progress, plus the Hangul of their My words and grammar ids taught so far). `validate:lesson` reads it with `--known`.
+`tmp/known.json` is the exact list of words the learner knows (word ids from their progress, plus the Hangul of their My words and grammar ids taught so far). `validate:lesson` reads it with `--known`. With `--known`, taught grammar is **only** the grammar ids in that list (plus the Duolingo start point's and the lesson's `grammar_ids`), not every earlier unit's, so `gen:context` must put every taught grammar id (`g023` or `grammar:g023`) in `known.json`. A missing one makes its pattern words (이거, 얼마, 거예요) and its endings and particles (-아서, 을/를) fail as "not in the learner's known list".
 Options: `-- --date YYYY-MM-DD` (default: tomorrow in Europe/Madrid when run after 18:00, else today), `-- --kind sample`, `-- --fake-results <file>` (for simulated sample days; never touches real data).
 
 If it says a lesson for that date is already `ready` / `started` / `completed`, stop: nothing to do. A lesson that is still `ready` but for an *earlier* date was never started; the save step replaces it, so carry on.
@@ -47,6 +47,7 @@ If it says a lesson for that date is already `ready` / `started` / `completed`, 
 3. **Feedback notes.**
    - `question`: answer every one in a `tip` (or `explanation`) on an exercise that uses those refs, short and accurate, starting with what was asked ("You asked about 저도 vs 저는: …"). If no exercise fits, add a short one that does.
    - `not_needed`: never use those items again, in any field (not even as distractors). Pick a replacement word from `unit.core_word_ids` if it was a new word.
+     Ignore a `not_needed` note when a later `other` note on the same refs starts with "Undo not_needed:" (the learner tapped "I don't need this word" again to take it back). Use that word as usual, and mark both notes handled.
    - `problem`: check the reported issue; if it points at a pattern (an ambiguous tile, an unnatural sentence), avoid it today and mention it in the note.
    - `skipped`: the learner couldn't speak or listen at that moment. **Make it up today**: put the skipped speaking or listening practice back in (same refs, a similar exercise in today's scenario), on top of the usual speaking.
    - `unknown_word`: the learner met a word they didn't know (its Hangul is in `text` or `refs`). **Re-teach it properly**: if it is not in the known list, treat it like a new word (a `new_word` exercise in a sentence, then 4+ exercises), counting it toward `new_word_target`; if it was known, practise it again with a `tip`. Also look at `new_my_words` with `source: "lesson"`: the same words, saved to My words.

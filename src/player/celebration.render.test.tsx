@@ -101,3 +101,19 @@ describe('Celebration render', () => {
     expect(html).toContain('<span class="celebration-sr">7%</span>');
   });
 });
+
+// Review settings-ui-motion #0: the 'complete' sound was started twice (by the
+// player's finish() and by Celebration). Celebration is now the only caller.
+describe("the 'complete' sound", () => {
+  it('is played only by Celebration', () => {
+    const sources = import.meta.glob<string>(['./**/*.{ts,tsx}', '!./**/*.test.{ts,tsx}'], {
+      query: '?raw',
+      import: 'default',
+      eager: true,
+    });
+    const callers = Object.entries(sources)
+      .filter(([, text]) => /playSfx\(\s*'complete'/.test(text))
+      .map(([path]) => path);
+    expect(callers).toEqual(['./Celebration.tsx']);
+  });
+});

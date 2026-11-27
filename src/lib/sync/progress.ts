@@ -78,7 +78,26 @@ export interface Snapshot {
   change?: string;
 }
 
-/** Same progress, field by field (key order and array identity don't matter). */
+/**
+ * Same moment in time. The device writes '...123Z' but the server's
+ * timestamptz comes back as '...123+00:00', so the text alone can't be compared.
+ */
+export function sameInstant(a: string | null, b: string | null): boolean {
+  if (a === b) return true;
+  if (a === null || b === null) return false;
+  const ta = Date.parse(a);
+  const tb = Date.parse(b);
+  return Number.isFinite(ta) && ta === tb;
+}
+
+/** A timestamp in the device's own form ('...Z'); text that isn't a date is kept as it is. */
+function isoInstant(v: string | null | undefined): string | null {
+  if (v === null || v === undefined) return null;
+  const t = Date.parse(v);
+  return Number.isFinite(t) ? new Date(t).toISOString() : v;
+}
+
+/** Same progress, field by field (key order, array identity and timestamp format don't matter). */
 function sameProgress(a: Progress | null, b: Progress | null): boolean {
   if (a === null || b === null) return a === b;
   return (
@@ -86,11 +105,11 @@ function sameProgress(a: Progress | null, b: Progress | null): boolean {
     a.due_date === b.due_date &&
     a.correct_count === b.correct_count &&
     a.wrong_count === b.wrong_count &&
-    a.introduced_at === b.introduced_at &&
-    a.mastered_at === b.mastered_at &&
-    a.last_seen === b.last_seen &&
+    sameInstant(a.introduced_at, b.introduced_at) &&
+    sameInstant(a.mastered_at, b.mastered_at) &&
+    sameInstant(a.last_seen, b.last_seen) &&
     a.flag === b.flag &&
-    a.flag_at === b.flag_at &&
+    sameInstant(a.flag_at, b.flag_at) &&
     a.days_correct.join('|') === b.days_correct.join('|') &&
     a.skills_correct.join('|') === b.skills_correct.join('|')
   );
@@ -237,7 +256,7 @@ export async function stepProgressIn(
  */
 function fallbackRestore(current: Progress | null, before: Progress | null, after: Progress | undefined): Progress | null | undefined {
   if (after === undefined || current === null || sameProgress(current, after)) return copyOrNull(before);
-  if (current.flag === after.flag && current.flag_at === after.flag_at) {
+  if (current.flag === after.flag && sameInstant(current.flag_at, after.flag_at)) {
     return { ...restoreProgress(current), flag: before?.flag ?? null, flag_at: before?.flag_at ?? null };
   }
   return undefined;
@@ -406,6 +425,7 @@ interface ServerProgressRow extends Progress {
   item_id: string;
 }
 
+/** A server row in the device's form: timestamps as '...Z', so it compares equal to what this device wrote. */
 function toProgress(r: ServerProgressRow): Progress {
   return {
     box: r.box,
@@ -414,11 +434,11 @@ function toProgress(r: ServerProgressRow): Progress {
     wrong_count: r.wrong_count,
     days_correct: r.days_correct ?? [],
     skills_correct: r.skills_correct ?? [],
-    introduced_at: r.introduced_at ?? null,
-    mastered_at: r.mastered_at ?? null,
-    last_seen: r.last_seen ?? null,
+    introduced_at: isoInstant(r.introduced_at),
+    mastered_at: isoInstant(r.mastered_at),
+    last_seen: isoInstant(r.last_seen),
     flag: r.flag ?? null,
-    flag_at: r.flag_at ?? null,
+    flag_at: isoInstant(r.flag_at),
   };
 }
 

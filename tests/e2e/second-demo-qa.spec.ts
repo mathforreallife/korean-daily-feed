@@ -13,6 +13,11 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { recordSupabaseWrites, signedIn, type SupabaseWrites } from './fixtures';
 
+// Many tests skip 8–12 exercises first (about 1–2.5 s each), which alone takes
+// 12–18 s, so the default 30 s runs out under parallel load. Tests that set
+// their own timeout keep it.
+test.describe.configure({ timeout: 90_000 });
+
 // ── Setup (same fakes as second-demo.spec.ts) ────────────────────────────────
 
 async function installSpies(page: Page) {
@@ -145,7 +150,8 @@ async function skipWithAlreadyKnow(page: Page) {
     if (!(await movedOn())) {
       await flagGroup(page).getByRole('button', { name: 'Already know' }).click({ timeout: 2_000 });
     }
-    await expect.poll(movedOn, { timeout: 2_000 }).toBe(true);
+    // Shorter poll steps than the default 100/250/500/1000 ms, so a finished skip is seen sooner.
+    await expect.poll(movedOn, { timeout: 2_000, intervals: [50, 100, 200] }).toBe(true);
   }).toPass({ timeout: 15_000 });
 }
 

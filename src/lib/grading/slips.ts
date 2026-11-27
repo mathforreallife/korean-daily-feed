@@ -23,9 +23,12 @@
 // - one extra or missing key that may also shift the syllable split
 //   (먹어 → 머거, 생 → ㅅㅇ, an extra lone ㅇ);
 // - two adjacent keys typed in the wrong order.
-// A hard slip changes a letter, so in a short answer it is usually a different
-// word (가요 / 와요). It only counts when the answer has at least 4 syllables,
-// and at most one hard slip is allowed.
+// At most one hard slip is allowed, at any answer length (PLAN §17 limits slips
+// only by the count below), so 이써요 / 머거요 / 친그 are half right.
+// A hard slip changes a letter, so it can make a different real word (고기 →
+// 거기, 사요 → 자요). When the caller passes `isWord` (e.g. backed by the word
+// bank), a hard slip never counts if the typed word it lands in is a real word
+// that is not in the accepted answer: that is a different word or form, wrong.
 //
 // Limits: at most one slip per syllable; at most 2 slips overall and at most
 // 1 per 4 syllables (ceil(syllables / 4), so 1–4 syllables allow 1, 5+ allow 2).
@@ -34,13 +37,26 @@
 // of a word (은/는/이/가/을/를/의/에/도/와/과/로/만/서/게/께/랑), e.g. 학생은 → 학생는,
 // 책을 → 책를, 학교에 → 학교의, and the copula 이에요/예요 mixed up (지수에요,
 // 학생이예요: 에 and 예 before 요). Those are grammar mistakes and stay wrong. A
-// missing or extra syllable is never a slip either (가요 / 가세요).
+// missing or extra syllable is never a slip either (가요 / 가세요). The
+// particle rule only applies where a particle can be: a one-syllable word and a
+// whole word that just ends in a particle-like syllable (사과, 아이, 그래서) have
+// none, so 사과 → 사가 is a normal one-key slip.
 
 import { decomposeSyllable, isJamo, isSyllable, splitCompoundFinal, splitCompoundVowel, toJamo } from '../hangul/jamo.ts';
 
 export interface DiffRun {
   text: string;
   wrong: boolean;
+}
+
+export interface SlipOptions {
+  /**
+   * True when a typed word (one eojeol, no punctuation) is a real word or
+   * word form, e.g. backed by the word bank's matchWord. A hard slip that
+   * makes such a word (one not in the accepted answer) is a different word
+   * or form, never a slip. Without it, hard slips are judged on letters only.
+   */
+  isWord?: (word: string) => boolean;
 }
 
 export interface SlipAnalysis {
@@ -65,8 +81,25 @@ const LOOKALIKE_VOWELS: readonly (readonly string[])[] = [
 
 const CONSONANT_FAMILIES: readonly string[] = ['ㄱㄲㅋ', 'ㄷㄸㅌ', 'ㅂㅃㅍ', 'ㅅㅆ', 'ㅈㅉㅊ'];
 
-/** Particles (and the verb 가/와) that must never be swapped for one another at the end of a word. */
-const PARTICLES = new Set([...'은는이가을를의에도와과로만서게께랑']);
+/**
+ * Particles (and the verb endings 가/와, as in 나가/들어와) that must never be
+ * swapped for one another at the end of a word of 2+ syllables (see units()).
+ */
+export const PARTICLES: ReadonlySet<string> = new Set([...'은는이가을를의에도와과로만서게께랑']);
+
+/**
+ * Words whose last syllable looks like a particle but is part of the word, so a
+ * slip there is not a particle swap. Every such one-word entry of the word bank
+ * (data/words.json; slips.test.ts checks it stays complete), plus a few common
+ * nouns outside it. Kept inline so grading never waits for the lazy word bank.
+ */
+export const WHOLE_WORDS: ReadonlySet<string> = new Set([
+  // Word bank.
+  '아이', '나이', '가게', '같이', '어떻게', '많이', '나중에', '가을', '별로', '그래서',
+  '이렇게', '이따가', '바로', '회의', '하지만', '다음에', '어서',
+  // Common words outside the bank.
+  '사과', '오이', '누가',
+]);
 
 /** The copula's 에/예 (이에요 / 예요): mixing them up is a grammar mistake, not a slip. */
 const COPULA = new Set(['에', '예']);
@@ -150,27 +183,36 @@ export function charSlip(a: string, g: string): Kind | null {
 
 interface Unit {
   ch: string;
-  /** Index in the raw accepted string (accepted side only). */
+  /** Index in the raw string (used on the accepted side only). */
   at: number;
-  /** True for the last character of a word (before a space or the end). */
-  wordEnd: boolean;
+  /** The word (between spaces, no punctuation) this character is in. */
+  word: string;
+  /** True for a particle-like last syllable of a word that can have a particle (see WHOLE_WORDS). */
+  particle: boolean;
   /** True for the copula's 에/예 (followed by 요). */
   copula: boolean;
 }
 
 /** The characters compared: no spaces and no punctuation (both are ignored). */
 function units(text: string): Unit[] {
-  const chars = Array.from(text);
   const out: Unit[] = [];
   let at = 0;
-  chars.forEach((ch, i) => {
-    if (!/\s/u.test(ch) && !PUNCT.test(ch)) {
-      const rest = chars.slice(i + 1).filter((c) => !PUNCT.test(c));
-      const next = rest[0];
-      out.push({ ch, at, wordEnd: next === undefined || /\s/u.test(next), copula: COPULA.has(ch) && next === '요' });
+  // Split on spaces but keep them, so `at` stays an index into `text`.
+  for (const part of text.split(/(\s+)/u)) {
+    const chars = Array.from(part).filter((c) => !PUNCT.test(c));
+    const word = chars.join('');
+    // A particle needs something before it: a one-syllable word is the word itself.
+    const canHaveParticle = chars.length >= 2 && !WHOLE_WORDS.has(word);
+    let k = 0;
+    for (const ch of Array.from(part)) {
+      if (!/\s/u.test(ch) && !PUNCT.test(ch)) {
+        const last = k === chars.length - 1;
+        out.push({ ch, at, word, particle: last && canHaveParticle && PARTICLES.has(ch), copula: COPULA.has(ch) && chars[k + 1] === '요' });
+        k++;
+      }
+      at += ch.length;
     }
-    at += ch.length;
-  });
+  }
   return out;
 }
 
@@ -184,7 +226,7 @@ function units(text: string): Unit[] {
 function grammarSwap(a: readonly Unit[], g: readonly string[]): boolean {
   return a.some((u, k) => {
     const typed = [g[k], g[g.length - a.length + k]].filter((c): c is string => c !== undefined && c !== u.ch);
-    if (u.wordEnd && PARTICLES.has(u.ch) && typed.some((c) => PARTICLES.has(c))) return true;
+    if (u.particle && typed.some((c) => PARTICLES.has(c))) return true;
     return u.copula && typed.some((c) => COPULA.has(c));
   });
 }
@@ -211,13 +253,29 @@ function better(a: Cell, b: Cell): boolean {
  * `display` is the accepted answer as shown in the diff; `accepted` must be a
  * prefix of it (normalizeAnswer of a tidied text is).
  */
-export function analyzeSlips(given: string, accepted: string, display: string = accepted): SlipAnalysis | null {
+export function analyzeSlips(
+  given: string,
+  accepted: string,
+  display: string = accepted,
+  options: SlipOptions = {},
+): SlipAnalysis | null {
   const A = units(accepted);
-  const G = units(given).map((u) => u.ch);
+  const typedUnits = units(given);
+  const G = typedUnits.map((u) => u.ch);
   const syllables = A.filter((u) => isSyllable(u.ch)).length;
   if (syllables === 0) return null;
   const maxSlips = Math.min(2, Math.ceil(syllables / 4));
-  const maxHard = syllables >= 4 ? 1 : 0;
+  const maxHard = 1;
+
+  // Typed characters inside a real word the answer doesn't have: a hard slip
+  // there made a different word or form (고기 → 거기), not a typo.
+  const acceptedWords = new Set(A.map((u) => u.word));
+  const realCache = new Map<string, boolean>();
+  const otherWord = typedUnits.map(({ word }) => {
+    if (!options.isWord || acceptedWords.has(word)) return false;
+    if (!realCache.has(word)) realCache.set(word, options.isWord(word));
+    return realCache.get(word)!;
+  });
 
   // best[i][j]: the cheapest way to turn A[0..i) into G[0..j).
   const best: Cell[][] = Array.from({ length: A.length + 1 }, () => Array.from({ length: G.length + 1 }, () => INF));
@@ -226,6 +284,7 @@ export function analyzeSlips(given: string, accepted: string, display: string = 
   const relax = (i: number, j: number, di: number, dj: number, kind: Kind | 'match', marks: number[]) => {
     const from = best[i - di]?.[j - dj];
     if (!from || from.slips === Infinity) return;
+    if (kind === 'hard' && otherWord.slice(j - dj, j).some(Boolean)) return;
     const cell: Cell = {
       slips: from.slips + (kind === 'match' ? 0 : 1),
       hard: from.hard + (kind === 'hard' ? 1 : 0),

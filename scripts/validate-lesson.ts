@@ -6,7 +6,9 @@
 // With data/words.json and data/curriculum.json, vocab control (PLAN §17)
 // checks that every Korean word is known or new today: known = words of
 // earlier units + the Duolingo start point, or, with --known, the learner's
-// known list (written by gen:context) + the Duolingo start point.
+// known list (written by gen:context) + the Duolingo start point. Endings and
+// particles need their grammar point taught: of earlier units, or, with
+// --known, the grammar ids in the known list (plus grammar_ids either way).
 // --context reads new_word_target and the "My words" from gen:context.
 // Prints errors and warnings; exits 1 on errors.
 import { existsSync, readFileSync } from 'node:fs';

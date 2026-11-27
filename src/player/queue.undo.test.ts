@@ -9,6 +9,7 @@ import {
   createQueue,
   currentItem,
   droppedByRef,
+  heldBack,
   isDone,
   markKnown,
   pendingRetries,
@@ -139,6 +140,34 @@ describe('unskipRef (undo "I don\'t need this word")', () => {
     const dropped = droppedByRef(q, 'word:a');
     expect(unskipRef(q, dropped)).toBe(q);
   });
+
+  // Review player-ui #2: an item that also uses another word still marked "not needed".
+  it('keeps out an item that uses another word still marked, until that one is undone too', () => {
+    const q = createQueue(lesson([choose('x', ['word:a', 'word:b']), choose('z', ['word:c']), choose('y', ['word:a', 'word:b'])]));
+    const restoreA = droppedByRef(q, 'word:a');
+    let marked = skipRef(q, 'word:a');
+    const restoreB = droppedByRef(marked, 'word:b');
+    marked = skipRef(marked, 'word:b');
+    expect(restoreB).toEqual([]); // y was already gone
+    expect(keys(marked)).toEqual(['x#0', 'z#0']);
+
+    // Undo a while b is still marked: y stays out and is held under b.
+    const held = heldBack(restoreA, ['word:b']);
+    expect(held.map((h) => [h.ref, h.dropped.item.key])).toEqual([['word:b', 'y#0']]);
+    const afterA = unskipRef(marked, restoreA, ['word:b']);
+    expect(afterA).toBe(marked);
+    expect(afterA.skipped).toEqual(['y']);
+
+    // Undo b too: y comes back, in its place.
+    const afterB = unskipRef(afterA, [...restoreB, ...held.map((h) => h.dropped)], []);
+    expect(keys(afterB)).toEqual(['x#0', 'z#0', 'y#0']);
+    expect(afterB.skipped).toEqual([]);
+  });
+
+  it('heldBack is empty when no other word is marked', () => {
+    const q = createQueue(lesson([choose('e01', ['word:a']), choose('e02', ['word:a', 'word:b'])]));
+    expect(heldBack(droppedByRef(q, 'word:a'), [])).toEqual([]);
+  });
 });
 
 describe('unmarkKnown (undo "Already know" after answering)', () => {
@@ -173,9 +202,51 @@ describe('appendReview', () => {
     expect(queueStats(after)).toMatchObject({ firstTries: 1, firstTryCorrect: 1 });
   });
 
+  // Review player-ui #1: saved-word reviews are not "practised again".
+  it('review items never count as exercises practised again', () => {
+    let q = createQueue(lesson([choose('e01')]));
+    q = advance(answerCurrent(q, true));
+    q = appendReview(q, [choose('saved-1'), choose('saved-2')], { sectionTitle: 'x', label: 'x' });
+    expect(q.items.slice(1).every((it) => it.review)).toBe(true);
+    q = advance(answerCurrent(q, true));
+    q = advance(answerCurrent(q, false));
+    expect(isDone(q)).toBe(true);
+    expect(queueStats(q).retried).toBe(0);
+  });
+
   it('skips ids already in the queue and returns the same queue when nothing is new', () => {
     const q = createQueue(lesson([choose('e01')]));
     const once = appendReview(q, [choose('saved-1')], { sectionTitle: 'x', label: 'x' });
     expect(appendReview(once, [choose('saved-1')], { sectionTitle: 'x', label: 'x' })).toBe(once);
   });
 });
+
+describe('queueStats.retried (review player-ui #1)', () => {
+  it('a retry a pause skipped was never played: not practised again', () => {
+    let q = createQueue(lesson([speak('e01')]));
+    q = advance(answerCurrent(q, false));
+    expect(currentItem(q)?.key).toBe('e01#1');
+    q = skipCurrent(q); // "Can't speak now" on the retry
+    expect(isDone(q)).toBe(true);
+    expect(queueStats(q).retried).toBe(0);
+  });
+
+  it('a retry still waiting is not counted yet; once answered it is', () => {
+    let q = createQueue(lesson([choose('e01'), choose('e02')]));
+    q = advance(answerCurrent(q, false));
+    expect(queueStats(q).retried).toBe(0);
+    q = advance(answerCurrent(q, true));
+    q = advance(answerCurrent(q, false)); // the retry, wrong again
+    expect(isDone(q)).toBe(true);
+    expect(queueStats(q).retried).toBe(1);
+  });
+
+  it('a retry skipped with "Already know" is not counted', () => {
+    let q = createQueue(lesson([choose('e01')]));
+    q = advance(answerCurrent(q, false));
+    q = markKnown(q, false);
+    expect(isDone(q)).toBe(true);
+    expect(queueStats(q).retried).toBe(0);
+  });
+});
+

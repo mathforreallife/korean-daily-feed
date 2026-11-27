@@ -289,6 +289,17 @@ async function resolveRejected(client: SupabaseClient, op: StoredOp, res: Postgr
   return 'drop';
 }
 
+/** Seqs the running flush round read: they may be on their way to the server right now. */
+let inFlight: ReadonlySet<number> = new Set();
+
+/**
+ * True when a running flush may be sending this op. Writes that cancel a
+ * queued op (unsaveWord) use it to tell "never sent" from "maybe sent".
+ */
+export function maybeSending(seq: number): boolean {
+  return inFlight.has(seq);
+}
+
 interface RoundResult {
   sent: number;
   stopped: boolean;
@@ -297,6 +308,7 @@ interface RoundResult {
 
 async function flushRound(client: SupabaseClient): Promise<RoundResult> {
   const all = await readOutbox();
+  inFlight = new Set(all.map((op) => op.seq));
   if (all.length === 0) return { sent: 0, stopped: false, empty: true };
 
   // Coalesce progress upserts / deletes: only the latest pending op per item is sent.
@@ -343,18 +355,22 @@ let rerun = false;
 async function runFlush(): Promise<FlushResult> {
   const client = getClient();
   let sent = 0;
-  if (client && (await hasSession(client))) {
-    do {
-      rerun = false;
-      let stopped = false;
-      for (let round = 0; round < MAX_ROUNDS; round++) {
-        const r = await flushRound(client);
-        sent += r.sent;
-        if (r.stopped) stopped = true;
-        if (r.stopped || r.empty) break;
-      }
-      if (stopped) break;
-    } while (rerun);
+  try {
+    if (client && (await hasSession(client))) {
+      do {
+        rerun = false;
+        let stopped = false;
+        for (let round = 0; round < MAX_ROUNDS; round++) {
+          const r = await flushRound(client);
+          sent += r.sent;
+          if (r.stopped) stopped = true;
+          if (r.stopped || r.empty) break;
+        }
+        if (stopped) break;
+      } while (rerun);
+    }
+  } finally {
+    inFlight = new Set();
   }
   return { sent, pending: await pendingCount() };
 }

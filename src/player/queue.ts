@@ -15,8 +15,10 @@
 //   no attempt, and skipWhile skips every item a pause covers as the queue moves.
 // - Flags can be undone (PLAN §17): unskipRef and unmarkKnown put back exactly
 //   the items skipRef and markKnown dropped (droppedByRef / pendingRetries).
+//   An item that also uses another ref still marked "not needed" stays out.
 // - Extra review items (the words saved with the highlighter) are appended at
-//   the end with appendReview; they are not first tries, so not in accuracy.
+//   the end with appendReview; they are not first tries, so not in accuracy,
+//   and not retries either ("practised again" counts only played retries).
 import type { Exercise, Lesson, SectionKind } from '../lib/lesson/types.ts';
 
 export interface QueueItem {
@@ -31,6 +33,8 @@ export interface QueueItem {
   sourceId: string;
   /** A label shown instead of the section title (e.g. "Words you saved"). */
   label?: string;
+  /** An extra review item from appendReview (not a retry of a lesson exercise). */
+  review?: boolean;
 }
 
 export interface PlayerQueue {
@@ -43,6 +47,8 @@ export interface PlayerQueue {
   skipped: string[];
   /** Exercise ids flagged "Already know"; never re-queued. */
   known: string[];
+  /** Source ids of lesson exercises whose retry was answered (played, not skipped). */
+  practisedAgain: string[];
 }
 
 function makeItem(
@@ -63,7 +69,7 @@ export function createQueue(lesson: Lesson): PlayerQueue {
       items.push(makeItem(exercise, section.title, section.kind, 0));
     }
   }
-  return { items, index: 0, firstTry: {}, skipped: [], known: [] };
+  return { items, index: 0, firstTry: {}, skipped: [], known: [], practisedAgain: [] };
 }
 
 /** The current item, or null when the lesson is done. */
@@ -93,6 +99,12 @@ export function answerCurrent(q: PlayerQueue, correct: boolean, focusedRetry?: r
   const item = currentItem(q);
   if (!item) return q;
   const firstTry = item.attempt === 0 ? { ...q.firstTry, [item.exercise.id]: correct } : q.firstTry;
+  // Counted when answered, so a retry a pause or "Already know" skipped is not;
+  // several focused retries of one exercise count as one exercise.
+  const practisedAgain =
+    item.attempt > 0 && !item.review && !q.practisedAgain.includes(item.sourceId)
+      ? [...q.practisedAgain, item.sourceId]
+      : q.practisedAgain;
   let items = q.items;
   if (!correct && canRequeue(q, item)) {
     const taken = new Set(items.map((it) => it.key));
@@ -106,7 +118,7 @@ export function answerCurrent(q: PlayerQueue, correct: boolean, focusedRetry?: r
     if (retries.length === 0) retries.push(makeItem(item.exercise, item.sectionTitle, item.sectionKind, 1));
     items = [...items, ...retries];
   }
-  return { ...q, items, firstTry };
+  return { ...q, items, firstTry, practisedAgain };
 }
 
 /**
@@ -194,17 +206,44 @@ function keysOf(q: PlayerQueue): Set<string> {
   return new Set(q.items.map((it) => it.key));
 }
 
+/** True when the item uses one of `refs` (e.g. the refs still marked "I don't need this word"). */
+function usesAny(item: QueueItem, refs: readonly string[]): boolean {
+  return item.exercise.refs.some((r) => refs.includes(r));
+}
+
+/**
+ * The items in `restore` that must stay out because they also use a ref in
+ * `stillSkipped`, each with the first such ref. The player moves them to that
+ * ref's restore list, so undoing that ref later brings them back.
+ */
+export function heldBack(
+  restore: readonly DroppedItem[],
+  stillSkipped: readonly string[],
+): { ref: string; dropped: DroppedItem }[] {
+  const out: { ref: string; dropped: DroppedItem }[] = [];
+  for (const d of restore) {
+    const ref = d.item.exercise.refs.find((r) => stillSkipped.includes(r));
+    if (ref !== undefined) out.push({ ref, dropped: d });
+  }
+  return out;
+}
+
 /**
  * Undoes "I don't need this word": puts the items skipRef dropped (from
  * droppedByRef) back where they were (after the same item; never before the
- * current one), and un-counts them as skipped.
+ * current one), and un-counts them as skipped. Items that also use a ref in
+ * `stillSkipped` (another word still marked "not needed") stay out.
  */
-export function unskipRef(q: PlayerQueue, restore: readonly DroppedItem[]): PlayerQueue {
+export function unskipRef(
+  q: PlayerQueue,
+  restore: readonly DroppedItem[],
+  stillSkipped: readonly string[] = [],
+): PlayerQueue {
   const taken = keysOf(q);
   const items = [...q.items];
   const firstIds = new Set<string>();
   for (const { item, after } of restore) {
-    if (taken.has(item.key)) continue;
+    if (taken.has(item.key) || usesAny(item, stillSkipped)) continue;
     const anchor = after === null ? -1 : items.findIndex((it) => it.key === after);
     items.splice(Math.max(anchor + 1, q.index + 1), 0, item);
     taken.add(item.key);
@@ -237,7 +276,7 @@ export function appendReview(
   const taken = keysOf(q);
   const added: QueueItem[] = [];
   for (const ex of exercises) {
-    const it: QueueItem = { ...makeItem(ex, opts.sectionTitle, 'review', 1), label: opts.label };
+    const it: QueueItem = { ...makeItem(ex, opts.sectionTitle, 'review', 1), label: opts.label, review: true };
     if (taken.has(it.key)) continue;
     taken.add(it.key);
     added.push(it);
@@ -256,7 +295,7 @@ export interface QueueStats {
   firstTryCorrect: number;
   /** 0–100, or null when nothing was graded. */
   accuracy: number | null;
-  /** Exercises that were re-queued. */
+  /** Lesson exercises practised again: a retry (or focused retries) actually answered. */
   retried: number;
   skipped: number;
 }
@@ -274,7 +313,7 @@ export function queueStats(q: PlayerQueue): QueueStats {
     firstTries,
     firstTryCorrect,
     accuracy: firstTries === 0 ? null : Math.round((firstTryCorrect / firstTries) * 100),
-    retried: q.items.filter((it) => it.attempt > 0).length,
+    retried: q.practisedAgain.length,
     skipped: q.skipped.length,
   };
 }

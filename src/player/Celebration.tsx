@@ -84,8 +84,10 @@ export function Celebration({ accuracy, pieces, sound = true }: CelebrationProps
     return () => window.clearTimeout(timer);
   }, []);
 
-  // A short arpeggio. A no-op when sound effects are off or audio isn't available;
-  // a second call within 50 ms (StrictMode's double effect) is dropped by playSfx.
+  // A short arpeggio, and the only place the lesson's 'complete' sound plays (the
+  // player doesn't play it too). A no-op when sound effects are off or audio
+  // isn't available; a second call within 50 ms (StrictMode's double effect) is
+  // dropped by playSfx.
   useEffect(() => {
     if (sound) playSfx('complete');
   }, [sound]);

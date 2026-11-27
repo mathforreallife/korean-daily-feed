@@ -26,13 +26,14 @@ const CTX: VocabContext = {
     word('w0017', '회사', 'noun', 'company'),
   ],
   units: [
-    { id: 'u01', core_word_ids: ['w0001', 'w0002', 'w0003', 'w0004', 'w0005', 'w0006', 'w0007', 'w0008', 'w0009'], grammar_ids: ['g002'], review_of_duolingo: true },
+    { id: 'u01', core_word_ids: ['w0001', 'w0002', 'w0003', 'w0004', 'w0005', 'w0006', 'w0007', 'w0008', 'w0009'], grammar_ids: ['g002', 'g007'], review_of_duolingo: true },
     { id: 'u02', core_word_ids: ['w0010', 'w0016'], grammar_ids: ['g044'] },
     { id: 'u03', core_word_ids: ['w0011', 'w0012', 'w0013'], grammar_ids: ['g008'] },
     { id: 'u04', core_word_ids: ['w0014', 'w0015'], grammar_ids: ['g047'] },
   ],
   grammar: [
     { id: 'g002', pattern: 'N이에요/예요' },
+    { id: 'g007', pattern: 'N은/는 (topic)' },
     { id: 'g008', pattern: 'N이/가 아니에요' },
     { id: 'g044', pattern: 'V-고 싶어요' },
     { id: 'g047', pattern: 'V-(으)ㄹ 거예요' },
@@ -97,7 +98,11 @@ describe('known words without --known', () => {
     // The past needs its own grammar point (g042), not only g008.
     expect(errorsFor('저는 학생이 아니었어요.', { grammar_ids: ['g008'] })).toEqual([expect.stringMatching(/"아니었어요" is in the past tense, grammar g042/)]);
     expect(errorsFor('저는 학생이 아니었어요.', { grammar_ids: ['g008', 'g042'] })).toEqual([]);
-    expect(errorsFor('갈 거예요.')).toEqual([expect.stringMatching(/"거예요" belongs to grammar g047/)]);
+    expect(errorsFor('갈 거예요.')).toEqual([
+      expect.stringMatching(/"갈" uses -\(으\)ㄹ, grammar g047 \(V-\(으\)ㄹ 거예요\) or g064, which is not taught yet/),
+      expect.stringMatching(/"거예요" belongs to grammar g047/),
+    ]);
+    expect(errorsFor('갈 거예요.', { grammar_ids: ['g047'] })).toEqual([]);
   });
 
   it('a grammar example or a set expression does not make a later bank verb known (regression)', () => {
@@ -114,7 +119,7 @@ describe('known words without --known', () => {
         word('w0107', '커피', 'noun', 'coffee'),
       ],
       units: [
-        { id: 'u01', core_word_ids: ['w0101', 'w0102', 'w0103', 'w0107'], grammar_ids: ['g001', 'g006', 'g032'], review_of_duolingo: true },
+        { id: 'u01', core_word_ids: ['w0101', 'w0102', 'w0103', 'w0107'], grammar_ids: ['g001', 'g004', 'g006', 'g020', 'g032'], review_of_duolingo: true },
         { id: 'u05', core_word_ids: [] },
         { id: 'u06', core_word_ids: ['w0104', 'w0106'] },
         { id: 'u07', core_word_ids: ['w0105'] },
@@ -129,7 +134,7 @@ describe('known words without --known', () => {
     const at = (ko: string) => errorsFor(ko, { unit_id: 'u05' }, ctx);
     expect(at('안녕히 가세요. 커피 주세요.')).toEqual([]);
     expect(at('친구랑 가요.')).toEqual([expect.stringMatching(/"가요" is 가다 \(w0104, "to go"\) from unit u06/)]);
-    expect(at('친구한테 줘요.')).toEqual([expect.stringMatching(/"줘요" is 주다 \(w0105, "to give"\) from unit u07/)]);
+    expect(at('친구가 줘요.')).toEqual([expect.stringMatching(/"줘요" is 주다 \(w0105, "to give"\) from unit u07/)]);
     expect(at('커피 먹어요.')).toEqual([expect.stringMatching(/"먹어요" is 먹다 \(w0106/)]);
     expect(at('친구가 갔어요.')).toHaveLength(1);
     // Once the verb is known, its forms are fine (the past still needs g042).
@@ -173,7 +178,9 @@ describe('known words without --known', () => {
       words: [...CTX.words, word('w0200', '이거', 'pronoun', 'this'), word('w0201', '스물', 'number', 'twenty'), word('w0202', '살', 'counter', 'years old')],
       units: CTX.units.map((u) => (u.id === 'u01' ? { ...u, core_word_ids: [...(u.core_word_ids ?? []), 'w0200', 'w0201', 'w0202'] } : u)),
     };
-    expect(errorsFor('이게 커피예요? 이걸 주세요.', {}, ctx)).toEqual([]);
+    expect(errorsFor('이게 커피예요? 이걸 주세요.', { grammar_ids: ['g029'] }, ctx)).toEqual([]);
+    // 이걸 = 이거 + 을: the object particle needs g029.
+    expect(errorsFor('이걸 주세요.', {}, ctx)).toEqual([expect.stringMatching(/"이걸" uses 를, grammar g029 or g030/)]);
     expect(errorsFor('스무 살이에요.', {}, ctx)).toEqual([]);
     // Without 이거 known, 이게 is still unknown.
     expect(errorsFor('이게 커피예요.')).toHaveLength(1);
@@ -196,7 +203,7 @@ describe('known words without --known', () => {
 
   it('takes a word unit_id over the curriculum lists', () => {
     const words = CTX.words.map((w) => (w.id === 'w0014' ? { ...w, unit_id: 'u02' } : w));
-    expect(errorsFor('학교에 가요.', {}, { ...CTX, words })).toEqual([]);
+    expect(errorsFor('학교에 가요.', { grammar_ids: ['g033'] }, { ...CTX, words })).toEqual([]);
   });
 });
 

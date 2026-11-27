@@ -77,9 +77,15 @@ describe('run with vocab control', () => {
     const computer = (JSON.parse(readFileSync(path.join(dataDir, 'words.json'), 'utf8')) as { words: { id: string; hangul: string }[] }).words.find(
       (w) => w.hangul === '컴퓨터',
     )!;
-    // The fixture uses u01 words (the Duolingo start point), its new words and 아니요 (w0031, u02).
-    expect(runCli([lesson, '--known', writeJson(['w0031', computer.id])]).code).toBe(0);
-    expect(runCli([lesson, '--known', writeJson(['아니요', '컴퓨터'])]).code).toBe(0);
+    // The fixture uses u01 words (the Duolingo start point), its new words and these u02
+    // items: 아니요 (w0031), 안녕히 가세요/계세요 (w0041, w0042) and their grammar g006 (a
+    // lone 안녕히 tile). The known list must name the grammar too.
+    const u02 = ['w0031', 'w0041', 'w0042'];
+    expect(runCli([lesson, '--known', writeJson([...u02, computer.id, 'g006'])]).code).toBe(0);
+    expect(runCli([lesson, '--known', writeJson(['아니요', '안녕히 가세요', '안녕히 계세요', '컴퓨터', 'grammar:g006'])]).code).toBe(0);
+    const noGrammar = runCli([lesson, '--known', writeJson([...u02, computer.id])]);
+    expect(noGrammar.code).toBe(1);
+    expect(noGrammar.out).toMatch(/unknown word "안녕히" belongs to grammar g006 .*not in the learner's known list \(--known\) or this lesson's grammar_ids/);
     const without = runCli([fixturePath, '--known', writeJson([])]);
     expect(without.code).toBe(1);
     expect(without.out).toMatch(/unknown word "아니요" is 아니요 \(w0031, .*\), which is not in the learner's known words \(--known\)/);

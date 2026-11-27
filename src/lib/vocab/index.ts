@@ -15,6 +15,7 @@ export {
   matchPhrase,
   matchWord,
   phraseWordMatches,
+  plainStem,
   splitNumber,
   stemForms,
   type BreakdownRow,
@@ -23,6 +24,7 @@ export {
   type WordMatch,
 } from './lookup.ts';
 export { koreanWords, tokenizeKorean, type KoreanToken } from './tokenize.ts';
+export { BASIC_PARTICLE_GRAMMAR, endingNeeds, splitParticles, type EndingNeed } from './endings.ts';
 export {
   checkLessonVocab,
   grammarPatternEntries,

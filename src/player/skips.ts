@@ -1,6 +1,6 @@
 // "Can't speak now" / "Can't listen now" (PLAN §17), the pure part: which
 // exercises need speaking or listening, and which ones a pause skips.
-import type { Exercise } from '../lib/lesson/types.ts';
+import type { Exercise, Skill } from '../lib/lesson/types.ts';
 import type { PauseKind } from '../lib/settings/index.ts';
 import { currentItem, skipCurrent, type PlayerQueue } from './queue.ts';
 
@@ -57,6 +57,25 @@ export function skipPausedItems(q: PlayerQueue, paused: PausedKinds): { queue: P
     next = skipCurrent(next);
   }
   return { queue: next, skipped };
+}
+
+/**
+ * A dialogue answered while speaking is paused: the replies were picked but its
+ * "say it" step was left out. It gets a 'skipped' note like a skipped speaking
+ * exercise (the next lesson makes up the speaking), or null for anything else.
+ */
+export function dialogueSayItSkip(e: Exercise, paused: PausedKinds): PauseSkip | null {
+  if (e.type !== 'dialogue' || !paused.speaking) return null;
+  return { exerciseId: e.id, refs: [...e.refs], kind: 'speaking' };
+}
+
+/**
+ * The skill an attempt is recorded with. A dialogue whose "say it" step a
+ * pause left out was only read (replies picked), so it is not speaking
+ * practice: it must not count toward the speaking skill in mastery.
+ */
+export function attemptSkill(e: Exercise, paused: PausedKinds): Skill {
+  return dialogueSayItSkip(e, paused) && e.skill === 'speaking' ? 'reading' : e.skill;
 }
 
 /** The "Can't ... now" button label. */

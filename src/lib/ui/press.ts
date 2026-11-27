@@ -149,9 +149,21 @@ function now(): number {
   return typeof performance !== 'undefined' ? performance.now() : Date.now();
 }
 
+// The delayed "spring back" of the last release, per element. A new press on
+// the same element cancels it, or the old timer would un-squish a held press.
+const releaseTimers = new WeakMap<HTMLElement, ReturnType<typeof setTimeout>>();
+
+function clearReleaseTimer(el: HTMLElement): void {
+  const t = releaseTimers.get(el);
+  if (t === undefined) return;
+  clearTimeout(t);
+  releaseTimers.delete(el);
+}
+
 function show(p: Press, x: number | null, y: number | null): void {
   if (p.timer) clearTimeout(p.timer);
   p.timer = null;
+  clearReleaseTimer(p.el);
   p.shownAt = now();
   const width = p.el.getBoundingClientRect().width;
   p.el.style.setProperty('--press-scale', String(pressScale(width)));
@@ -164,14 +176,22 @@ function release(p: Press, delayed: boolean): void {
   p.timer = null;
   if (press === p) press = null;
   const el = p.el;
+  clearReleaseTimer(el);
   const off = () => el.classList.remove(PRESSING_CLASS);
   if (!delayed || p.shownAt === null) {
     off();
     return;
   }
   const left = MIN_PRESS_MS - (now() - p.shownAt);
-  if (left > 0) setTimeout(off, left);
-  else off();
+  if (left > 0) {
+    releaseTimers.set(
+      el,
+      setTimeout(() => {
+        releaseTimers.delete(el);
+        off();
+      }, left),
+    );
+  } else off();
 }
 
 /** Cancel a press without showing it (a scroll, a cancelled pointer). */

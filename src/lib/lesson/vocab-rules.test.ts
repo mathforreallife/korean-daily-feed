@@ -85,10 +85,15 @@ describe('vocab control in validateLessonRules', () => {
 
   it("--known replaces the earlier units: a word missing from it is reported", () => {
     // 학생 (w0050) is a new word; 저/선생님/회사원 are in the Duolingo start point (u01).
+    // An empty list misses the u02 items: 아니요 (w0031), 안녕히 가세요/계세요 (w0041, w0042)
+    // and their grammar g006.
     const known = { ...vocab, known: [] };
     const errors = validateLessonRules(base, { words, vocab: known }).errors;
     expect(errors.length).toBeGreaterThan(0);
-    expect(errors.every((e) => /not in the learner's known words \(--known\)/.test(e))).toBe(true);
+    expect(errors.every((e) => /not in the learner's known (words|list) \(--known\)/.test(e))).toBe(true);
+    expect(errors).toEqual(expect.arrayContaining([expect.stringMatching(/"안녕히" belongs to grammar g006/)]));
+    // With them listed, the fixture passes.
+    expect(validateLessonRules(base, { words, vocab: { ...vocab, known: ['w0031', 'w0041', 'w0042', 'g006'] } }).errors).toEqual([]);
   });
 
   it('requires each new word in the Korean of 4 exercises, not only in refs', () => {

@@ -5,7 +5,7 @@ import type { Lesson } from '../lesson/types.ts';
 import { localDate } from '../review/index.ts';
 import { __setClientForTests } from './client.ts';
 import { FakeSupabase } from './fakeSupabase.ts';
-import { OUTBOX, __resetDbForTests, withStores } from './idb.ts';
+import { OUTBOX, PROGRESS, __resetDbForTests, withStores } from './idb.ts';
 import {
   flushOutbox,
   getAllProgress,
@@ -23,8 +23,9 @@ import {
   unsaveWord,
 } from './index.ts';
 import { __setAutoFlushForTests, addToOutbox, readOutbox, type AttemptRow } from './outbox.ts';
+import type { FakeCall } from './fakeSupabase.ts';
 import { parseRef } from './refs.ts';
-import { __resetProgressJournalForTests } from './progress.ts';
+import { __resetProgressJournalForTests, sameInstant } from './progress.ts';
 import { __resetUnsavedForTests } from './words.ts';
 
 let fake: FakeSupabase;
@@ -67,6 +68,30 @@ function serverLesson(id: string, for_date: string, status: string, created_at =
 }
 
 const today = () => localDate(new Date());
+
+/** Hold the first fake request that `match` picks open until release() (a hung network request). */
+function holdOnce(match: (call: FakeCall) => boolean): { reached: Promise<void>; release: () => void } {
+  let release!: () => void;
+  let reached!: () => void;
+  const gate = new Promise<void>((r) => (release = r));
+  const reachedP = new Promise<void>((r) => (reached = r));
+  let used = false;
+  fake.hold = (call) => {
+    if (used || !match(call)) return undefined;
+    used = true;
+    reached();
+    return gate;
+  };
+  return { reached: reachedP, release };
+}
+
+/** Fails clearly (instead of hanging) when `p` waits on something it shouldn't. */
+function withinMs<T>(p: Promise<T>, ms: number): Promise<T> {
+  return Promise.race([
+    p,
+    new Promise<T>((_, reject) => setTimeout(() => reject(new Error(`still waiting after ${ms} ms`)), ms)),
+  ]);
+}
 
 beforeEach(async () => {
   __setAutoFlushForTests(false);
@@ -822,7 +847,7 @@ describe('PLAN §17: partial answers, undoable flags, saved words, new note kind
 
   it('saveWord adds the word to my_words, flags it practise_more and queues an unknown_word note', async () => {
     const token = await save('네', 'w0001');
-    expect(token).toMatchObject({ hangul: '네', created: true });
+    expect(token).toMatchObject({ hangul: '네' });
     expect(await getProgress('word:w0001')).toMatchObject({ flag: 'practise_more', box: 1, due_date: today() });
     const ops = await readOutbox();
     expect(ops.map((o) => o.kind)).toEqual(['my_word', 'note', 'progress']);
@@ -861,16 +886,14 @@ describe('PLAN §17: partial answers, undoable flags, saved words, new note kind
     expect(fake.tables.my_words).toEqual([expect.objectContaining({ id: 'old' })]);
   });
 
-  it('saving the same word twice before it is sent queues one row; only the first save owns it', async () => {
+  it('saving the same word twice queues a row for each save; the server keeps one', async () => {
     const first = await save('네', 'w0001');
     const second = await save('네', 'w0001');
-    expect(first.created).toBe(true);
-    expect(second.created).toBe(false);
-    expect((await readOutbox()).filter((o) => o.kind === 'my_word')).toHaveLength(1);
+    expect((await readOutbox()).filter((o) => o.kind === 'my_word')).toHaveLength(2);
     await unsaveWord(second);
-    expect((await readOutbox()).filter((o) => o.kind === 'my_word')).toHaveLength(1);
+    expect((await readOutbox()).flatMap((o) => (o.kind === 'my_word' ? [o.row.id] : []))).toEqual([first.id]);
     await flushOutbox();
-    expect(fake.tables.my_words).toHaveLength(1);
+    expect(fake.tables.my_words!.map((r) => r.id)).toEqual([first.id]);
   });
 
   it('unsaving before the word is sent cancels it, its note and its flag', async () => {
@@ -912,7 +935,7 @@ describe('PLAN §17: partial answers, undoable flags, saved words, new note kind
     expect(fake.tables.item_progress).toEqual([]);
   });
 
-  it('unsave waits for a running flush, so a row being sent is deleted afterwards', async () => {
+  it('unsave during a running flush still deletes a row that was being sent', async () => {
     const token = await save('배', null);
     fake.failures.push({ table: 'my_words', status: 0, afterApply: true }); // sent, but the reply is lost
     const flushing = flushOutbox();
@@ -922,21 +945,17 @@ describe('PLAN §17: partial answers, undoable flags, saved words, new note kind
     expect(fake.tables.my_words).toEqual([]);
   });
 
-  it('saving again while an unsave waits behind a running flush still saves the word', async () => {
-    let release!: () => void;
-    const held = new Promise<void>((r) => (release = r));
-    fake.hold = (call) => (call.table === 'my_words' && call.op === 'upsert' ? held : undefined);
+  it('saving again while the first save is being sent still saves the word', async () => {
+    const held = holdOnce((call) => call.table === 'my_words' && call.op === 'upsert');
     const first = await save('사과', null);
     const flushing = flushOutbox(); // sending the first save, held open
-    await new Promise((r) => setTimeout(r, 0));
-    const unsaving = unsaveWord(first); // waits for the flush
+    await held.reached;
+    const unsaving = unsaveWord(first);
     const saving = save('사과', null); // the learner taps Save again
-    fake.hold = null;
-    release();
+    held.release();
     await flushing;
     await unsaving;
     const second = await saving;
-    expect(second.created).toBe(true);
     await flushOutbox();
     expect(fake.tables.my_words!.map((r) => [r.id, r.hangul])).toEqual([[second.id, '사과']]);
     expect(await pendingCount()).toBe(0);
@@ -960,6 +979,137 @@ describe('PLAN §17: partial answers, undoable flags, saved words, new note kind
     fake.failures.push({ table: 'my_words', status: 409, code: '23505' });
     expect(await flushOutbox()).toEqual({ sent: 2, pending: 0 }); // the word and its note
     expect(warn).not.toHaveBeenCalled();
+  });
+
+  // ── Review sync-db #0: save, unsave, save again behind a running flush ──
+
+  it('save → unsave → save behind a running flush keeps the word (unsave runs after the second save)', async () => {
+    const held = holdOnce((call) => call.table === 'item_progress');
+    await attempt(['word:w0020']);
+    const flushing = flushOutbox(); // a slow request from the last answer
+    await held.reached;
+    // HighlightProvider before the fix: the unsave waits for the first save's
+    // token, while the second tap saves at once.
+    const p1 = save('사과', 'w0020');
+    const unsaving = p1.then((t) => unsaveWord(t));
+    const p2 = save('사과', 'w0020');
+    const second = await p2;
+    await unsaving;
+    held.release();
+    await flushing;
+    await flushOutbox();
+    expect(fake.tables.my_words!.map((r) => [r.id, r.hangul])).toEqual([[second.id, '사과']]);
+    expect(await getProgress('word:w0020')).toMatchObject({ flag: 'practise_more' });
+    expect(fake.tables.item_progress).toEqual([expect.objectContaining({ item_id: 'w0020', flag: 'practise_more' })]);
+    expect(await pendingCount()).toBe(0);
+  });
+
+  it('save → unsave → save in order (as HighlightProvider now chains them) keeps the word', async () => {
+    const held = holdOnce((call) => call.table === 'item_progress');
+    await attempt(['word:w0021']);
+    const flushing = flushOutbox();
+    await held.reached;
+    const first = await save('사과', 'w0021');
+    await unsaveWord(first);
+    const second = await save('사과', 'w0021');
+    held.release();
+    await flushing;
+    await flushOutbox();
+    expect(fake.tables.my_words!.map((r) => r.id)).toEqual([second.id]);
+    expect(await getProgress('word:w0021')).toMatchObject({ flag: 'practise_more' });
+    expect(await pendingCount()).toBe(0);
+  });
+
+  it('unsaving the save whose row the server kept re-sends the other live save of that word', async () => {
+    const first = await save('배', null);
+    await flushOutbox();
+    const second = await save('배', null);
+    await flushOutbox(); // ignored: the server already has the first row
+    expect(fake.tables.my_words!.map((r) => r.id)).toEqual([first.id]);
+    await unsaveWord(first);
+    await flushOutbox();
+    expect(fake.tables.my_words!.map((r) => r.id)).toEqual([second.id]);
+    // Unsaving the last one takes the word away.
+    await unsaveWord(second);
+    await flushOutbox();
+    expect(fake.tables.my_words).toEqual([]);
+  });
+
+  // ── Review sync-db #1: the local write never waits for the network ──
+
+  it('saveWord and unsaveWord write to IndexedDB at once while a flush hangs on a request', async () => {
+    const held = holdOnce((call) => call.table === 'item_progress');
+    await attempt(['word:w0022']);
+    const flushing = flushOutbox();
+    await held.reached;
+    const token = await withinMs(save('사과', 'w0022'), 1000);
+    expect(await getProgress('word:w0022')).toMatchObject({ flag: 'practise_more' });
+    const kinds = (await readOutbox()).map((o) => o.kind);
+    expect(kinds).toContain('my_word');
+    expect((await readOutbox()).some((o) => o.kind === 'note' && o.row.kind === 'unknown_word')).toBe(true);
+    await withinMs(unsaveWord(token), 1000);
+    expect(await getProgress('word:w0022')).toMatchObject({ flag: null });
+    held.release();
+    await flushing;
+    await flushOutbox();
+    expect(fake.tables.my_words).toEqual([]);
+    // The note was never on its way, so it is simply dropped.
+    expect(fake.tables.feedback_notes).toEqual([]);
+  });
+
+  it('unsaving while its note is being sent tells the generator to ignore it', async () => {
+    const token = await save('배', null);
+    const held = holdOnce((call) => call.table === 'feedback_notes');
+    const flushing = flushOutbox();
+    await held.reached;
+    await unsaveWord(token);
+    held.release();
+    await flushing;
+    await flushOutbox();
+    expect(fake.tables.feedback_notes!.map((n) => n.kind)).toEqual(['unknown_word', 'other']);
+    expect(fake.tables.my_words).toEqual([]);
+  });
+
+  // ── Review sync-db #2: server timestamps ('+00:00') vs device ones ('Z') ──
+
+  it('sameInstant compares timestamps as instants', () => {
+    expect(sameInstant('2026-11-27T10:00:00.123Z', '2026-11-27T10:00:00.123+00:00')).toBe(true);
+    expect(sameInstant('2026-11-27T10:00:00.123Z', '2026-11-27T19:00:00.123+09:00')).toBe(true);
+    expect(sameInstant('2026-11-27T10:00:00.123Z', '2026-11-27T10:00:00.124Z')).toBe(false);
+    expect(sameInstant(null, null)).toBe(true);
+    expect(sameInstant(null, '2026-11-27T10:00:00Z')).toBe(false);
+    expect(sameInstant('nope', 'nope')).toBe(true);
+    expect(sameInstant('nope', 'nah')).toBe(false);
+  });
+
+  it('a flag can still be undone after pullProgress brought back the server row ("+00:00" timestamps)', async () => {
+    const token = await recordFlag(['word:w0023'], 'known');
+    await flushOutbox();
+    for (const r of fake.tables.item_progress!) {
+      for (const col of ['introduced_at', 'mastered_at', 'last_seen', 'flag_at']) {
+        if (typeof r[col] === 'string') r[col] = (r[col] as string).replace('Z', '+00:00');
+      }
+    }
+    await pullProgress();
+    const pulled = (await getProgress('word:w0023'))!;
+    expect(pulled.flag_at).toMatch(/Z$/); // stored in the device's form
+    await undoFlag(token);
+    expect(await getProgress('word:w0023')).toBeNull();
+    await flushOutbox();
+    expect(fake.tables.item_progress).toEqual([]);
+  });
+
+  it('without a journal, a stored "+00:00" flag_at still matches the flag being undone', async () => {
+    await attempt(['word:w0024']);
+    const token = await recordFlag(['word:w0024'], 'practise_more');
+    __resetProgressJournalForTests(); // e.g. a page reload
+    const after = token.snapshots[0]!.after!;
+    const serverForm = { ...after, wrong_count: 1, flag_at: after.flag_at!.replace('Z', '+00:00') };
+    await withStores([PROGRESS, OUTBOX], 'readwrite', (tx) => {
+      tx.objectStore(PROGRESS).put(serverForm, 'word:w0024');
+    });
+    await undoFlag(token);
+    expect(await getProgress('word:w0024')).toEqual({ ...serverForm, flag: null, flag_at: null });
   });
 
   it('accepts the new note kinds', async () => {

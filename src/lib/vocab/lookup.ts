@@ -330,6 +330,18 @@ function expressionStem(hangul: string): { plain?: string; polite?: string } | n
   return null;
 }
 
+/**
+ * The plain stem endings attach to: 가 of 가다, 감사하 of 감사합니다, 주 of
+ * 주세요. Null for a word without one (a noun, or 반가워요, whose stem is
+ * only its 요 form).
+ */
+export function plainStem(w: WordEntry): string | null {
+  const hangul = w.hangul.normalize('NFC').trim();
+  if (isVerbLike(w)) return hangul.slice(0, -1);
+  if (w.pos === 'expression') return expressionStem(hangul)?.plain ?? null;
+  return null;
+}
+
 function isVerbLike(w: WordEntry): boolean {
   if (!w.hangul.endsWith('다') || w.hangul.length < 2) return false;
   return w.pos === 'verb' || w.pos === 'adjective' || w.hangul.includes(' ');
@@ -428,6 +440,12 @@ export interface WordMatch {
   entry: WordEntry;
   /** The part of the word that matched the entry (stem form or noun), before any ending or particle. */
   base: string;
+  /**
+   * How the word was read: the whole word, a stem + ending, a noun + particles,
+   * a noun + another noun or 하다 form, or a contraction (이게, 전). Vocab
+   * control uses it to find the ending or particle after `base`.
+   */
+  via: 'exact' | 'stem' | 'particles' | 'compound' | 'contraction';
 }
 
 function matchStem(token: string, index: WordIndex): WordMatch | null {
@@ -436,7 +454,7 @@ function matchStem(token: string, index: WordIndex): WordMatch | null {
     const entry = index.stems.get(base);
     if (!entry || !VERB_ENDINGS.has(token.slice(k))) continue;
     if (k === token.length && index.bound?.has(base)) continue;
-    return { entry, base };
+    return { entry, base, via: 'stem' };
   }
   return null;
 }
@@ -447,7 +465,7 @@ function stripParticles(token: string, index: WordIndex, depth: number): WordMat
     if (token.length <= p.length || !token.endsWith(p)) continue;
     const rest = token.slice(0, -p.length);
     const hit = index.exact.get(rest);
-    if (hit) return { entry: hit, base: rest };
+    if (hit) return { entry: hit, base: rest, via: 'particles' };
     const deeper = stripParticles(rest, index, depth + 1);
     if (deeper) return deeper;
   }
@@ -496,7 +514,7 @@ function matchContraction(token: string, index: WordIndex): WordMatch | null {
   for (const c of candidates) {
     const full = CONTRACTED_FORMS[c] ?? (c === token ? SHORT_NUMBER_FORMS[c] : undefined);
     const entry = full === undefined ? undefined : index.exact.get(full);
-    if (entry) return { entry, base: token };
+    if (entry) return { entry, base: token, via: 'contraction' };
   }
   return null;
 }
@@ -510,7 +528,7 @@ export function matchWord(index: WordIndex, raw: string): WordMatch | null {
   const token = cleanWord(raw);
   if (!token || !HANGUL.test(token)) return null;
   const exact = index.exact.get(token);
-  if (exact) return { entry: exact, base: token };
+  if (exact) return { entry: exact, base: token, via: 'exact' };
   return (
     matchStem(token, index) ??
     stripParticles(token, index, 0) ??
@@ -532,9 +550,9 @@ function matchCompound(token: string, index: WordIndex): WordMatch | null {
     const noun = index.exact.get(head);
     if (!noun || noun.pos !== 'noun') continue;
     const rest = token.slice(k);
-    if (hada?.hangul === '하다' && matchStem(rest, index)?.entry === hada) return { entry: noun, base: head };
+    if (hada?.hangul === '하다' && matchStem(rest, index)?.entry === hada) return { entry: noun, base: head, via: 'compound' };
     const second = index.exact.get(rest) ?? stripParticles(rest, index, 1)?.entry;
-    if (second?.pos === 'noun') return { entry: noun, base: head };
+    if (second?.pos === 'noun') return { entry: noun, base: head, via: 'compound' };
   }
   return null;
 }

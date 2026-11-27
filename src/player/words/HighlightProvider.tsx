@@ -37,6 +37,8 @@ export function HighlightProvider({ lessonId, children }: HighlightProviderProps
   const [open, setOpen] = useState<Open | null>(null);
   /** Undo tokens by saved key (null when the save failed). */
   const tokens = useRef(new Map<string, Promise<SavedWordUndo | null>>());
+  /** The last unsave per word, until it has run: saving the word again waits for it. */
+  const unsaving = useRef(new Map<string, Promise<void>>());
   const exerciseId = useRef<string | null>(null);
 
   // The bank is a lazy chunk; load it once for meanings and dictionary forms.
@@ -60,13 +62,17 @@ export function HighlightProvider({ lessonId, children }: HighlightProviderProps
       if (!w.hangul || tokens.current.has(w.hangul)) return;
       setSaved((s) => addSaved(s, w));
       playSfx('pop');
-      const pending = saveWord({
+      const input = {
         lessonId,
         exerciseId: exerciseId.current,
         hangul: w.hangul,
         english: w.english ?? '',
         wordId: w.wordId,
-      }).catch(() => null);
+      };
+      // Save, un-save, save again: the un-save must be written first, or it
+      // could take back the row the new save relies on.
+      const before = unsaving.current.get(w.hangul);
+      const pending = (before ? before.then(() => saveWord(input)) : saveWord(input)).catch(() => null);
       tokens.current.set(w.hangul, pending);
       void pending.then((token) => {
         // Couldn't save (no storage): don't pretend it was saved.
@@ -85,9 +91,11 @@ export function HighlightProvider({ lessonId, children }: HighlightProviderProps
     setSaved((s) => removeSaved(s, hangul));
     playSfx('tap');
     if (!pending) return;
-    void pending
-      .then((token) => (token ? unsaveWord(token) : undefined))
-      .catch(() => {});
+    const done = pending.then((token) => (token ? unsaveWord(token) : undefined)).catch(() => {});
+    unsaving.current.set(hangul, done);
+    void done.then(() => {
+      if (unsaving.current.get(hangul) === done) unsaving.current.delete(hangul);
+    });
   }, []);
 
   const api = useMemo<HighlightApi>(

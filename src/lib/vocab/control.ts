@@ -11,12 +11,21 @@
 // V-(으)ㄹ 거예요). Particles and endings attach to known stems through the
 // lookup (lookup.ts).
 //
-// Two limits keep the check honest:
+// Taught grammar is, without --known: the grammar of earlier units and the
+// Duolingo start point plus lesson.grammar_ids. With --known: the grammar ids
+// in the known list, the start point's grammar and lesson.grammar_ids only,
+// so gen:context must list every taught grammar id in known.json.
+//
+// Three limits keep the check honest:
 // - a form of a word-bank verb the learner hasn't met is unknown, even when a
 //   set expression (주세요 → 줘요) or an example in a grammar pattern (안녕히
 //   가세요 → 갔어요, 안 먹어요 → 먹어요) shares its stem;
 // - the past tense needs its grammar point: -았/었/했어요 (g042) on verbs and
-//   N이었어요/였어요 (g043) on nouns.
+//   N이었어요/였어요 (g043) on nouns;
+// - every other ending and particle needs its grammar point too (커피를 needs
+//   g029, 가서 g055; endings.ts has the table). The 요 form, the copula and the
+//   formal form are always fine. Wrong options and English text may use a
+//   wrong form of a known word (가요 / 가세요 / 가서), so this limit skips them.
 import type { Exercise, Lesson } from '../lesson/types.ts';
 import {
   PARTICLES,
@@ -28,8 +37,10 @@ import {
   splitNumber,
   type WordEntry,
   type WordIndex,
+  type WordMatch,
 } from './lookup.ts';
 import { tokenizeKorean } from './tokenize.ts';
+import { BASIC_PARTICLE_GRAMMAR, endingNeeds, type EndingNeed } from './endings.ts';
 import { decomposeSyllable } from '../hangul/jamo.ts';
 
 export interface VocabWord extends WordEntry {
@@ -111,6 +122,15 @@ export interface VocabField {
   fragmentOk: boolean;
   /** choose_form: the sentence with the ___ blank this option fills. */
   blankSentence?: string;
+  /**
+   * An extra accepted answer (accepted_ko, expected_ko): its words must be
+   * known, but it may use an ending not taught yet. The learner never sees it
+   * as a model; it only stops a right answer they know from elsewhere being
+   * marked wrong.
+   */
+  alternative?: boolean;
+  /** An answer tile: the next tile, which some endings of its last word depend on (가고 | 싶어요). */
+  next?: string;
 }
 
 const BLANK = '___';
@@ -158,6 +178,7 @@ function exerciseKoreanFields(e: Exercise): Omit<VocabField, 'exerciseId' | 'exe
   const out: Omit<VocabField, 'exerciseId' | 'exerciseType'>[] = [];
   const ko = (field: string, text: string, distractor = false) =>
     out.push({ field, text, kind: 'korean', distractor, fragmentOk: false });
+  const alt = (field: string, text: string) => out.push({ field, text, kind: 'korean', distractor: false, fragmentOk: false, alternative: true });
   switch (e.type) {
     case 'new_word':
       ko('word.ko', e.word.ko);
@@ -170,7 +191,10 @@ function exerciseKoreanFields(e: Exercise): Omit<VocabField, 'exerciseId' | 'exe
     case 'tile_build':
       if (e.direction === 'en_to_ko') {
         ko('answer_text', e.answer_text);
-        e.answer_tiles.forEach((t, i) => ko(`answer_tiles[${i}]`, t));
+        // Each tile is checked alone, so it carries the next tile: 마시고 | 싶어요 is g044, not g054.
+        e.answer_tiles.forEach((t, i) =>
+          out.push({ field: `answer_tiles[${i}]`, text: t, kind: 'korean', distractor: false, fragmentOk: false, next: e.answer_tiles[i + 1] }),
+        );
         e.distractor_tiles.forEach((t, i) => ko(`distractor_tiles[${i}]`, t, true));
       } else {
         ko('prompt', e.prompt);
@@ -196,7 +220,7 @@ function exerciseKoreanFields(e: Exercise): Omit<VocabField, 'exerciseId' | 'exe
       break;
     case 'translate_type':
       ko('answer_ko', e.answer_ko);
-      (e.accepted_ko ?? []).forEach((a, i) => ko(`accepted_ko[${i}]`, a));
+      (e.accepted_ko ?? []).forEach((a, i) => alt(`accepted_ko[${i}]`, a));
       break;
     case 'speak_repeat':
       ko('ko', e.ko);
@@ -204,7 +228,7 @@ function exerciseKoreanFields(e: Exercise): Omit<VocabField, 'exerciseId' | 'exe
     case 'speak_respond':
       ko('prompt_ko', e.prompt_ko);
       ko('model_answer_ko', e.model_answer_ko);
-      e.expected_ko.forEach((x, i) => ko(`expected_ko[${i}]`, x));
+      e.expected_ko.forEach((x, i) => alt(`expected_ko[${i}]`, x));
       break;
     case 'listen_repeat_chain':
       e.steps.forEach((s, i) => ko(`steps[${i}].ko`, s.ko));
@@ -297,12 +321,17 @@ function isFragmentChain(t: string, max: number): boolean {
 
 /**
  * A bare particle or ending quoted where grammar is talked about: 이에요 as a
- * choose_form option; -세요, ~요 or a misspelling like 이예요 in English text.
+ * choose_form option; -세요, ~요, N을 or a misspelling like 이예요 in English
+ * text. `isWord` says whether a token is a real word (가게, 가세요, 보다 "to
+ * see"): in English text such a token is checked as a word, never let through
+ * as a chain of fragments (가 + 게) or as a homograph of a particle (보다).
  */
-function isFragment(t: string, prev: string | undefined, inEnglish: boolean): boolean {
-  if (FRAGMENTS.has(t)) return true;
+function isFragment(t: string, prev: string | undefined, inEnglish: boolean, isWord: (t: string, whole: boolean) => boolean): boolean {
+  if (FRAGMENTS.has(t)) return !inEnglish || !isWord(t, true);
   if (!inEnglish) return false;
-  return prev === '-' || prev === '~' || (t.length <= 4 && isFragmentChain(t, 2));
+  // Marked as a bit of grammar: -세요, ~요, N을, V-고, (으)세요.
+  if (prev === '-' || prev === '~' || (prev !== undefined && /[NVA)]/u.test(prev))) return true;
+  return t.length <= 4 && !isWord(t, false) && isFragmentChain(t, 2);
 }
 
 /** Korean words of a grammar pattern ("V-고 싶어요" → 싶어요), as word entries. */
@@ -310,25 +339,33 @@ export function grammarPatternEntries(g: GrammarPattern): WordEntry[] {
   const out: WordEntry[] = [];
   const english = `grammar ${g.id}: ${g.pattern}`;
   const id = `grammar:${g.id}`;
-  for (const chunk of g.pattern.normalize('NFC').split(/[\s/·…,;:+=→]+/u)) {
-    // "(한" and "괜찮아요.)" keep their word; N(이)랑, V-(으)ㄹ, N이에요 are endings, skipped.
-    const raw = chunk.replace(/^[(["“]+|[)\]"”.?!]+$/gu, '');
-    if (!SYLLABLES.test(raw) || PARTICLES.includes(raw)) continue; // a bare particle (가 of 이/가) is not a word
-    out.push({ id, hangul: raw, english, pos: 'grammar' });
-    // 거예요 → the noun 거; 아니야 → 아니.
-    for (const cop of ['이에요', '예요', '이야', '야']) {
-      if (raw.length > cop.length && raw.endsWith(cop)) {
-        out.push({ id, hangul: raw.slice(0, -cop.length), english, pos: 'grammar' });
-        break;
+  const strip = (chunk: string) => chunk.replace(/^[(["“]+|[)\]"”.?!]+$/gu, '');
+  // Alternatives joined by "/" stay together ("이 / 그 / 저" → 이/그/저).
+  const groups = g.pattern.normalize('NFC').replace(/\s*\/\s*/gu, '/').split(/[\s·…,;:+=→]+/u);
+  for (const group of groups) {
+    const alts = group.split('/').map(strip);
+    // A particle-like chunk is a word among other words (이 "this" of 이 / 그 / 저,
+    // 나 of 나 / 너), but an ending among endings (가 of N이/가, 이/가).
+    const amongWords = alts.some((a) => SYLLABLES.test(a) && !PARTICLES.includes(a));
+    for (const raw of alts) {
+      // "(한" and "괜찮아요.)" keep their word; N(이)랑, V-(으)ㄹ, N이에요 are endings, skipped.
+      if (!SYLLABLES.test(raw) || (PARTICLES.includes(raw) && !amongWords)) continue;
+      out.push({ id, hangul: raw, english, pos: 'grammar' });
+      // 거예요 → the noun 거; 아니야 → 아니.
+      for (const cop of ['이에요', '예요', '이야', '야']) {
+        if (raw.length > cop.length && raw.endsWith(cop)) {
+          out.push({ id, hangul: raw.slice(0, -cop.length), english, pos: 'grammar' });
+          break;
+        }
       }
+      // 싶어요 → 싶다, 아니에요 → 아니다, 마세요 → 마다: a verb whose stem takes endings.
+      if (!raw.endsWith('요') && !raw.endsWith('야')) continue;
+      let best = '';
+      for (const end of VERB_ENDINGS) {
+        if (end.length > best.length && raw.length > end.length && raw.endsWith(end)) best = end;
+      }
+      if (best) out.push({ id, hangul: `${raw.slice(0, -best.length)}다`, english, pos: 'verb' });
     }
-    // 싶어요 → 싶다, 아니에요 → 아니다, 마세요 → 마다: a verb whose stem takes endings.
-    if (!raw.endsWith('요') && !raw.endsWith('야')) continue;
-    let best = '';
-    for (const end of VERB_ENDINGS) {
-      if (end.length > best.length && raw.length > end.length && raw.endsWith(end)) best = end;
-    }
-    if (best) out.push({ id, hangul: `${raw.slice(0, -best.length)}다`, english, pos: 'verb' });
   }
   return out;
 }
@@ -364,8 +401,10 @@ interface KnownSet {
   allowedIds: Set<string>;
   /** New word id (as in new_word_ids) → its entry. */
   newWords: Map<string, WordEntry>;
-  /** Grammar ids taught by this lesson (earlier units, grammar_ids, --known). */
+  /** Grammar ids taught so far: earlier units (without --known) or the known list (with it), plus grammar_ids. */
   taughtGrammar: Set<string>;
+  /** Grammar ids of the lesson's own unit and every unit before it (for the core particles). */
+  unitGrammar: Set<string>;
   errors: string[];
 }
 
@@ -448,17 +487,24 @@ function buildKnown(lesson: Lesson, ctx: VocabContext): KnownSet {
     allowWord({ id, hangul: h, english: m.english ?? '', pos: h.endsWith('다') ? 'verb' : undefined });
   }
 
-  // Grammar taught so far: its pattern words count as known.
+  // Grammar taught so far: its pattern words count as known. With --known the
+  // list is exact, like the words: only its grammar ids and the Duolingo start
+  // point's, never "everything of an earlier unit" (이거, 누구 and 얼마 of
+  // u04–u05 patterns would otherwise sneak past the known list).
   const taughtGrammar = new Set<string>([...lesson.grammar_ids, ...knownGrammar]);
   for (const u of ctx.units) {
-    if (!earlier(u.id)) continue;
+    if (ctx.known ? !start.has(u.id) : !earlier(u.id)) continue;
     for (const g of [...(u.grammar_ids ?? []), ...(u.review_grammar_ids ?? [])]) taughtGrammar.add(g);
   }
   for (const g of ctx.grammar ?? []) {
     if (taughtGrammar.has(g.id)) for (const e of grammarPatternEntries(g)) allowWord(e);
   }
+  const unitGrammar = new Set<string>();
+  for (const u of ctx.units) {
+    if (earlier(u.id) || u.id === lesson.unit_id) for (const g of u.grammar_ids ?? []) unitGrammar.add(g);
+  }
 
-  return { index: buildIndexes(entries), allowedIds, newWords, taughtGrammar, errors };
+  return { index: buildIndexes(entries), allowedIds, newWords, taughtGrammar, unitGrammar, errors };
 }
 
 /** A verb or adjective in its dictionary form (가다, 비싸다). */
@@ -488,12 +534,17 @@ function pastGrammarOf(r: { entries: readonly WordEntry[]; base: string }, clean
 interface Resolved {
   entries: WordEntry[];
   base: string;
+  /** The reading and the index it came from (absent for a compound number). */
+  match?: WordMatch;
+  index?: WordIndex;
 }
 
 function resolve(index: Indexes, token: string): Resolved | null {
   // A bank word wins over a grammar-pattern word (이름이 is 이름 + 이, not g009's 이름이).
-  const m = matchWord(index.words, token) ?? matchWord(index.grammar, token);
-  if (m) return { entries: [m.entry], base: m.base };
+  for (const idx of [index.words, index.grammar]) {
+    const m = matchWord(idx, token);
+    if (m) return { entries: [m.entry], base: m.base, match: m, index: idx };
+  }
   const clean = cleanWord(token);
   const parts = splitNumber(index.all, clean);
   return parts ? { entries: parts, base: clean } : null;
@@ -565,6 +616,40 @@ export function checkLessonVocab(lesson: Lesson, ctx: VocabContext, opts: VocabO
     }
   };
 
+  const notTaughtWhere = ctx.known ? "not in the learner's known list (--known) or this lesson's grammar_ids" : "not in an earlier unit or this lesson's grammar_ids";
+
+  /** Why an ending or particle isn't allowed yet. */
+  const endingReason = (need: EndingNeed): string => {
+    if (!need.ids.length) {
+      return `uses ${need.label}, which no grammar point in data/grammar.json teaches, so the learner hasn't met it. Say it with a taught ending or particle`;
+    }
+    const points = need.ids.map((id) => {
+      const g = grammarById.get(id);
+      return g ? `${id} (${g.pattern})` : id;
+    });
+    return `uses ${need.label}, grammar ${points.join(' or ')}, which is not taught yet (${notTaughtWhere}). Say it with a taught ending, or add ${need.ids[0]} to grammar_ids if today teaches it`;
+  };
+
+  /**
+   * True if a token is a real word rather than a bit of grammar: a whole bank
+   * or grammar-pattern word (가게, 보다 "to see"), a verb form (가세요) or a
+   * noun with particles (학교예요). `whole` asks only about a whole verb
+   * (보다, not 보다 "than"). 이예요 is not: its "word" 이 is itself a particle.
+   */
+  const isRealWord = (t: string, whole: boolean): boolean => {
+    const clean = cleanWord(t);
+    for (const idx of [full.words, full.grammar]) {
+      const m = matchWord(idx, clean);
+      if (!m) continue;
+      if (whole) {
+        if (m.base === clean && m.via === 'exact' && isVerbEntry(m.entry)) return true;
+        continue;
+      }
+      if (m.base === clean || m.via === 'stem' || m.via === 'compound' || !FRAGMENTS.has(m.base)) return true;
+    }
+    return false;
+  };
+
   const explain = (word: string): string => {
     const reason = why.get(cleanWord(word));
     if (reason) return reason;
@@ -575,7 +660,7 @@ export function checkLessonVocab(lesson: Lesson, ctx: VocabContext, opts: VocabO
     if (e.id.startsWith('grammar:')) {
       const gid = e.id.slice('grammar:'.length);
       const g = grammarById.get(gid);
-      return `belongs to grammar ${gid}${g ? ` (${g.pattern})` : ''}, which is not taught yet (not in an earlier unit or this lesson's grammar_ids). Leave it out, or add ${gid} to grammar_ids if today teaches it`;
+      return `belongs to grammar ${gid}${g ? ` (${g.pattern})` : ''}, which is not taught yet (${notTaughtWhere}). Leave it out, or add ${gid} to grammar_ids if today teaches it`;
     }
     return wordReason(e);
   };
@@ -609,9 +694,11 @@ export function checkLessonVocab(lesson: Lesson, ctx: VocabContext, opts: VocabO
    * Checks one word; returns its entries or null when it is unknown. In a
    * wrong option (`distractor`), a wrong form of a known expression's verb is
    * fine (안녕히 ___: 가요), so the verb-stem limit is skipped there; the
-   * past-tense limit is not (the learner still reads the option).
+   * past-tense limit is not (the learner still reads the option). `next` is
+   * the next word (가고 싶어요 vs 가고); `mention` is English text quoting
+   * Korean, where, as in wrong options, untaught endings are fine.
    */
-  const checkWord = (word: string, distractor = false): Resolved | null => {
+  const checkWord = (word: string, distractor = false, next = '', mention = false): Resolved | null => {
     const r = resolve(known.index, word);
     if (!r) return null;
     // A longer reading in the bank that isn't known wins: 사과 is "apple", not 사 + 과.
@@ -640,6 +727,17 @@ export function checkLessonVocab(lesson: Lesson, ctx: VocabContext, opts: VocabO
       );
       return null;
     }
+    // Every other ending and particle once its grammar point is taught. A
+    // wrong option or English text may show a wrong form of a known word.
+    if (!distractor && !mention && r.match) {
+      for (const need of endingNeeds(r.match, clean, cleanWord(next), r.index)) {
+        if (need.ids.some((id) => known.taughtGrammar.has(id) || (BASIC_PARTICLE_GRAMMAR.has(id) && known.unitGrammar.has(id)))) continue;
+        // A taught pattern's own chunk is fine as it stands (저는 of g003, 이름이 of g009).
+        if (matchWord(known.index.grammar, clean)?.via === 'exact') break;
+        why.set(clean, endingReason(need));
+        return null;
+      }
+    }
     return r;
   };
 
@@ -652,10 +750,15 @@ export function checkLessonVocab(lesson: Lesson, ctx: VocabContext, opts: VocabO
       const [before, after] = blankNeighbours(f.blankSentence);
       const filled = `${before}${option}${after}`;
       const words = tokenizeKorean(option).filter((t) => t.isWord);
-      if (words.every((t) => checkWord(t.text, f.distractor))) continue;
-      if (!/\s/u.test(filled) && SYLLABLES.test(cleanWord(filled)) && checkWord(filled, f.distractor)) continue;
+      // The word after the blank decides some endings (___ 싶어요: 가고).
+      const next = after ? '' : (tokenizeKorean(f.blankSentence.slice(f.blankSentence.indexOf(BLANK) + BLANK.length)).find((t) => t.isWord)?.text ?? '');
+      const nextOf = (j: number) => words[j + 1]?.text ?? next;
+      if (words.every((t, j) => checkWord(t.text, f.distractor, nextOf(j)))) continue;
+      if (!/\s/u.test(filled) && SYLLABLES.test(cleanWord(filled)) && checkWord(filled, f.distractor, next)) continue;
       if (phraseCoversBlank(known.index.all, f.blankSentence, option)) continue;
-      for (const t of words) if (!checkWord(t.text, f.distractor)) report(f, t.text);
+      words.forEach((t, j) => {
+        if (!checkWord(t.text, f.distractor, nextOf(j))) report(f, t.text);
+      });
       continue;
     }
 
@@ -669,12 +772,12 @@ export function checkLessonVocab(lesson: Lesson, ctx: VocabContext, opts: VocabO
         continue;
       }
       const t = words[i]!;
-      const r = checkWord(t.text, f.distractor);
+      const r = checkWord(t.text, f.distractor, texts[i + 1] ?? f.next, f.kind === 'english' || f.alternative === true);
       if (r) {
         recordUse(f, r.entries);
         continue;
       }
-      if (f.fragmentOk && isFragment(t.text, f.text[t.start - 1], f.kind === 'english')) continue;
+      if (f.fragmentOk && isFragment(cleanWord(t.text), f.text[t.start - 1], f.kind === 'english', isRealWord)) continue;
       report(f, t.text);
     }
   }

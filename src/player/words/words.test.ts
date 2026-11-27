@@ -3,6 +3,7 @@ import { createWordIndex, type WordEntry } from '../../lib/vocab/index.ts';
 import { popoverPosition } from './position.ts';
 import { addSaved, isSavedText, removeSaved, resolveWord, shortMeaning, textSegments, type SavedWord } from './resolve.ts';
 import { SAVED_REVIEW_INSTRUCTION, savedWordReviews } from './review.ts';
+import { seededOrder } from '../exercises/seededShuffle.ts';
 
 const WORDS: WordEntry[] = [
   { id: 'w0050', hangul: '학생', english: 'student', pos: 'noun' },
@@ -83,10 +84,11 @@ describe('savedWordReviews', () => {
 
   it('one listen_choose per saved word with a meaning; the word is option 0', () => {
     const ex = savedWordReviews(saved, WORDS, { listening: true });
-    expect(ex.map((e) => [e.id, e.type, e.refs])).toEqual([
-      ['saved-1', 'listen_choose', ['word:w0050']],
-      ['saved-2', 'listen_choose', ['word:w0054']],
+    expect(ex.map((e) => [e.type, e.refs])).toEqual([
+      ['listen_choose', ['word:w0050']],
+      ['listen_choose', ['word:w0054']],
     ]);
+    expect(ex.map((e) => e.id)).toEqual([expect.stringMatching(/^saved-1-[0-9a-z]+$/), expect.stringMatching(/^saved-2-[0-9a-z]+$/)]);
     const first = ex[0];
     if (first?.type !== 'listen_choose') throw new Error('type');
     expect(first.instruction).toBe(SAVED_REVIEW_INSTRUCTION);
@@ -117,6 +119,29 @@ describe('savedWordReviews', () => {
     const first = ex[0];
     if (first?.type !== 'listen_choose') throw new Error('type');
     expect(first.options.map((o) => o.ko)).toEqual(['물', '커피', '차']);
+  });
+
+  // Review player-ui #3: a word marked "I don't need this word" gets no review.
+  it('leaves out excluded refs (words marked not needed)', () => {
+    const ex = savedWordReviews(saved, WORDS, { listening: true, exclude: ['word:w0050'] });
+    expect(ex.map((e) => e.refs)).toEqual([['word:w0054']]);
+    expect(ex[0]?.id).toMatch(/^saved-1-/);
+  });
+
+  // Review player-ui #5: the right option must not sit in the same place in every lesson.
+  it('ids (the shuffle seed) differ between lessons and words, and are stable within a lesson', () => {
+    const a = savedWordReviews(saved, WORDS, { listening: true, seed: '2026-11-27-daily' });
+    const b = savedWordReviews(saved, WORDS, { listening: true, seed: '2026-11-28-daily' });
+    expect(savedWordReviews(saved, WORDS, { listening: true, seed: '2026-11-27-daily' })).toEqual(a);
+    expect(a[0]?.id).not.toBe(b[0]?.id);
+    expect(new Set(a.map((e) => e.id)).size).toBe(a.length);
+    // Over many lessons the right meaning (option 0) lands in every position.
+    const positions = new Set<number>();
+    for (let day = 1; day <= 30; day++) {
+      const first = savedWordReviews([saved[0]!], WORDS, { listening: true, seed: `2026-12-${day}` })[0]!;
+      positions.add(seededOrder(3, first.id).indexOf(0));
+    }
+    expect(positions).toEqual(new Set([0, 1, 2]));
   });
 
   it('nothing to review without meanings or other words', () => {

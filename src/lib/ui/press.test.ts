@@ -313,6 +313,45 @@ describe('installPressFeedback', () => {
     expect(btn.classList.contains(PRESSING_CLASS)).toBe(false);
   });
 
+  it('a quick second click keeps the squish while held (the old release timer is cancelled)', () => {
+    const { btn } = button();
+    pointer('pointerdown', btn);
+    vi.advanceTimersByTime(20);
+    pointer('pointerup', btn); // schedules the spring-back ~70 ms later
+    vi.advanceTimersByTime(30);
+    pointer('pointerdown', btn); // pressed again before that timer fires
+    vi.advanceTimersByTime(200);
+    expect(btn.classList.contains(PRESSING_CLASS)).toBe(true);
+    pointer('pointerup', btn);
+    vi.advanceTimersByTime(100);
+    expect(btn.classList.contains(PRESSING_CLASS)).toBe(false);
+  });
+
+  it('a quick second tap keeps the squish while the finger is down', () => {
+    const { btn } = button();
+    pointer('pointerdown', btn, { pointerType: 'touch' });
+    vi.advanceTimersByTime(20);
+    pointer('pointerup', btn, { pointerType: 'touch' }); // shows now, springs back at +90 ms
+    vi.advanceTimersByTime(20);
+    pointer('pointerdown', btn, { pointerType: 'touch' });
+    vi.advanceTimersByTime(200); // past both the touch delay and the old timer
+    expect(btn.classList.contains(PRESSING_CLASS)).toBe(true);
+    pointer('pointerup', btn, { pointerType: 'touch' });
+    vi.advanceTimersByTime(100);
+    expect(btn.classList.contains(PRESSING_CLASS)).toBe(false);
+  });
+
+  it('a held press on another button is not affected by the first one springing back', () => {
+    const a = button().btn;
+    const b = button().btn;
+    pointer('pointerdown', a);
+    pointer('pointerup', a);
+    pointer('pointerdown', b);
+    vi.advanceTimersByTime(200);
+    expect(a.classList.contains(PRESSING_CLASS)).toBe(false);
+    expect(b.classList.contains(PRESSING_CLASS)).toBe(true);
+  });
+
   it('gives keyboard presses a centred ripple', () => {
     const { btn } = button();
     doc.fire('keydown', { key: 'Enter', repeat: false, target: btn });

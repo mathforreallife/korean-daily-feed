@@ -16,12 +16,18 @@ export default defineConfig({
   reporter: process.env.CI ? 'github' : 'list',
   use: {
     baseURL: `http://localhost:${PORT}/`,
+    // A click caught in a WebKit frame stall (see retries) fails after 20 s
+    // and is retried, instead of using up the whole test timeout.
+    actionTimeout: 20_000,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
   projects: [
     {
       name: 'iphone-webkit',
+      // The frame stalls only showed up with 6–8 WebKit pages at once on a
+      // 4-core PC, so at most 2 WebKit workers run (Chromium keeps the rest).
+      workers: 2,
       use: { ...devices['iPhone 12'], locale: 'en-GB' },
     },
     {

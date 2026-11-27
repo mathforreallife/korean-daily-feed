@@ -3,14 +3,16 @@
 // counts a mistake. When all are matched the exercise reports
 // { correct: mistakes === 0, answer: 'mistakes:N' }, plus the mismatched
 // pairs (missedRefs, detail) and one small listen_choose per mismatched pair
-// for the end-of-lesson review (focusedRetry).
-import { useEffect, useState } from 'react';
+// for the end-of-lesson review (focusedRetry). Reading a not-yet-matched
+// item's meaning in the word card (word marking) counts as help (peek.ts).
+import { useEffect, useRef, useState } from 'react';
 import { DEFAULT_INSTRUCTIONS, type ExerciseProps } from '../contract.ts';
 import type { MatchPairsExercise } from '../../lib/lesson/types.ts';
 import { speak } from '../../lib/audio/speak.ts';
 import { playSfx } from '../../lib/audio/sfx.ts';
 import { useHighlight } from '../words/context.ts';
 import { initPairs, isComplete, pairsReducer, pairsReview, type PairsAction, type PairsState } from './pairs.ts';
+import { notePeek, withPeeks } from './peek.ts';
 import './MatchPairs.css';
 
 const WRONG_FLASH_MS = 700;
@@ -20,6 +22,8 @@ export function MatchPairs({ exercise, onAnswer, answered }: ExerciseProps<Match
   const hl = useHighlight();
   /** Word marking (PLAN §17): a Korean item opens the word card instead of being picked. */
   const marking = !!hl?.marking;
+  /** Pair indexes whose meaning was read in the word card before they were matched. */
+  const peeked = useRef<number[]>([]);
 
   // Clear the red flash after a moment.
   useEffect(() => {
@@ -37,25 +41,34 @@ export function MatchPairs({ exercise, onAnswer, answered }: ExerciseProps<Match
     setState(next);
     if (next !== state && isComplete(next)) {
       const correct = next.mistakes === 0;
+      const peekedWords = peeked.current.map((i) => exercise.pairs[i]?.ko ?? '').filter((ko) => ko !== '');
       if (correct) {
-        onAnswer({ correct, answer: 'mistakes:0' });
+        onAnswer(withPeeks({ correct, answer: 'mistakes:0' }, peekedWords));
         return;
       }
       const review = pairsReview(exercise, next);
-      onAnswer({
-        correct,
-        answer: `mistakes:${next.mistakes}`,
-        ...(review.missedRefs ? { missedRefs: review.missedRefs } : {}),
-        detail: review.detail,
-        ...(review.focusedRetry.length > 0 ? { focusedRetry: review.focusedRetry } : {}),
-      });
+      onAnswer(
+        withPeeks(
+          {
+            correct,
+            answer: `mistakes:${next.mistakes}`,
+            ...(review.missedRefs ? { missedRefs: review.missedRefs } : {}),
+            detail: review.detail,
+            ...(review.focusedRetry.length > 0 ? { focusedRetry: review.focusedRetry } : {}),
+          },
+          peekedWords,
+        ),
+      );
     }
   }
 
   function tapKo(index: number, el: HTMLElement) {
     const pair = exercise.pairs[index];
     if (marking) {
-      if (pair) hl?.openWord(pair.ko, el);
+      if (!pair) return;
+      // Its meaning is the answer until it is matched: reading it counts as help.
+      if (!answered) peeked.current = notePeek(peeked.current, index, state.matchedKo);
+      hl?.openWord(pair.ko, el);
       return;
     }
     if (pair && !state.matchedKo.includes(index)) void speak(pair.ko);

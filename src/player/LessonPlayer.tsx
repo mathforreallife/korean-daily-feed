@@ -19,6 +19,7 @@ import {
   undoFlag,
   type FlagUndo,
 } from '../lib/sync/index.ts';
+import { cancelNote, undoNotNeededText } from '../lib/sync/notes.ts';
 import { href } from '../app/routes.ts';
 import type { ExerciseComponent, ExerciseResult } from './contract.ts';
 import { EXERCISES } from './exercises/index.ts';
@@ -30,7 +31,15 @@ import { LessonSummary } from './LessonSummary.tsx';
 import { MoreSheet, type MoreView } from './MoreSheet.tsx';
 import { ScenarioBanner } from './ScenarioCard.tsx';
 import { SkipButtons } from './SkipButtons.tsx';
-import { pauseKindsOf, pausedMessage, skipPausedItems, type PauseSkip } from './skips.ts';
+import {
+  attemptSkill,
+  dialogueSayItSkip,
+  pauseKindsOf,
+  pausedMessage,
+  skipPausedItems,
+  type PauseSkip,
+  type PausedKinds,
+} from './skips.ts';
 import { Toast } from './Toast.tsx';
 import { useToast } from './useToast.ts';
 import { useHighlight } from './words/context.ts';
@@ -45,6 +54,7 @@ import {
   createQueue,
   currentItem,
   droppedByRef,
+  heldBack,
   isDone,
   markKnown,
   pendingRetries,
@@ -69,7 +79,7 @@ export interface LessonPlayerProps {
 }
 
 /** Runs a sync call without waiting; the sync layer queues offline, so errors are dropped. */
-function fireAndForget(fn: () => Promise<void>) {
+function fireAndForget(fn: () => Promise<unknown>) {
   void Promise.resolve()
     .then(fn)
     .catch(() => {});
@@ -86,9 +96,14 @@ function nowMs(): number {
   return performance.now();
 }
 
+/** Which kinds are paused right now. */
+function pausedNow(): PausedKinds {
+  return { speaking: isPaused('speaking'), listening: isPaused('listening') };
+}
+
 /** Skips the items a speaking/listening pause covers, from the current one on, and lists them. */
 function skipPausedNow(q: PlayerQueue): { queue: PlayerQueue; skipped: PauseSkip[] } {
-  return skipPausedItems(q, { speaking: isPaused('speaking'), listening: isPaused('listening') });
+  return skipPausedItems(q, pausedNow());
 }
 
 /** skipPausedNow without the list (to look ahead). */
@@ -125,10 +140,14 @@ export function LessonPlayer(props: LessonPlayerProps) {
   );
 }
 
-/** What "I don't need this word" dropped, to put back on undo. */
+/** What "I don't need this word" did, to take back on undo. */
 interface NotNeededUndo {
   items: DroppedItem[];
   token: Promise<FlagUndo | null>;
+  /** The 'not_needed' note's id (null when it couldn't be queued). */
+  noteId: Promise<string | null>;
+  /** The exercise it was marked on (the undo note names the same one). */
+  exerciseId: string;
 }
 
 function PlayerBody({ lesson, lessonId }: LessonPlayerProps) {
@@ -146,7 +165,13 @@ function PlayerBody({ lesson, lessonId }: LessonPlayerProps) {
   /** The open More sheet, keyed to the item it was opened on. */
   const [sheet, setSheet] = useState<{ key: string; view: MoreView; only: boolean } | null>(null);
   /** Refs marked "I don't need this word" in this lesson. */
-  const [notNeeded, setNotNeeded] = useState<string[]>([]);
+  const [notNeeded, setNotNeededState] = useState<string[]>([]);
+  /** The same, for code that may run from an older render (the saved-word review in moveTo). */
+  const notNeededRef = useRef<string[]>([]);
+  const setNotNeeded = (refs: string[]) => {
+    notNeededRef.current = refs;
+    setNotNeededState(refs);
+  };
 
   const lessonStart = useRef(0);
   const itemStart = useRef(0);
@@ -202,7 +227,8 @@ function PlayerBody({ lesson, lessonId }: LessonPlayerProps) {
 
   function finish(q: PlayerQueue) {
     stopSpeaking();
-    playSfx('complete');
+    // No 'complete' sound here: Celebration plays it when the summary mounts
+    // (also on a summary shown with everything skipped, where finish never runs).
     hl?.setMarking(false);
     setQueue(q);
     setResult(null);
@@ -235,6 +261,9 @@ function PlayerBody({ lesson, lessonId }: LessonPlayerProps) {
           ? savedWordReviews(hl.saved, hl.bank.words, {
               listening: !isPaused('listening'),
               preferred: newWordsOf(q),
+              // Words marked "I don't need this word" stay out (PLAN §16: skipped for the rest of the lesson).
+              exclude: notNeededRef.current,
+              seed: lesson.id,
             })
           : [];
       if (reviews.length > 0) {
@@ -262,12 +291,18 @@ function PlayerBody({ lesson, lessonId }: LessonPlayerProps) {
     const res = withHelp(raw, helpLevel);
     clearToast();
     playSfx(exercise.type === 'new_word' ? 'select' : res.correct ? 'correct' : 'wrong');
+    // A dialogue played while speaking is paused left out its "say it" step: a
+    // 'skipped' note (the next lesson makes up the speaking) and no speaking credit.
+    const paused = pausedNow();
+    const sayItSkip = dialogueSayItSkip(exercise, paused);
+    if (sayItSkip) noteSkips.current([sayItSkip]);
+    const detail = sayItSkip ? { ...res.detail, speaking_skipped: true } : res.detail;
     fireAndForget(() =>
       recordAttempt({
         lessonId,
         exerciseId: exercise.id,
         refs: exercise.refs,
-        skill: exercise.skill,
+        skill: attemptSkill(exercise, paused),
         correct: res.correct,
         answer: res.answer,
         ms,
@@ -275,7 +310,7 @@ function PlayerBody({ lesson, lessonId }: LessonPlayerProps) {
         ...(res.helped ? { helped: true } : {}),
         ...(res.partial ? { partial: true } : {}),
         ...(res.missedRefs && res.missedRefs.length > 0 ? { missedRefs: res.missedRefs } : {}),
-        ...(res.detail ? { detail: res.detail } : {}),
+        ...(detail ? { detail } : {}),
       }),
     );
     const q = answerCurrent(queue, res.correct, res.focusedRetry);
@@ -309,7 +344,8 @@ function PlayerBody({ lesson, lessonId }: LessonPlayerProps) {
     clearToast();
     const exerciseId = item.exercise.id;
     if (notNeeded.includes(ref)) {
-      setNotNeeded(notNeeded.filter((r) => r !== ref));
+      const stillMarked = notNeeded.filter((r) => r !== ref);
+      setNotNeeded(stillMarked);
       const undo = notNeededRestore.current.get(ref);
       notNeededRestore.current.delete(ref);
       if (undo) {
@@ -317,17 +353,27 @@ function PlayerBody({ lesson, lessonId }: LessonPlayerProps) {
           const token = await undo.token;
           if (token) await undoFlag(token);
         });
-        setQueue((q) => unskipRef(q, undo.items));
+        // The generator must not see the 'not_needed' note either: dropped while
+        // unsent, otherwise cancelled by an "Undo not_needed:" note it matches.
+        fireAndForget(async () => {
+          const noteId = await undo.noteId;
+          if (noteId === null) return;
+          await cancelNote(noteId, {
+            lessonId,
+            exerciseId: undo.exerciseId,
+            refs: [ref],
+            kind: 'other',
+            text: undoNotNeededText(ko),
+          });
+        });
+        // Items that also use another word still marked stay out; they come back
+        // when that word is un-marked too.
+        for (const { ref: other, dropped } of heldBack(undo.items, stillMarked)) {
+          const entry = notNeededRestore.current.get(other);
+          if (entry) entry.items = [...entry.items, dropped];
+        }
+        setQueue((q) => unskipRef(q, undo.items, stillMarked));
       }
-      fireAndForget(() =>
-        recordNote({
-          lessonId,
-          exerciseId,
-          refs: [ref],
-          kind: 'other',
-          text: ko ? `I need this word after all: ${ko}` : 'I need this word after all.',
-        }),
-      );
       playSfx('tap');
       showToast('Undone');
       return;
@@ -336,16 +382,15 @@ function PlayerBody({ lesson, lessonId }: LessonPlayerProps) {
     notNeededRestore.current.set(ref, {
       items: droppedByRef(queue, ref),
       token: recordFlag([ref], 'not_needed').catch(() => null),
-    });
-    fireAndForget(() =>
-      recordNote({
+      noteId: recordNote({
         lessonId,
         exerciseId,
         refs: [ref],
         kind: 'not_needed',
         text: ko ? `I don't need this word: ${ko}` : "I don't need this word.",
-      }),
-    );
+      }).catch(() => null),
+      exerciseId,
+    });
     playSfx('pop');
     setQueue((q) => skipRef(q, ref));
   }

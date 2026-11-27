@@ -3,6 +3,7 @@
 // meaning get one. Pure and deterministic.
 import type { Exercise, KoEn, ListenChooseExercise, MatchPairsExercise } from '../../lib/lesson/types.ts';
 import type { WordEntry } from '../../lib/vocab/index.ts';
+import { hashSeed } from '../exercises/seededShuffle.ts';
 import { shortMeaning, type SavedWord } from './resolve.ts';
 
 export const SAVED_REVIEW_LABEL = 'Words you saved';
@@ -13,6 +14,13 @@ export interface SavedReviewOptions {
   listening: boolean;
   /** Words to draw wrong options from first (e.g. the lesson's own words), then the bank. */
   preferred?: readonly KoEn[];
+  /** Refs to leave out (words marked "I don't need this word" in this lesson). */
+  exclude?: readonly string[];
+  /**
+   * Varies the ids (e.g. the lesson id). The options are shuffled by id, so
+   * the right meaning isn't in the same place in every lesson.
+   */
+  seed?: string;
 }
 
 /** How many syllables two words share (look-alikes make better wrong options). */
@@ -53,9 +61,11 @@ function poolOf(bank: readonly WordEntry[], preferred: readonly KoEn[]): KoEn[] 
 }
 
 /**
- * One review exercise per saved word that has a meaning: a listen_choose
- * (hear it, pick its meaning) or, while listening is paused, a match_pairs
- * with two other words. Ids are "saved-1", "saved-2"...
+ * One review exercise per saved word that has a meaning (and isn't excluded):
+ * a listen_choose (hear it, pick its meaning) or, while listening is paused, a
+ * match_pairs with two other words. Ids are "saved-1-<hash>", "saved-2-<hash>"...
+ * where the hash comes from the seed and the word: unique in the lesson,
+ * stable within it, different between lessons.
  */
 export function savedWordReviews(
   saved: readonly SavedWord[],
@@ -66,11 +76,12 @@ export function savedWordReviews(
   const out: Exercise[] = [];
   for (const word of saved) {
     if (!word.english) continue;
+    const refs = word.wordId ? [`word:${word.wordId}`] : [];
+    if (refs.some((r) => opts.exclude?.includes(r))) continue;
     const english = shortMeaning(word.english);
     const others = distractors(word, english, pool);
     if (others.length === 0) continue;
-    const id = `saved-${out.length + 1}`;
-    const refs = word.wordId ? [`word:${word.wordId}`] : [];
+    const id = `saved-${out.length + 1}-${hashSeed(`${opts.seed ?? ''}|${word.hangul}`).toString(36)}`;
     const mine: KoEn = { ko: word.hangul, en: english };
     if (opts.listening) {
       const ex: ListenChooseExercise = {

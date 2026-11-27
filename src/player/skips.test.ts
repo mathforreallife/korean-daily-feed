@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import type { Exercise, Lesson } from '../lib/lesson/types.ts';
 import { advance, createQueue, currentItem } from './queue.ts';
-import { cantLabel, pausedMessage, pauseKindsOf, skipPausedItems, skippedByPause } from './skips.ts';
+import {
+  attemptSkill,
+  cantLabel,
+  dialogueSayItSkip,
+  pausedMessage,
+  pauseKindsOf,
+  skipPausedItems,
+  skippedByPause,
+} from './skips.ts';
 
 const base = { id: 'e01', refs: [], est_seconds: 20 };
 const ex = (e: object) => ({ ...base, ...e }) as unknown as Exercise;
@@ -110,5 +118,29 @@ describe('skipPausedItems (regression: auto-skipped exercises were never sent as
     expect(none.queue).toBe(q);
     // A dialogue is never skipped (it only leaves out saying the replies).
     expect(skipPausedItems(advance(q), { speaking: true, listening: true }).skipped).toEqual([]);
+  });
+});
+
+// Review player-ui #4: a dialogue played while speaking is paused.
+describe('dialogue under a speaking pause', () => {
+  const speaking = { speaking: true, listening: false };
+  const listening = { speaking: false, listening: true };
+  const none = { speaking: false, listening: false };
+  const d = { ...dialogue, id: 'e07', refs: ['word:w0001', 'grammar:g001'] } as Exercise;
+
+  it('its say-it step is skipped: one skipped speaking note with its refs', () => {
+    expect(dialogueSayItSkip(d, speaking)).toEqual({ exerciseId: 'e07', refs: ['word:w0001', 'grammar:g001'], kind: 'speaking' });
+    expect(dialogueSayItSkip(d, none)).toBeNull();
+    expect(dialogueSayItSkip(d, listening)).toBeNull();
+    // Other exercises are skipped whole by skipPausedItems instead.
+    expect(dialogueSayItSkip(speakRepeat, speaking)).toBeNull();
+  });
+
+  it('its attempt is a reading attempt, not speaking practice', () => {
+    expect(attemptSkill(d, speaking)).toBe('reading');
+    expect(attemptSkill(d, none)).toBe('speaking');
+    expect(attemptSkill(d, listening)).toBe('speaking');
+    expect(attemptSkill({ ...d, skill: 'reading' } as Exercise, speaking)).toBe('reading');
+    expect(attemptSkill(choose, speaking)).toBe('grammar');
   });
 });
