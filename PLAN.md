@@ -206,8 +206,8 @@ The browser uses the anon key and her login. The generator uses the service-role
 5. **Lesson player:** all exercise types, flag buttons, tips, saving attempts, offline queue. `app-tester` checks it. ✅ He plays a hand-made demo lesson on her iPhone.
 6. **Audio and speech:** TTS, Safari recognition, Gemini fallback, Settings page. `app-tester` checks it.
 7. **Korean input:** IME-safe inputs on iPhone, and the on-screen keyboard plus key mapping on PC. `app-tester` checks it.
-8. **Extra screens:** Home, Vocab review, Flashcards, Hangul chart, My words, Progress. `app-tester` checks them.
-9. **Generator pipeline:** `gen:context`, `validate:lesson` and `gen:save` scripts, plus the `daily-lesson` skill. Do a local dry run.
+8. **Extra screens:** Home (with "Daily Duolingo" and the check-in, §19), Vocab review, Flashcards, Hangul chart, My words, Progress. `app-tester` checks them.
+9. **Generator pipeline:** `gen:context` (including `duolingo_recent` and recent patterns, §19), `validate:lesson` and `gen:save` scripts, plus the `daily-lesson` skill. Do a local dry run.
 10. **Sample lessons:** generate Day 1 (with the placement check) and a simulated Day 2–3 (using made-up results), each passing the validator and `korean-checker`. ✅ He reviews the samples and plays Day 1. Fix anything he flags.
 11. **Go live:**
     - deploy
@@ -289,3 +289,37 @@ The learner's answers to the step 6 questions. The full spec is `docs/step6-spee
 - **Gemini model:** `gemini-3.5-flash-lite` by default (`gemini-2.5-flash` retires on 1 Dec 2026; saved settings with the old name move over automatically). The model stays a setting.
 - **Data note:** the learner is in the EEA, so Settings says that under Google's terms her clips get paid-tier data terms even on the free quota.
 - **Defaults taken from the spec:** an optional, ungraded practice mic on the dialogue "say it" step; Gemini is offered after the first error that retrying can't fix (speech recognition off, Home Screen app, Korean not supported), otherwise after 2 failures in a row; what was heard is always shown in Hangul; in the Home Screen app Gemini is used automatically when a key is set; once chosen, Gemini stays on until the page reloads; listen-and-repeat chains stay hands-free with no mic.
+
+## 19. Daily Duolingo, check-ins and pattern repetition (added 2026-11-27)
+Built after step 6, together with the Home screen in step 8 (the `gen:context` part lands in step 9). The learner confirmed every choice below on 2026-11-27.
+
+### 19.1 "Daily Duolingo" button on Home
+- **iPhone:** a plain link (`<a href>`, tapped, never `window.open` or a script redirect) to `https://www.duolingo.com/home`. Duolingo's universal-link file lists `/home` (checked 2026-11-27), so the tap should open the Duolingo app. *(Test on the phone at step 8: if it opens a web sheet instead, add a small second link with `duolingo://`, which shows an "Open in Duolingo?" prompt.)*
+- **PC:** `https://www.duolingo.com/learn` in a new tab.
+- Nothing is automated, logged into or scraped (§15 still holds).
+
+### 19.2 Coming back to the Home Screen web app
+Research (2026-11-27, two agents plus a fact-checker; sources in `docs/duolingo-return.md`):
+- **iOS Shortcuts can't open a Home Screen web app in any supported way.** "Open URLs" with the app's address opens **Safari**, which keeps separate storage, so there the app isn't signed in. "Open App" isn't documented to list web apps.
+- An undocumented trick, Open URLs with `webapp://mathforreallife.github.io/korean-daily-feed/`, opened the installed web app in some 2025 reports and failed in others. Also, iOS 26.6 has a bug where "When Duolingo is closed" fires when Control Center is opened inside Duolingo.
+- **Closest reliable option, no automation:** after Duolingo, **swipe right along the bottom edge** (Face ID iPhones), which goes straight back to the previous app, or tap **◀** at the top left if iOS shows it.
+- `docs/duolingo-return.md` is the how-to: the setup ("Open as Web App" on), daily use, and a one-minute test of the optional `webapp://` automation (keep it only if it opens the full-screen app and doesn't fire from Control Center).
+
+### 19.3 Check-in after Duolingo
+- **When:** tapping Daily Duolingo stores a timestamp on the device. When the app is shown again (startup, `visibilitychange`, `pageshow`, `focus`) within 12 hours, a check-in sheet opens. "Later" closes it and leaves a check-in card on Home until it's done or skipped for the day. A "Log Duolingo" link on Home opens it any time.
+- **What you pick:** section and unit from `data/duolingo-course.json`, starting at the unit after the last check-in. Sections 1–3 have no named topics inside units, so the unit title is the topic; you also pick what you did: lessons, a story, practice/review.
+- **New words (optional):** Hangul plus an optional meaning, several rows, with the PC keyboard on a PC. They go into My words with `source: 'duolingo'`, and duplicates are skipped.
+- **Data file:** `data/duolingo-course.json`, static, researched once: Section 1 Unit 4 to Section 3 Unit 30 (the end of Duolingo's A1, 67 units). It holds the unit titles as Duolingo shows them and our own short theme notes; nothing else is copied. `validate:data` checks it. The learner confirmed it on 2026-11-27 (the learner's Section 1 Unit 4 is "Introduce yourself and others").
+- **Sync:** a new table `duolingo_checkins` (id made on the device, user_id, created_at, section, unit, activity, words), owner-only RLS, sent through the offline outbox.
+- **`gen:context`:** `duolingo_recent` lists the check-ins of the last 7 days (10 at most) with each unit's title and themes and the words logged. The generator echoes that unit's setting in the scenario when it fits, and reuses those words (they are in My words, so they count as known). Our curriculum stays the spine and the pace doesn't change.
+
+### 19.4 Repetition with small variations
+- The learner finds Duolingo-style repetition monotonous but effective, so lessons use it on purpose.
+- **Within a lesson:** 1–2 sentence patterns (for example "N 주세요", "N에 가요") come back in 4–6 exercises of different types, each time changing one thing: the noun, the person, the tense or the particle.
+- **Across days:** the next lessons bring yesterday's patterns back with a new variation, and the patterns of missed items come back first.
+- **Format:** an optional `lesson.patterns` list (`id`, `frame`, what varies). `validate:lesson` warns when a declared pattern appears in fewer than 3 exercises, and `gen:context` lists the patterns of the last 3 lessons.
+- Added to the `lesson-format` and `daily-lesson` skills.
+
+### 19.5 Level and pace
+- The aim stays A1 exam level (TOPIK I, level 1), but the learner won't take the exam: **no exam drills, no timers, no deadline.**
+- The pace stays as it is: 3 new words a day, 2 on in-between days.

@@ -1,0 +1,758 @@
+{
+  "status": "confirmed by the learner on 2026-11-27 (PLAN.md section 19)",
+  "course": "Duolingo Korean for English speakers, current path (checked 2026-11-27)",
+  "note": "Unit titles as Duolingo shows them; themes are our own short notes, most of them inferred. Nothing else is copied from Duolingo.",
+  "sources": [
+    "https://duolingodata.com/dat/kofen1030v2.html (snapshot 2026-11-09)",
+    "https://duome.eu/D-Fortuna-Chun (fetched 2026-11-27)",
+    "https://koreannetflixduolingo.blogspot.com/ (S1 U2 and U6 content, April 2026)"
+  ],
+  "units": [
+    {
+      "id": "s1u04",
+      "section": 1,
+      "cefr": "Intro",
+      "unit": 4,
+      "title": "Introduce yourself and others",
+      "setting": "Intros",
+      "themes": [
+        "names and introductions, yours and other people's",
+        "이에요/예요 being reviewed: the blog shows it is first taught in Unit 2 (verified)",
+        "topic particle 은/는 (inferred)",
+        "nationality and job nouns (inferred)"
+      ]
+    },
+    {
+      "id": "s1u05",
+      "section": 1,
+      "cefr": "Intro",
+      "unit": 5,
+      "title": "Talk about age",
+      "setting": "Age",
+      "themes": [
+        "몇 살 / 살 (inferred)",
+        "native Korean numbers (inferred)"
+      ]
+    },
+    {
+      "id": "s1u06",
+      "section": 1,
+      "cefr": "Intro",
+      "unit": 6,
+      "title": "Ask questions about food",
+      "setting": "Matjib",
+      "themes": [
+        "verified from the blog: 음식, 밥, 라면, 떡볶이, 갈비탕, 멜론, 버블티, 주스, 사장님",
+        "배고파요, 어때요",
+        "this: 이 + noun, 이것/이거, 이것은/이건 (the blog does not show 그거)",
+        "describing food: 단, 매운"
+      ]
+    },
+    {
+      "id": "s1u07",
+      "section": 1,
+      "cefr": "Intro",
+      "unit": 7,
+      "title": "Celebrate a birthday",
+      "setting": "Birthday",
+      "themes": [
+        "birthday, cake, gifts (inferred)",
+        "dates and months (inferred)"
+      ]
+    },
+    {
+      "id": "s1u08",
+      "section": 1,
+      "cefr": "Intro",
+      "unit": 8,
+      "title": "Talk about your hobbies",
+      "setting": "Hobbies",
+      "themes": [
+        "hobbies, 좋아해요 (inferred)"
+      ]
+    },
+    {
+      "id": "s1u09",
+      "section": 1,
+      "cefr": "Intro",
+      "unit": 9,
+      "title": "Ask for directions",
+      "setting": "Travel",
+      "themes": [
+        "places, 어디, 있어요 (inferred)",
+        "travel setting (from the debug name)"
+      ]
+    },
+    {
+      "id": "s1u10",
+      "section": 1,
+      "cefr": "Intro",
+      "unit": 10,
+      "title": "Enjoy a sports event",
+      "setting": "Game Day",
+      "themes": [
+        "sports, cheering (inferred)"
+      ]
+    },
+    {
+      "id": "s2u01",
+      "section": 2,
+      "cefr": "A1",
+      "unit": 1,
+      "title": "Find your way at the airport",
+      "setting": "Airport",
+      "themes": [
+        "airport and travel nouns (inferred)"
+      ]
+    },
+    {
+      "id": "s2u02",
+      "section": 2,
+      "cefr": "A1",
+      "unit": 2,
+      "title": "Talk about your hometown",
+      "setting": "Hometown",
+      "themes": [
+        "origin and where you live (inferred)"
+      ]
+    },
+    {
+      "id": "s2u03",
+      "section": 2,
+      "cefr": "A1",
+      "unit": 3,
+      "title": "Discuss the weather",
+      "setting": "Camping",
+      "themes": [
+        "weather adjectives, camping setting (inferred from the debug name)"
+      ]
+    },
+    {
+      "id": "s2u04",
+      "section": 2,
+      "cefr": "A1",
+      "unit": 4,
+      "title": "Look for a new home",
+      "setting": "New House",
+      "themes": [
+        "rooms, 있어요/없어요 (inferred)"
+      ]
+    },
+    {
+      "id": "s2u05",
+      "section": 2,
+      "cefr": "A1",
+      "unit": 5,
+      "title": "Introduce new friends",
+      "setting": "Blind Date",
+      "themes": [
+        "introducing a third person, blind-date setting (inferred)"
+      ]
+    },
+    {
+      "id": "s2u06",
+      "section": 2,
+      "cefr": "A1",
+      "unit": 6,
+      "title": "Discover a new city",
+      "setting": "Incheon",
+      "themes": [
+        "2025 to May 2026 title 'Use location and destination markers': 에 vs 에서 (grammar staying with the slot is inferred)"
+      ]
+    },
+    {
+      "id": "s2u07",
+      "section": 2,
+      "cefr": "A1",
+      "unit": 7,
+      "title": "Describe your home",
+      "setting": "At Home",
+      "themes": [
+        "furniture, location of things (inferred)"
+      ]
+    },
+    {
+      "id": "s2u08",
+      "section": 2,
+      "cefr": "A1",
+      "unit": 8,
+      "title": "Celebrate Christmas",
+      "setting": "Christmas",
+      "themes": [
+        "holiday, gifts (inferred)"
+      ]
+    },
+    {
+      "id": "s2u09",
+      "section": 2,
+      "cefr": "A1",
+      "unit": 9,
+      "title": "Attend a concert",
+      "setting": "Concert",
+      "themes": [
+        "2025 to May 2026 title 'Use the present tense': -아요/어요 (inferred)"
+      ]
+    },
+    {
+      "id": "s2u10",
+      "section": 2,
+      "cefr": "A1",
+      "unit": 10,
+      "title": "Enjoy a movie",
+      "setting": "Theatre",
+      "themes": [
+        "cinema, opinions (inferred)"
+      ]
+    },
+    {
+      "id": "s2u11",
+      "section": 2,
+      "cefr": "A1",
+      "unit": 11,
+      "title": "Visit the library",
+      "setting": "Library",
+      "themes": [
+        "books, borrowing (inferred)"
+      ]
+    },
+    {
+      "id": "s2u12",
+      "section": 2,
+      "cefr": "A1",
+      "unit": 12,
+      "title": "Navigate local transport",
+      "setting": "Transport",
+      "themes": [
+        "bus, subway, 타요, (으)로 (inferred)"
+      ]
+    },
+    {
+      "id": "s2u13",
+      "section": 2,
+      "cefr": "A1",
+      "unit": 13,
+      "title": "Go to the supermarket",
+      "setting": "Market",
+      "themes": [
+        "2025 to May 2026 title 'Use adjectives to describe nouns': -(으)ㄴ before a noun (inferred). Note: 맛있는 and 뜨거운 already appear in S1U2 (verified), so this unit goes deeper rather than introducing it"
+      ]
+    },
+    {
+      "id": "s2u14",
+      "section": 2,
+      "cefr": "A1",
+      "unit": 14,
+      "title": "Discuss health concerns",
+      "setting": "Doctor",
+      "themes": [
+        "body, 아파요, doctor (inferred)"
+      ]
+    },
+    {
+      "id": "s2u15",
+      "section": 2,
+      "cefr": "A1",
+      "unit": 15,
+      "title": "Navigate campus life",
+      "setting": "On Campus",
+      "themes": [
+        "school places, classes (inferred)"
+      ]
+    },
+    {
+      "id": "s2u16",
+      "section": 2,
+      "cefr": "A1",
+      "unit": 16,
+      "title": "Shop for clothes and items",
+      "setting": "Shopping",
+      "themes": [
+        "clothes, prices (inferred)"
+      ]
+    },
+    {
+      "id": "s2u17",
+      "section": 2,
+      "cefr": "A1",
+      "unit": 17,
+      "title": "Enjoy the swimming pool",
+      "setting": "Cool Pool",
+      "themes": [
+        "2025 to May 2026 title 'Use the imperative mood': -(으)세요 (inferred)"
+      ]
+    },
+    {
+      "id": "s2u18",
+      "section": 2,
+      "cefr": "A1",
+      "unit": 18,
+      "title": "Start a new job",
+      "setting": "New Job",
+      "themes": [
+        "2025 to May 2026 title 'Use formal commands' (inferred), workplace"
+      ]
+    },
+    {
+      "id": "s2u19",
+      "section": 2,
+      "cefr": "A1",
+      "unit": 19,
+      "title": "Plan for Chuseok",
+      "setting": "Chuseok",
+      "themes": [
+        "holiday, family visits (inferred)"
+      ]
+    },
+    {
+      "id": "s2u20",
+      "section": 2,
+      "cefr": "A1",
+      "unit": 20,
+      "title": "Doing volunteer work",
+      "setting": "Volunteer",
+      "themes": [
+        "2025 to May 2026 title 'Use the future tense': -(으)ㄹ 거예요 (inferred)"
+      ]
+    },
+    {
+      "id": "s2u21",
+      "section": 2,
+      "cefr": "A1",
+      "unit": 21,
+      "title": "Express preferences",
+      "setting": "Picky Kids",
+      "themes": [
+        "picky-eater kids setting (debug name resolved), 좋아해요/싫어해요 (inferred)"
+      ]
+    },
+    {
+      "id": "s2u22",
+      "section": 2,
+      "cefr": "A1",
+      "unit": 22,
+      "title": "Explain why you can't do something",
+      "setting": "Excuses",
+      "themes": [
+        "못, reasons and excuses (inferred)"
+      ]
+    },
+    {
+      "id": "s2u23",
+      "section": 2,
+      "cefr": "A1",
+      "unit": 23,
+      "title": "Order take-out food",
+      "setting": "Take-out",
+      "themes": [
+        "2025 to May 2026 title 'Use the past tense': -았/었어요 (inferred)"
+      ]
+    },
+    {
+      "id": "s2u24",
+      "section": 2,
+      "cefr": "A1",
+      "unit": 24,
+      "title": "Check on someone's well-being",
+      "setting": "Help",
+      "themes": [
+        "괜찮아요, offering help (inferred)"
+      ]
+    },
+    {
+      "id": "s2u25",
+      "section": 2,
+      "cefr": "A1",
+      "unit": 25,
+      "title": "Talk about games",
+      "setting": "PC Room",
+      "themes": [
+        "games, PC방 (inferred)"
+      ]
+    },
+    {
+      "id": "s2u26",
+      "section": 2,
+      "cefr": "A1",
+      "unit": 26,
+      "title": "Watching the Olympics",
+      "setting": "Olympics",
+      "themes": [
+        "2025 to May 2026 title 'Use time expressions' (inferred)"
+      ]
+    },
+    {
+      "id": "s2u27",
+      "section": 2,
+      "cefr": "A1",
+      "unit": 27,
+      "title": "Discuss exams and study habits",
+      "setting": "Exams",
+      "themes": [
+        "studying, tests (inferred)"
+      ]
+    },
+    {
+      "id": "s2u28",
+      "section": 2,
+      "cefr": "A1",
+      "unit": 28,
+      "title": "Talk about the weather",
+      "setting": "Climate",
+      "themes": [
+        "seasons and climate (inferred)"
+      ]
+    },
+    {
+      "id": "s2u29",
+      "section": 2,
+      "cefr": "A1",
+      "unit": 29,
+      "title": "Express preferences",
+      "setting": "Record",
+      "themes": [
+        "music/records setting (debug name resolved), comparing likes (inferred)"
+      ]
+    },
+    {
+      "id": "s2u30",
+      "section": 2,
+      "cefr": "A1",
+      "unit": 30,
+      "title": "Shop at a convenience store",
+      "setting": "Convenienc",
+      "themes": [
+        "store items, paying (inferred)"
+      ]
+    },
+    {
+      "id": "s3u01",
+      "section": 3,
+      "cefr": "A1",
+      "unit": 1,
+      "title": "Locating your lost package",
+      "setting": "PostOffice",
+      "themes": [
+        "2025 to May 2026 title 'Use prepositions of place': 위/아래/앞/뒤/옆/안 + 에 (inferred)"
+      ]
+    },
+    {
+      "id": "s3u02",
+      "section": 3,
+      "cefr": "A1",
+      "unit": 2,
+      "title": "Share daily life with your partner",
+      "setting": "Newlyweds",
+      "themes": [
+        "daily routine verbs (inferred)"
+      ]
+    },
+    {
+      "id": "s3u03",
+      "section": 3,
+      "cefr": "A1",
+      "unit": 3,
+      "title": "Plan social activities",
+      "setting": "TGIF",
+      "themes": [
+        "weekend plans, -(으)ㄹ까요 (inferred)"
+      ]
+    },
+    {
+      "id": "s3u04",
+      "section": 3,
+      "cefr": "A1",
+      "unit": 4,
+      "title": "Talk about relationships",
+      "setting": "Romance",
+      "themes": [
+        "dating, feelings (inferred)"
+      ]
+    },
+    {
+      "id": "s3u05",
+      "section": 3,
+      "cefr": "A1",
+      "unit": 5,
+      "title": "Discuss housework",
+      "setting": "Chores",
+      "themes": [
+        "2025 to May 2026 title 'Form negative sentences': 안 / -지 않아요 (inferred)"
+      ]
+    },
+    {
+      "id": "s3u06",
+      "section": 3,
+      "cefr": "A1",
+      "unit": 6,
+      "title": "Discuss your schedule",
+      "setting": "Schedule",
+      "themes": [
+        "days, times (inferred)"
+      ]
+    },
+    {
+      "id": "s3u07",
+      "section": 3,
+      "cefr": "A1",
+      "unit": 7,
+      "title": "Manage work schedules",
+      "setting": "Deadlines",
+      "themes": [
+        "work tasks, deadlines (inferred)"
+      ]
+    },
+    {
+      "id": "s3u08",
+      "section": 3,
+      "cefr": "A1",
+      "unit": 8,
+      "title": "Discuss studying abroad",
+      "setting": "Study Abr",
+      "themes": [
+        "countries, plans (inferred)"
+      ]
+    },
+    {
+      "id": "s3u09",
+      "section": 3,
+      "cefr": "A1",
+      "unit": 9,
+      "title": "Manage problems while shopping",
+      "setting": "Problems",
+      "themes": [
+        "2025 to May 2026 title 'Use adjectives to describe objects' (inferred)"
+      ]
+    },
+    {
+      "id": "s3u10",
+      "section": 3,
+      "cefr": "A1",
+      "unit": 10,
+      "title": "Report a problem",
+      "setting": "Return",
+      "themes": [
+        "returns and exchanges (inferred)"
+      ]
+    },
+    {
+      "id": "s3u11",
+      "section": 3,
+      "cefr": "A1",
+      "unit": 11,
+      "title": "Ask for directions",
+      "setting": "Directions",
+      "themes": [
+        "second directions unit: routes, landmarks (inferred)"
+      ]
+    },
+    {
+      "id": "s3u12",
+      "section": 3,
+      "cefr": "A1",
+      "unit": 12,
+      "title": "Express apologies",
+      "setting": "Apology",
+      "themes": [
+        "죄송해요/미안해요 (inferred)"
+      ]
+    },
+    {
+      "id": "s3u13",
+      "section": 3,
+      "cefr": "A1",
+      "unit": 13,
+      "title": "Shop for clothes",
+      "setting": "Dress Code",
+      "themes": [
+        "dress-code setting (debug name resolved), clothing (inferred)"
+      ]
+    },
+    {
+      "id": "s3u14",
+      "section": 3,
+      "cefr": "A1",
+      "unit": 14,
+      "title": "Manage health issues",
+      "setting": "Sick Leave",
+      "themes": [
+        "symptoms, calling in sick (inferred)"
+      ]
+    },
+    {
+      "id": "s3u15",
+      "section": 3,
+      "cefr": "A1",
+      "unit": 15,
+      "title": "Use an online dating platform",
+      "setting": "Swipe Left",
+      "themes": [
+        "2025 to May 2026 title 'Use comparatives and superlatives': 보다 더, 제일 (inferred)"
+      ]
+    },
+    {
+      "id": "s3u16",
+      "section": 3,
+      "cefr": "A1",
+      "unit": 16,
+      "title": "Share travel experiences",
+      "setting": "Blogger",
+      "themes": [
+        "past trips (inferred)"
+      ]
+    },
+    {
+      "id": "s3u17",
+      "section": 3,
+      "cefr": "A1",
+      "unit": 17,
+      "title": "Seek medical help",
+      "setting": "Wrong Dr.",
+      "themes": [
+        "hospital, pharmacy (inferred)"
+      ]
+    },
+    {
+      "id": "s3u18",
+      "section": 3,
+      "cefr": "A1",
+      "unit": 18,
+      "title": "Prepare for a party",
+      "setting": "Party Prep",
+      "themes": [
+        "party preparation (inferred)"
+      ]
+    },
+    {
+      "id": "s3u19",
+      "section": 3,
+      "cefr": "A1",
+      "unit": 19,
+      "title": "Make suggestions and proposals",
+      "setting": "Anni",
+      "themes": [
+        "anniversary plans, -(으)ㄹ까요 / -(으)ㅂ시다 (inferred)"
+      ]
+    },
+    {
+      "id": "s3u20",
+      "section": 3,
+      "cefr": "A1",
+      "unit": 20,
+      "title": "Express your intentions",
+      "setting": "Dance",
+      "themes": [
+        "2025 to May 2026 title 'Express intentions with -래요': -(으)ㄹ래요 (inferred)"
+      ]
+    },
+    {
+      "id": "s3u21",
+      "section": 3,
+      "cefr": "A1",
+      "unit": 21,
+      "title": "Discuss exam experiences",
+      "setting": "Meltdown",
+      "themes": [
+        "how a test went, stress (inferred)"
+      ]
+    },
+    {
+      "id": "s3u22",
+      "section": 3,
+      "cefr": "A1",
+      "unit": 22,
+      "title": "Describe family traits",
+      "setting": "Genes",
+      "themes": [
+        "family, looks, resemblance (inferred)"
+      ]
+    },
+    {
+      "id": "s3u23",
+      "section": 3,
+      "cefr": "A1",
+      "unit": 23,
+      "title": "Discuss your career goals",
+      "setting": "Dream Job",
+      "themes": [
+        "jobs, -고 싶어요 (inferred)"
+      ]
+    },
+    {
+      "id": "s3u24",
+      "section": 3,
+      "cefr": "A1",
+      "unit": 24,
+      "title": "Express wants and preferences",
+      "setting": "Reserve",
+      "themes": [
+        "making a reservation (inferred from the debug name)"
+      ]
+    },
+    {
+      "id": "s3u25",
+      "section": 3,
+      "cefr": "A1",
+      "unit": 25,
+      "title": "Discuss abilities and milestones",
+      "setting": "Milestones",
+      "themes": [
+        "-(으)ㄹ 수 있어요/없어요 (inferred)"
+      ]
+    },
+    {
+      "id": "s3u26",
+      "section": 3,
+      "cefr": "A1",
+      "unit": 26,
+      "title": "Follow travel instructions",
+      "setting": "Rules",
+      "themes": [
+        "-아야/어야 해요, -(으)면 안 돼요 (inferred)"
+      ]
+    },
+    {
+      "id": "s3u27",
+      "section": 3,
+      "cefr": "A1",
+      "unit": 27,
+      "title": "Work in a café",
+      "setting": "Barista",
+      "themes": [
+        "barista role, drinks (inferred)"
+      ]
+    },
+    {
+      "id": "s3u28",
+      "section": 3,
+      "cefr": "A1",
+      "unit": 28,
+      "title": "Visit a zoo",
+      "setting": "Zoo",
+      "themes": [
+        "animals (inferred)"
+      ]
+    },
+    {
+      "id": "s3u29",
+      "section": 3,
+      "cefr": "A1",
+      "unit": 29,
+      "title": "Cook with friends",
+      "setting": "Cooking",
+      "themes": [
+        "cooking verbs, ingredients (inferred)"
+      ]
+    },
+    {
+      "id": "s3u30",
+      "section": 3,
+      "cefr": "A1",
+      "unit": 30,
+      "title": "Shop for clothes",
+      "setting": "Fashion",
+      "themes": [
+        "fashion setting (debug name resolved), clothing (inferred)"
+      ]
+    }
+  ]
+}
