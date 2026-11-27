@@ -30,6 +30,8 @@ export function SpeakRespond({ exercise, onAnswer, answered }: ExerciseProps<Spe
   const [showExample, setShowExample] = useState(false);
   // Don't auto-play when the exercise is shown again after it was answered.
   const [answeredAtMount] = useState(answered);
+  // While the mic is open or Gemini is checking, the play buttons are off (spec §3.6.4).
+  const [busy, setBusy] = useState(false);
 
   // Audio is unlocked by the lesson's Start tap, so playing on mount is allowed.
   useEffect(() => {
@@ -41,7 +43,7 @@ export function SpeakRespond({ exercise, onAnswer, answered }: ExerciseProps<Spe
   function toggleExample() {
     const next = !showExample;
     setShowExample(next);
-    if (next) void speak(model_answer_ko, { rate: NORMAL_RATE });
+    if (next && !busy) void speak(model_answer_ko, { rate: NORMAL_RATE });
     else stopSpeaking();
   }
 
@@ -57,6 +59,7 @@ export function SpeakRespond({ exercise, onAnswer, answered }: ExerciseProps<Spe
         <div className="speak-respond-audio">
           <button
             type="button"
+            disabled={busy}
             className="audio-button large"
             onClick={() => void speak(prompt_ko, { rate: NORMAL_RATE })}
             aria-label="Play the question again"
@@ -65,6 +68,7 @@ export function SpeakRespond({ exercise, onAnswer, answered }: ExerciseProps<Spe
           </button>
           <button
             type="button"
+            disabled={busy}
             className="audio-button"
             onClick={() => void speak(prompt_ko, { rate: SLOW_RATE })}
             aria-label="Play the question slowly"
@@ -89,6 +93,7 @@ export function SpeakRespond({ exercise, onAnswer, answered }: ExerciseProps<Spe
             <KoText as="p" text={model_answer_ko} className="ko-sentence" />
             <button
               type="button"
+              disabled={busy}
               className="audio-button"
               onClick={() => void speak(model_answer_ko, { rate: NORMAL_RATE })}
               aria-label="Play the example answer"
@@ -99,7 +104,7 @@ export function SpeakRespond({ exercise, onAnswer, answered }: ExerciseProps<Spe
         )}
       </div>
 
-      <SpeakControls expected={expected_ko} onResult={onAnswer} disabled={answered} />
+      <SpeakControls expected={expected_ko} onResult={onAnswer} disabled={answered} onBusyChange={setBusy} />
     </div>
   );
 }

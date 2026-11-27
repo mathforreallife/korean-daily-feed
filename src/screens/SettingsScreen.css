@@ -397,3 +397,50 @@
     animation: ui-pop-in 360ms ease-out backwards;
   }
 }
+
+/* Speech recognition: device status, test results, retiring-model warning, data note. */
+
+.settings-status-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.settings-result:empty {
+  display: none;
+}
+
+.settings-result {
+  overflow-wrap: anywhere;
+}
+
+.settings-problem {
+  color: var(--bad);
+}
+
+.settings-warning {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 8px 12px;
+  border: 1px solid color-mix(in srgb, var(--almost) 60%, var(--border));
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--almost) 10%, var(--bg));
+}
+
+.settings-warning span {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.settings-warning .button {
+  flex: none;
+}
+
+.settings-data-note {
+  font-size: 0.9rem;
+}

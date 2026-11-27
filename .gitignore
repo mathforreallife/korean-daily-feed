@@ -33,3 +33,6 @@ desktop.ini
 !.vscode/extensions.json
 .idea/
 *.log
+
+# Playwright screenshots made by the e2e tests
+tests/e2e/__screens__/

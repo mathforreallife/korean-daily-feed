@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useContext, useEffect, useId, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import {
   canSpeak,
@@ -14,8 +14,11 @@ import {
   DEFAULT_SPEECH_MODEL,
   formatPauseTime,
   getVoicePreferences,
+  isRetiringModel,
   MAX_SPEECH_RATE,
   MIN_SPEECH_RATE,
+  normalizeSpeechModel,
+  SPEECH_MODEL_SUGGESTIONS,
   usePauses,
   useSettings,
   type AppSettings,
@@ -23,6 +26,11 @@ import {
 } from '../lib/settings';
 import { playSfx, sfxSupported, unlockSfx, type SfxName } from '../lib/audio/sfx';
 import { replayClass } from '../lib/ui';
+import { recognitionAvailability, SpeechEnvContext } from '../lib/speech/env';
+import { startBrowserRecognition } from '../lib/speech/browserRecognizer';
+import { testGeminiKey } from '../lib/speech/gemini';
+import { messageFor } from '../lib/speech/messages';
+import type { Session } from '../lib/speech/types';
 import './SettingsScreen.css';
 
 const QUALITY_LABEL: Record<VoiceQuality, string> = {
@@ -251,27 +259,63 @@ function SoundSection({ settings, update }: SectionProps) {
 
 // ── Speech recognition ───────────────────────────────────────────────────────
 
+/** PLAN §18: the learner is in the EEA, so Google's paid-tier data terms apply even on the free quota. */
+const GEMINI_DATA_NOTE =
+  'Clips of your spoken answers go to Google only when Gemini checks them. You’re in the EEA, so Google’s paid-tier data terms apply even on the free quota: Google doesn’t use your clips to improve its products, but keeps them for a short time to check for abuse. Don’t say anything private.';
+
+type KeyTest =
+  | { phase: 'idle' }
+  | { phase: 'testing' }
+  | { phase: 'ok'; model: string }
+  | { phase: 'error'; title: string; body: string };
+
+type MicTest =
+  | { phase: 'idle' }
+  | { phase: 'listening'; heard: string }
+  | { phase: 'heard'; text: string }
+  | { phase: 'error'; title: string; body: string };
+
 function SpeechSection({ settings, update }: SectionProps) {
+  const env = useContext(SpeechEnvContext);
   const keyId = useId();
+  const keyHelpId = useId();
   const modelId = useId();
+  const modelListId = useId();
+  const modelHintId = useId();
   const [keyDraft, setKeyDraft] = useState(settings.geminiApiKey ?? '');
   const [shownKey, setShownKey] = useState(settings.geminiApiKey);
   const [showKey, setShowKey] = useState(false);
   const [saved, setSaved] = useState(false);
   const [modelDraft, setModelDraft] = useState(settings.speechModel);
   const [shownModel, setShownModel] = useState(settings.speechModel);
+  const [keyTest, setKeyTest] = useState<KeyTest>({ phase: 'idle' });
+  const keyTestRun = useRef<AbortController | null>(null);
 
   // When the server copy arrives, refresh the fields (React's "adjust state on prop change" pattern).
   if (settings.geminiApiKey !== shownKey) {
     setShownKey(settings.geminiApiKey);
     setKeyDraft(settings.geminiApiKey ?? '');
+    setKeyTest({ phase: 'idle' });
   }
   if (settings.speechModel !== shownModel) {
     setShownModel(settings.speechModel);
     setModelDraft(settings.speechModel);
   }
 
+  // Leaving the screen cancels a key test that is still running.
+  useEffect(() => () => keyTestRun.current?.abort(), []);
+
   const keyChanged = keyDraft.trim() !== (settings.geminiApiKey ?? '');
+  // "Test key" tests the typed key when it changed, the saved one otherwise.
+  const keyToTest = keyChanged ? keyDraft.trim() : (settings.geminiApiKey ?? '');
+  const modelToUse = normalizeSpeechModel(modelDraft);
+  const retiring = isRetiringModel(modelDraft);
+
+  function resetKeyTest() {
+    keyTestRun.current?.abort();
+    keyTestRun.current = null;
+    setKeyTest({ phase: 'idle' });
+  }
 
   function saveKey() {
     update({ geminiApiKey: keyDraft.trim() || null });
@@ -279,19 +323,48 @@ function SpeechSection({ settings, update }: SectionProps) {
   }
 
   function saveModel() {
-    const m = modelDraft.trim() || DEFAULT_SPEECH_MODEL;
+    const m = normalizeSpeechModel(modelDraft);
     setModelDraft(m);
     if (m !== settings.speechModel) update({ speechModel: m });
+  }
+
+  async function testKey() {
+    if (!keyToTest) return;
+    keyTestRun.current?.abort();
+    const run = new AbortController();
+    keyTestRun.current = run;
+    const model = modelToUse;
+    setKeyTest({ phase: 'testing' });
+    // The key goes only into the request header (gemini.ts); results are codes, never the key.
+    const r = await testGeminiKey({
+      apiKey: keyToTest,
+      model,
+      fetch: env.fetch,
+      online: () => env.isOnline(),
+      signal: run.signal,
+    });
+    if (keyTestRun.current !== run) return; // cancelled, or a newer test started
+    keyTestRun.current = null;
+    if (r.ok) {
+      setKeyTest({ phase: 'ok', model });
+      return;
+    }
+    const m = messageFor(r.error, { standalone: env.isStandalone(), hasKey: true, isIOS: env.isIOS?.() ?? false, model });
+    // We're already in Settings, so don't send the learner here again.
+    const body = r.error === 'gemini-key' ? 'Check that you copied the whole key, with nothing extra.' : m.body;
+    setKeyTest({ phase: 'error', title: m.title, body });
   }
 
   return (
     <section className="settings-section" aria-labelledby="settings-speech">
       <h2 id="settings-speech">Speech recognition</h2>
       <p className="muted settings-note">
-        Speaking exercises use Safari’s own Korean recognition first. A free Gemini API key is only used as the fallback
-        when that isn’t available. The key is stored only in your own settings row (no one else can read it) and on this
-        device.
+        Speaking exercises use {env.isIOS?.() ? 'Safari’s' : 'this browser’s'} own Korean recognition first. A free
+        Gemini API key is only used as the fallback when that isn’t available. The key is stored only in your own
+        settings row (no one else can read it) and on this device.
       </p>
+
+      <SpeechStatus hasKey={settings.geminiApiKey !== null} />
 
       <form
         className="settings-field"
@@ -314,9 +387,11 @@ function SpeechSection({ settings, update }: SectionProps) {
             autoCapitalize="off"
             autoCorrect="off"
             spellCheck={false}
+            aria-describedby={keyHelpId}
             onChange={(e) => {
               setKeyDraft(e.target.value);
               setSaved(false);
+              resetKeyTest();
             }}
           />
           <button
@@ -329,9 +404,21 @@ function SpeechSection({ settings, update }: SectionProps) {
             {showKey ? 'Hide' : 'Show'}
           </button>
         </div>
+        <span id={keyHelpId} className="muted settings-hint">
+          Get a free key in Google AI Studio (aistudio.google.com) → Get API key. Optional: restrict it to the Generative
+          Language API and this site’s address.
+        </span>
         <div className="settings-actions">
           <button className="button primary" type="submit" disabled={!keyChanged}>
             Save key
+          </button>
+          <button
+            className="button"
+            type="button"
+            disabled={!keyToTest || keyTest.phase === 'testing'}
+            onClick={() => void testKey()}
+          >
+            {keyTest.phase === 'testing' ? 'Testing…' : 'Test key'}
           </button>
           {settings.geminiApiKey && (
             <button
@@ -341,6 +428,7 @@ function SpeechSection({ settings, update }: SectionProps) {
                 setKeyDraft('');
                 update({ geminiApiKey: null });
                 setSaved(false);
+                resetKeyTest();
               }}
             >
               Remove key
@@ -349,6 +437,14 @@ function SpeechSection({ settings, update }: SectionProps) {
           {saved && !keyChanged && (
             <span className="settings-status" role="status">
               Saved
+            </span>
+          )}
+        </div>
+        <div className="settings-result" role="status" aria-live="polite">
+          {keyTest.phase === 'ok' && <span className="settings-status">Key works with {keyTest.model}.</span>}
+          {keyTest.phase === 'error' && (
+            <span className="settings-problem">
+              <strong>{keyTest.title}</strong> {keyTest.body}
             </span>
           )}
         </div>
@@ -362,21 +458,164 @@ function SpeechSection({ settings, update }: SectionProps) {
           id={modelId}
           className="settings-input"
           type="text"
+          list={modelListId}
           value={modelDraft}
           placeholder={DEFAULT_SPEECH_MODEL}
           autoComplete="off"
           autoCapitalize="off"
           autoCorrect="off"
           spellCheck={false}
-          onChange={(e) => setModelDraft(e.target.value)}
+          aria-describedby={modelHintId}
+          onChange={(e) => {
+            setModelDraft(e.target.value);
+            resetKeyTest(); // a result names the model it tested
+          }}
           onBlur={saveModel}
           onKeyDown={(e) => {
             if (e.key === 'Enter') saveModel();
           }}
         />
-        <span className="muted settings-hint">Default: {DEFAULT_SPEECH_MODEL}</span>
+        <datalist id={modelListId}>
+          {SPEECH_MODEL_SUGGESTIONS.map((m) => (
+            <option key={m} value={m} />
+          ))}
+        </datalist>
+        <span id={modelHintId} className="muted settings-hint">
+          Default: {DEFAULT_SPEECH_MODEL}
+        </span>
+        {retiring && (
+          <div className="settings-warning" role="alert">
+            <span>This model is being retired (1 Dec 2026). Use the default.</span>
+            <button
+              className="button"
+              type="button"
+              onClick={() => {
+                setModelDraft(DEFAULT_SPEECH_MODEL);
+                if (settings.speechModel !== DEFAULT_SPEECH_MODEL) update({ speechModel: DEFAULT_SPEECH_MODEL });
+              }}
+            >
+              Use the default
+            </button>
+          </div>
+        )}
       </div>
+
+      <p className="muted settings-note settings-data-note">{GEMINI_DATA_NOTE}</p>
     </section>
+  );
+}
+
+/**
+ * What this device can do: browser recognition (and a tap-to-test), plus
+ * whether a Gemini key is saved (spec §4). The mic only starts from the tap.
+ */
+function SpeechStatus({ hasKey }: { hasKey: boolean }) {
+  const env = useContext(SpeechEnvContext);
+  const availability = recognitionAvailability(env);
+  const isIOS = env.isIOS?.() ?? false;
+  const [mic, setMic] = useState<MicTest>({ phase: 'idle' });
+  const session = useRef<Session | null>(null);
+
+  // Leaving the screen stops the mic.
+  useEffect(
+    () => () => {
+      session.current?.abort();
+      session.current = null;
+    },
+    [],
+  );
+
+  async function listen() {
+    const ctor = env.recognitionCtor();
+    if (!ctor || session.current) return;
+    env.stopSpeaking(); // never play the voice while the mic is open
+    setMic({ phase: 'listening', heard: '' });
+    const s = startBrowserRecognition(ctor, {
+      timers: { setTimeout: env.setTimeout, clearTimeout: env.clearTimeout },
+      onInterim: (text) => {
+        if (session.current === s) setMic({ phase: 'listening', heard: text });
+      },
+    });
+    session.current = s;
+    const r = await s.result;
+    if (session.current !== s) return; // aborted (left the screen)
+    session.current = null;
+    if (r.ok) {
+      setMic({ phase: 'heard', text: r.transcripts[0] ?? '' });
+    } else if (r.byUs) {
+      setMic({ phase: 'idle' });
+    } else {
+      const m = messageFor(r.error, { standalone: env.isStandalone(), hasKey, isIOS });
+      setMic({ phase: 'error', title: m.title, body: m.body });
+    }
+  }
+
+  const engine = isIOS ? 'Safari’s Korean recognition' : 'this browser’s Korean recognition';
+  return (
+    <div className="settings-field">
+      <ul className="settings-status-list">
+        <li>
+          Speech checking:{' '}
+          {availability === 'ok' ? (
+            <strong>
+              {engine} <span aria-hidden="true">✓</span>
+            </strong>
+          ) : availability === 'home-screen' ? (
+            <strong>not available here (Home Screen app: open in Safari)</strong>
+          ) : (
+            <strong>not available in this browser</strong>
+          )}
+        </li>
+        <li>
+          Gemini fallback:{' '}
+          {hasKey ? (
+            <strong>
+              key saved <span aria-hidden="true">✓</span>
+            </strong>
+          ) : (
+            <strong>no key</strong>
+          )}
+        </li>
+      </ul>
+      {availability === 'ok' && (
+        <>
+          <div className="settings-actions">
+            {mic.phase === 'listening' ? (
+              <button className="button primary" type="button" onClick={() => session.current?.stop()}>
+                Done
+              </button>
+            ) : (
+              <button className="button" type="button" onClick={() => void listen()}>
+                Test speech recognition
+              </button>
+            )}
+          </div>
+          <div className="settings-result" role="status" aria-live="polite">
+            {mic.phase === 'listening' && (
+              <span>
+                Listening… say something in Korean.
+                {mic.heard && (
+                  <>
+                    {' '}
+                    <span lang="ko">«{mic.heard}»</span>
+                  </>
+                )}
+              </span>
+            )}
+            {mic.phase === 'heard' && (
+              <span className="settings-status">
+                Heard: <span lang="ko">«{mic.text}»</span>
+              </span>
+            )}
+            {mic.phase === 'error' && (
+              <span className="settings-problem">
+                <strong>{mic.title}</strong> {mic.body}
+              </span>
+            )}
+          </div>
+        </>
+      )}
+    </div>
   );
 }
 

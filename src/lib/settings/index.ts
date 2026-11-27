@@ -36,7 +36,17 @@ export interface AppSettings {
   soundEffects: boolean;
 }
 
-export const DEFAULT_SPEECH_MODEL = 'gemini-2.5-flash';
+/** PLAN §18: gemini-2.5-flash retires on 1 Dec 2026. Keep in step with gemini.ts DEFAULT_GEMINI_MODEL. */
+export const DEFAULT_SPEECH_MODEL = 'gemini-3.5-flash-lite';
+/** Old defaults: a saved one (local cache or synced row) moves to DEFAULT_SPEECH_MODEL silently. */
+export const LEGACY_DEFAULT_MODELS: readonly string[] = Object.freeze(['gemini-2.5-flash']);
+/** Offered in the Settings model field (a datalist; any other name can still be typed). */
+export const SPEECH_MODEL_SUGGESTIONS: readonly string[] = Object.freeze([
+  'gemini-3.5-flash-lite',
+  'gemini-3.5-transcribe',
+  'gemini-3.1-flash-lite',
+  'gemini-3.6-flash',
+]);
 export const MIN_SPEECH_RATE = 0.6;
 export const MAX_SPEECH_RATE = 1.2;
 export const DEFAULT_SPEECH_RATE = 0.9;
@@ -89,6 +99,18 @@ function cleanString(s: unknown): string | null {
   return t === '' ? null : t;
 }
 
+/** True for Gemini 2.5 Flash / Pro, which Google retires on 1 Dec 2026. */
+export function isRetiringModel(model: string): boolean {
+  return /^gemini-2\.5-(flash|pro)$/.test(model.trim());
+}
+
+/** Blank → the default; an old default → the new default; otherwise the trimmed name. */
+export function normalizeSpeechModel(model: unknown): string {
+  const m = cleanString(model);
+  if (!m || LEGACY_DEFAULT_MODELS.includes(m)) return DEFAULT_SPEECH_MODEL;
+  return m;
+}
+
 export function normalizeSettings(raw: Partial<Record<keyof AppSettings, unknown>>): AppSettings {
   return {
     voiceName: cleanString(raw.voiceName),
@@ -97,7 +119,7 @@ export function normalizeSettings(raw: Partial<Record<keyof AppSettings, unknown
     physicalKeyMapping:
       typeof raw.physicalKeyMapping === 'boolean' ? raw.physicalKeyMapping : DEFAULT_SETTINGS.physicalKeyMapping,
     geminiApiKey: cleanString(raw.geminiApiKey),
-    speechModel: cleanString(raw.speechModel) ?? DEFAULT_SPEECH_MODEL,
+    speechModel: normalizeSpeechModel(raw.speechModel),
     newWordTarget: cleanTarget(raw.newWordTarget),
     soundEffects: typeof raw.soundEffects === 'boolean' ? raw.soundEffects : DEFAULT_SETTINGS.soundEffects,
   };
@@ -185,16 +207,26 @@ function readCache(): CacheShape {
     if (!raw) return empty;
     const parsed: unknown = JSON.parse(raw);
     if (!isRecord(parsed)) return empty;
-    const settings = normalizeSettings(isRecord(parsed.settings) ? parsed.settings : {});
-    return {
+    const rawSettings = isRecord(parsed.settings) ? parsed.settings : {};
+    const settings = normalizeSettings(rawSettings);
+    const cache: CacheShape = {
       settings,
       voiceHistory: cleanHistory(parsed.voiceHistory),
       otherPrefs: isRecord(parsed.otherPrefs) ? parsed.otherPrefs : {},
       dirty: parsed.dirty === true,
     };
+    // An old default model in the cache: store the new one now. The server row
+    // is moved over by loadSettingsFromServer (and by migration 0005).
+    if (isLegacyModel(rawSettings.speechModel)) writeCache(cache);
+    return cache;
   } catch {
     return empty;
   }
+}
+
+function isLegacyModel(model: unknown): boolean {
+  const m = cleanString(model);
+  return m !== null && LEGACY_DEFAULT_MODELS.includes(m);
 }
 
 function writeCache(c: CacheShape): void {
@@ -353,7 +385,14 @@ export async function loadSettingsFromServer(): Promise<'loaded' | 'pushed' | 's
       return (await pushSettings()) ? 'pushed' : 'failed';
     }
     if (state.dirty) return (await pushSettings()) ? 'pushed' : 'failed'; // edited while loading
-    const server = fromRow(data as Partial<Record<keyof SettingsRow, unknown>>);
+    const raw = data as Partial<Record<keyof SettingsRow, unknown>>;
+    const server = fromRow(raw);
+    if (isLegacyModel(raw.speech_model)) {
+      // The row still has the old default model: keep the server's other
+      // settings and push the new model back, so the other device moves too.
+      commit({ ...server, dirty: true });
+      return (await pushSettings()) ? 'pushed' : 'failed';
+    }
     commit({ ...server, dirty: false });
     return 'loaded';
   } catch {

@@ -84,7 +84,7 @@ const EPS = 1e-9;
  * other. Spaces and punctuation from `expected` are kept as 'ok' entries so the
  * diff reads like the sentence.
  */
-function syllableDiff(expected: string, heard: string): SyllableDiff[] {
+function alignSyllables(expected: string, heard: string): SyllableDiff[] {
   const exp = Array.from(expected.normalize('NFC').trim().replace(/\s+/gu, ' '));
   const expIdx: number[] = []; // positions in exp of content syllables
   exp.forEach((ch, i) => {
@@ -171,6 +171,16 @@ export function gradeSpeech(heard: string, expected: string[]): SpeechGrade {
     pass: heardJamo.length > 0 && bestSim >= SPEECH_PASS,
     similarity: bestSim,
     best,
-    diff: syllableDiff(best, heard),
+    diff: alignSyllables(best, heard),
   };
+}
+
+/**
+ * Syllable alignment of `expected` against what was `heard` (the same diff
+ * `gradeSpeech` returns): 'wrong' and 'missing' entries carry the expected
+ * syllable, 'extra' entries the heard one, and spaces and punctuation from
+ * `expected` come back as 'ok' so the diff reads like the sentence.
+ */
+export function syllableDiff(expected: string, heard: string): SyllableDiff[] {
+  return alignSyllables(expected, heard);
 }

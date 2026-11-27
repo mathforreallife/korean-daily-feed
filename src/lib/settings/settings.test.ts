@@ -2,6 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   DEFAULT_SETTINGS,
+  DEFAULT_SPEECH_MODEL,
+  LEGACY_DEFAULT_MODELS,
+  SPEECH_MODEL_SUGGESTIONS,
+  isRetiringModel,
+  normalizeSettings,
+  normalizeSpeechModel,
   __resetSettingsForTests,
   fromRow,
   getSettings,
@@ -103,7 +109,7 @@ describe('defaults and local cache', () => {
   it('starts with the defaults', () => {
     expect(getSettings()).toEqual(DEFAULT_SETTINGS);
     expect(getSettings().speechRate).toBe(0.9);
-    expect(getSettings().speechModel).toBe('gemini-2.5-flash');
+    expect(getSettings().speechModel).toBe('gemini-3.5-flash-lite');
   });
 
   it('saves to localStorage at once and reloads from it', () => {
@@ -119,7 +125,7 @@ describe('defaults and local cache', () => {
     expect(getSettings()).toMatchObject({
       speechRate: 1.2,
       newWordTarget: null,
-      speechModel: 'gemini-2.5-flash',
+      speechModel: 'gemini-3.5-flash-lite',
       voiceName: null,
     });
     updateSettings({ speechRate: 0.1 });
@@ -229,7 +235,7 @@ describe('Supabase sync', () => {
   it('upserts a missing row from the current settings', async () => {
     fake.row = null;
     expect(await loadSettingsFromServer()).toBe('pushed');
-    expect(fake.upserts[0]?.row).toMatchObject({ speech_model: 'gemini-2.5-flash', pc_keyboard: true });
+    expect(fake.upserts[0]?.row).toMatchObject({ speech_model: 'gemini-3.5-flash-lite', pc_keyboard: true });
   });
 
   it('skips when signed out or not configured', async () => {
@@ -301,5 +307,98 @@ describe('voice preferences across devices', () => {
     updateSettings({ voiceName: 'Yuna (Premium)' });
     updateSettings({ voiceName: null });
     expect(getVoicePreferences()).toEqual([]);
+  });
+});
+
+describe('speech model (PLAN §18)', () => {
+  it('defaults to gemini-3.5-flash-lite, the same default as the Gemini module', async () => {
+    expect(DEFAULT_SPEECH_MODEL).toBe('gemini-3.5-flash-lite');
+    expect(DEFAULT_SETTINGS.speechModel).toBe(DEFAULT_SPEECH_MODEL);
+    const { DEFAULT_GEMINI_MODEL } = await import('../speech/gemini.ts');
+    expect(DEFAULT_GEMINI_MODEL).toBe(DEFAULT_SPEECH_MODEL);
+  });
+
+  it('suggests the default first, and only current models', () => {
+    expect(SPEECH_MODEL_SUGGESTIONS[0]).toBe(DEFAULT_SPEECH_MODEL);
+    expect(new Set(SPEECH_MODEL_SUGGESTIONS).size).toBe(SPEECH_MODEL_SUGGESTIONS.length);
+    for (const m of SPEECH_MODEL_SUGGESTIONS) expect(isRetiringModel(m)).toBe(false);
+  });
+
+  it('knows which models are retiring', () => {
+    expect(isRetiringModel('gemini-2.5-flash')).toBe(true);
+    expect(isRetiringModel('gemini-2.5-pro')).toBe(true);
+    expect(isRetiringModel('  gemini-2.5-pro ')).toBe(true);
+    expect(isRetiringModel('gemini-2.5-flash-lite')).toBe(false);
+    expect(isRetiringModel('gemini-3.5-flash-lite')).toBe(false);
+    expect(isRetiringModel('')).toBe(false);
+  });
+
+  it('maps blank and old default names to the new default, keeping anything else', () => {
+    expect(LEGACY_DEFAULT_MODELS).toEqual(['gemini-2.5-flash']);
+    expect(normalizeSpeechModel('gemini-2.5-flash')).toBe(DEFAULT_SPEECH_MODEL);
+    expect(normalizeSpeechModel(' gemini-2.5-flash ')).toBe(DEFAULT_SPEECH_MODEL);
+    expect(normalizeSpeechModel('')).toBe(DEFAULT_SPEECH_MODEL);
+    expect(normalizeSpeechModel(null)).toBe(DEFAULT_SPEECH_MODEL);
+    expect(normalizeSpeechModel(42)).toBe(DEFAULT_SPEECH_MODEL);
+    expect(normalizeSpeechModel(' gemini-3.6-flash ')).toBe('gemini-3.6-flash');
+    expect(normalizeSpeechModel('gemini-2.5-pro')).toBe('gemini-2.5-pro'); // a deliberate choice: warned, not changed
+    expect(normalizeSettings({ speechModel: 'gemini-2.5-flash' }).speechModel).toBe(DEFAULT_SPEECH_MODEL);
+    expect(fromRow({ speech_model: 'gemini-2.5-flash', prefs: {} }).settings.speechModel).toBe(DEFAULT_SPEECH_MODEL);
+  });
+
+  it('moves an old default saved on this device over at load, and rewrites the cache', () => {
+    store.setItem(
+      'kdf-settings',
+      JSON.stringify({
+        settings: { ...DEFAULT_SETTINGS, speechModel: 'gemini-2.5-flash', speechRate: 1.1 },
+        voiceHistory: [],
+        otherPrefs: {},
+        dirty: false,
+      }),
+    );
+    reset();
+    expect(getSettings()).toMatchObject({ speechModel: DEFAULT_SPEECH_MODEL, speechRate: 1.1 });
+    const cached = JSON.parse(store.getItem('kdf-settings') ?? '{}');
+    expect(cached.settings.speechModel).toBe(DEFAULT_SPEECH_MODEL);
+    expect(cached.dirty).toBe(false);
+  });
+
+  it('typing the old default saves the new one', () => {
+    updateSettings({ speechModel: 'gemini-3.6-flash' });
+    updateSettings({ speechModel: 'gemini-2.5-flash' });
+    expect(getSettings().speechModel).toBe(DEFAULT_SPEECH_MODEL);
+  });
+
+  it('moves a synced row with the old default over and pushes the new model back', async () => {
+    fake.row = { ...structuredClone(serverRow), speech_model: 'gemini-2.5-flash' };
+    expect(await loadSettingsFromServer()).toBe('pushed');
+    expect(getSettings()).toMatchObject({
+      speechModel: DEFAULT_SPEECH_MODEL,
+      // The server's other settings still win over this device's cache.
+      geminiApiKey: 'server-key',
+      speechRate: 0.8,
+    });
+    expect(fake.upserts).toHaveLength(1);
+    expect(fake.upserts[0]?.row).toMatchObject({ speech_model: DEFAULT_SPEECH_MODEL, gemini_api_key: 'server-key' });
+    expect(fake.upserts[0]?.row.prefs).toMatchObject({ theme: 'dark', speechRate: 0.8 });
+    // Next load: the row is current, so nothing more is pushed.
+    expect(await loadSettingsFromServer()).toBe('loaded');
+    expect(fake.upserts).toHaveLength(1);
+  });
+
+  it('keeps the moved-over model for a retry when the push fails', async () => {
+    fake.row = { ...structuredClone(serverRow), speech_model: 'gemini-2.5-flash' };
+    fake.failUpsert = 1;
+    expect(await loadSettingsFromServer()).toBe('failed');
+    expect(getSettings().speechModel).toBe(DEFAULT_SPEECH_MODEL);
+    expect(await pushSettings()).toBe(true);
+    expect(fake.row?.speech_model).toBe(DEFAULT_SPEECH_MODEL);
+  });
+
+  it('leaves a non-default synced model alone', async () => {
+    fake.row = structuredClone(serverRow); // gemini-2.5-pro: retiring, but the learner chose it
+    expect(await loadSettingsFromServer()).toBe('loaded');
+    expect(getSettings().speechModel).toBe('gemini-2.5-pro');
+    expect(fake.upserts).toHaveLength(0);
   });
 });

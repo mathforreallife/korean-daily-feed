@@ -8,8 +8,12 @@
 // the browser's voice list changes and when settings change.
 // Rate: Settings' speed is the default. An explicit Korean rate from a caller
 // is scaled by settingsRate / 0.9, so "slow" stays relatively slow.
+// The mic: nothing plays into an open mic. Every utterance first aborts the
+// speaking session holding the mic (lib/speech/micLock.ts), which goes back
+// quietly to where it was, as if cancelled.
 
 import { DEFAULT_SPEECH_RATE, getSettings, getVoicePreferences, subscribeSettings } from '../settings/index.ts';
+import { abortActiveMic } from '../speech/micLock.ts';
 import { chooseVoice, describeVoice, rankKoreanVoices, type KoreanVoiceInfo } from './voices.ts';
 
 export type { KoreanVoiceInfo, VoiceQuality } from './voices.ts';
@@ -17,6 +21,8 @@ export type { KoreanVoiceInfo, VoiceQuality } from './voices.ts';
 export const PREVIEW_TEXT = '안녕하세요, 만나서 반가워요.';
 
 let unlocked = false;
+/** Bumped by every utterance and every stop, so a queued follow-up can tell it was interrupted. */
+let playback = 0;
 let koVoice: SpeechSynthesisVoice | null = null;
 const voiceListeners = new Set<() => void>();
 
@@ -78,6 +84,8 @@ export function effectiveRate(callerRate: number | undefined, settingsRate: numb
 function utter(text: string, voice: SpeechSynthesisVoice | null, rate: number, lang: string): Promise<void> {
   const s = synth();
   if (!s || !text.trim()) return Promise.resolve();
+  abortActiveMic();
+  playback++;
   s.cancel();
   return new Promise((resolve) => {
     const u = new SpeechSynthesisUtterance(text);
@@ -100,7 +108,17 @@ export function speak(text: string, opts: SpeakOptions = {}): Promise<void> {
 
 /** Stops any speech in progress. */
 export function stopSpeaking(): void {
+  playback++;
   synth()?.cancel();
+}
+
+/**
+ * Changes whenever something else is spoken or speech is stopped. Read it right
+ * after starting an utterance; if it differs once that one ends, something
+ * interrupted it (e.g. the learner tapped another play button).
+ */
+export function playbackToken(): number {
+  return playback;
 }
 
 /** Korean voices on this device, best first. May be empty until the browser has loaded them. */

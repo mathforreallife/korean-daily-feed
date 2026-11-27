@@ -29,6 +29,8 @@ export function SpeakRepeat({ exercise, onAnswer, answered }: ExerciseProps<Spea
   const { ko, en } = exercise;
   // Don't auto-play when the exercise is shown again after it was answered.
   const [answeredAtMount] = useState(answered);
+  // While the mic is open or Gemini is checking, the play buttons are off (spec §3.6.4).
+  const [busy, setBusy] = useState(false);
 
   // Audio is unlocked by the lesson's Start tap, so playing on mount is allowed.
   // The cleanup stops it when the learner moves on (and keeps StrictMode to one play).
@@ -50,6 +52,7 @@ export function SpeakRepeat({ exercise, onAnswer, answered }: ExerciseProps<Spea
       <div className="speak-repeat-audio">
         <button
           type="button"
+          disabled={busy}
           className="audio-button large speak-repeat-play"
           onClick={() => void speak(ko, { rate: NORMAL_RATE })}
           aria-label="Play again"
@@ -58,6 +61,7 @@ export function SpeakRepeat({ exercise, onAnswer, answered }: ExerciseProps<Spea
         </button>
         <button
           type="button"
+          disabled={busy}
           className="audio-button"
           onClick={() => void speak(ko, { rate: SLOW_RATE })}
           aria-label="Play slowly"
@@ -66,7 +70,7 @@ export function SpeakRepeat({ exercise, onAnswer, answered }: ExerciseProps<Spea
         </button>
       </div>
 
-      <SpeakControls expected={[ko]} onResult={onAnswer} disabled={answered} />
+      <SpeakControls expected={[ko]} onResult={onAnswer} disabled={answered} onBusyChange={setBusy} />
     </div>
   );
 }

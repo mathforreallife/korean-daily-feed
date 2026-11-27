@@ -6,15 +6,22 @@
 // and the next lines appear. Correct only if every turn was right first time.
 // PLAN §17: while speaking is paused the replies are still picked but the
 // "say it" step is left out; while listening is paused nothing is spoken.
-import { useEffect, useRef, useState } from 'react';
+// PLAN §18: the "say it" step has an optional practice mic. It gives instant
+// ✓ / Almost feedback and is never graded or recorded. Nothing plays into an
+// open practice mic: tapping it pauses the reveal (resumed, with speech, once
+// the mic is done), the play buttons are disabled while it is open, and
+// picking or checking a reply closes it first.
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { DialogueExercise, DialogueYourLine } from '../../lib/lesson/types.ts';
 import { speak, stopSpeaking } from '../../lib/audio/speak.ts';
 import { playSfx } from '../../lib/audio/sfx.ts';
 import { isPaused, usePauses } from '../../lib/settings/index.ts';
+import { abortActiveMic, micClaimed } from '../../lib/speech/micLock.ts';
 import { DEFAULT_INSTRUCTIONS, type ExerciseProps } from '../contract.ts';
 import { KoText } from '../words/KoText.tsx';
 import { ChoiceOption } from './ChoiceOption.tsx';
 import { dialogueResult, yourTurns } from './dialogue.ts';
+import { SpeakControls } from './SpeakControls.tsx';
 import './Dialogue.css';
 
 const LINE_GAP_MS = 600;
@@ -84,17 +91,43 @@ export function Dialogue({ exercise, onAnswer, answered }: ExerciseProps<Dialogu
   const endRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const speakingPaused = usePauses().speaking !== null;
+  /** `shown`, readable from callbacks. */
+  const shownRef = useRef(shown);
+  /** True while a reveal is running (lines still to show or speak). */
+  const revealing = useRef(false);
+  /** A reveal paused by the practice mic: the line index to go on from once the mic is done. */
+  const resumeAt = useRef<number | null>(null);
+  /** 'you' line indexes whose practice mic is open (or checking). */
+  const openMics = useRef(new Set<number>());
+  const [micOpen, setMicOpen] = useState(false);
+
+  /** Reveals from line `from`, speaking `lead` first; cancels any reveal already running. */
+  const runReveal = useCallback(
+    (from: number, lead: string | null) => {
+      const counter = generation;
+      const mine = ++counter.current;
+      revealing.current = true;
+      const show = (n: number) => {
+        shownRef.current = n;
+        setShown(n);
+      };
+      void revealFrom(lines, from, lead, () => counter.current === mine, show).then(() => {
+        if (counter.current === mine) revealing.current = false;
+      });
+    },
+    [lines],
+  );
 
   useEffect(() => {
     if (answeredAtMount) return;
     const counter = generation;
-    const mine = ++counter.current;
-    void revealFrom(lines, 0, null, () => counter.current === mine, setShown);
+    runReveal(0, null);
     return () => {
       counter.current++;
+      revealing.current = false;
       stopSpeaking();
     };
-  }, [lines, answeredAtMount]);
+  }, [answeredAtMount, runReveal]);
 
   /** True while the chat box is scrolled to its newest line (it then stays pinned there). */
   const pinned = useRef(true);
@@ -141,6 +174,45 @@ export function Dialogue({ exercise, onAnswer, answered }: ExerciseProps<Dialogu
     };
   }, []);
 
+  /** Goes on with a reveal the practice mic paused, once no practice mic is open. */
+  const maybeResume = useCallback(() => {
+    if (openMics.current.size > 0 || micClaimed() || resumeAt.current === null) return;
+    const from = resumeAt.current;
+    resumeAt.current = null;
+    runReveal(from, null);
+  }, [runReveal]);
+
+  /** A practice mic opened or closed (stable, so SpeakControls reports only changes). */
+  const onPracticeBusy = useCallback(
+    (i: number, busy: boolean) => {
+      const open = openMics.current;
+      if (busy) open.add(i);
+      else open.delete(i);
+      setMicOpen(open.size > 0);
+      // After this flush's other effects: one mic handing over to another
+      // reports "not busy" then "busy" in the same flush.
+      if (!busy) queueMicrotask(maybeResume);
+    },
+    [maybeResume],
+  );
+
+  /**
+   * The practice mic is about to open: stop the dialogue's own speech and pause
+   * the reveal where it is, so nothing plays into the mic and nothing moves
+   * the practice controls out of view. It goes on once the mic is done.
+   */
+  function beforePracticeMic() {
+    if (revealing.current) {
+      resumeAt.current = shownRef.current;
+      revealing.current = false;
+    }
+    generation.current++;
+    stopSpeaking();
+    // If the mic didn't open after all, don't leave the reveal paused.
+    window.setTimeout(maybeResume, 0);
+  }
+
+
   const turns = yourTurns(exercise);
   /** The 'you' line waiting for an answer, if it is shown. */
   const current = turns.find((i) => i < shown && choices[i] === undefined) ?? null;
@@ -149,11 +221,13 @@ export function Dialogue({ exercise, onAnswer, answered }: ExerciseProps<Dialogu
     if (answered || current === null || selected === null) return;
     const line = lines[current];
     if (!line || line.speaker !== 'you') return;
+    // Close any practice mic before the reply is spoken.
+    resumeAt.current = null;
+    abortActiveMic();
     const next = { ...choices, [current]: selected };
     setChoices(next);
     setSelected(null);
-    const mine = ++generation.current;
-    void revealFrom(lines, current + 1, line.ko, () => generation.current === mine, setShown);
+    runReveal(current + 1, line.ko);
     if (!reported.current && turns.every((i) => next[i] !== undefined)) {
       reported.current = true;
       onAnswer(dialogueResult(exercise, next));
@@ -180,6 +254,7 @@ export function Dialogue({ exercise, onAnswer, answered }: ExerciseProps<Dialogu
                     type="button"
                     className="dialogue-play"
                     aria-label="Play this line"
+                    disabled={micOpen}
                     onClick={() => void speak(line.ko)}
                   >
                     <SpeakerIcon />
@@ -196,7 +271,12 @@ export function Dialogue({ exercise, onAnswer, answered }: ExerciseProps<Dialogu
                 active={i === current && !answered}
                 selected={i === current ? selected : null}
                 sayIt={!speakingPaused}
+                micOpen={micOpen}
+                onBeforeMic={beforePracticeMic}
+                index={i}
+                onPracticeBusy={onPracticeBusy}
                 onSelect={(n) => {
+                  abortActiveMic();
                   playSfx('select');
                   setSelected(n);
                 }}
@@ -219,13 +299,37 @@ interface YourTurnProps {
   revealAll: boolean;
   active: boolean;
   selected: number | null;
-  /** Show "Say it out loud." (false while speaking is paused). */
+  /** Show "Say it out loud." and the practice mic (false while speaking is paused). */
   sayIt: boolean;
+  /** A practice mic is open somewhere in the dialogue: the play button is disabled. */
+  micOpen: boolean;
+  /** Called in the practice mic tap, before the mic opens. */
+  onBeforeMic: () => void;
+  /** This turn's line index (for onPracticeBusy). */
+  index: number;
+  /** A practice mic opened or closed. */
+  onPracticeBusy: (index: number, busy: boolean) => void;
   onSelect: (i: number) => void;
   onCheck: () => void;
 }
 
-function YourTurn({ line, chosen, revealAll, active, selected, sayIt, onSelect, onCheck }: YourTurnProps) {
+const noop = () => {};
+
+function YourTurn({
+  line,
+  chosen,
+  revealAll,
+  active,
+  selected,
+  sayIt,
+  micOpen,
+  onBeforeMic,
+  index,
+  onPracticeBusy,
+  onSelect,
+  onCheck,
+}: YourTurnProps) {
+  const onBusyChange = useCallback((busy: boolean) => onPracticeBusy(index, busy), [index, onPracticeBusy]);
   if (chosen === null && !revealAll) {
     return (
       <li className="dialogue-line you pending">
@@ -272,13 +376,26 @@ function YourTurn({ line, chosen, revealAll, active, selected, sayIt, onSelect, 
           type="button"
           className="dialogue-play"
           aria-label="Play this reply"
+          disabled={micOpen}
           onClick={() => void speak(line.ko)}
         >
           <SpeakerIcon />
         </button>
       </div>
       <p className="dialogue-en">{line.en}</p>
-      {sayIt && <p className="dialogue-say">Say it out loud.</p>}
+      {sayIt && (
+        <div className="dialogue-say-step">
+          <p className="dialogue-say">Say it out loud.</p>
+          <SpeakControls
+            variant="practice"
+            expected={[line.ko]}
+            onResult={noop}
+            disabled={false}
+            onBeforeMic={onBeforeMic}
+            onBusyChange={onBusyChange}
+          />
+        </div>
+      )}
     </li>
   );
 }

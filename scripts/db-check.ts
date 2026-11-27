@@ -66,13 +66,31 @@ try {
     ['attempts', 'partial'],
     ['my_words', 'lesson_id'],
   ];
-  const cols = await db.query<{ table_name: string; column_name: string }>(
-    `select table_name, column_name from information_schema.columns where table_schema = 'public'`,
+  const cols = await db.query<{ table_name: string; column_name: string; column_default: string | null }>(
+    `select table_name, column_name, column_default from information_schema.columns where table_schema = 'public'`,
   );
   const hasCol = new Set(cols.rows.map((r) => `${r.table_name}.${r.column_name}`));
   for (const [t, c] of COLUMNS) {
     if (hasCol.has(`${t}.${c}`)) ok(`column ${t}.${c} exists`);
     else bad(`column ${t}.${c} missing (run npm run db:migrate)`);
+  }
+  // Defaults the app relies on (0005: gemini-2.5-flash retires on 1 Dec 2026).
+  const DEFAULTS: [table: string, column: string, value: string][] = [
+    ['settings', 'speech_model', 'gemini-3.5-flash-lite'],
+  ];
+  for (const [t, c, value] of DEFAULTS) {
+    // Postgres shows a text default as 'value'::text.
+    const d = cols.rows.find((r) => r.table_name === t && r.column_name === c)?.column_default ?? null;
+    if (d?.startsWith(`'${value}'`)) ok(`column ${t}.${c} defaults to ${value}`);
+    else bad(`column ${t}.${c} defaults to ${d ?? 'nothing'}, not ${value} (run npm run db:migrate)`);
+  }
+  {
+    const { rows: old } = await db.query<{ n: string }>(
+      `select count(*)::text as n from public.settings where speech_model = 'gemini-2.5-flash'`,
+    );
+    const n = Number(old[0]?.n ?? 0);
+    if (n === 0) ok('no settings row uses the retiring gemini-2.5-flash');
+    else bad(`${n} settings row(s) still use gemini-2.5-flash (run npm run db:migrate)`);
   }
   const CHECKS: [constraint: string, mustAllow: string[]][] = [
     ['feedback_notes_kind_check', ['question', 'problem', 'not_needed', 'skipped', 'unknown_word', 'other']],

@@ -17,10 +17,13 @@ export interface FeedbackBarProps {
 }
 
 /** The title after an answer, taking Help into account. */
-function titleFor(result: ExerciseResult): string {
+function titleFor(result: ExerciseResult, exercise?: Exercise): string {
   const level = result.detail?.help_level;
+  const spoken = exercise?.type === 'speak_repeat' || exercise?.type === 'speak_respond';
   if (result.helped && level === 2) return 'Answered with help';
-  if (result.correct && result.partial) return 'Right, after a small fix';
+  // "Skip, I said it" / "I said it" (PLAN §18): not checked, counts like helped.
+  if (spoken && result.correct && result.selfGraded) return 'Marked as said';
+  if (result.correct && result.partial) return spoken ? 'Right, on another try' : 'Right, after a small fix';
   if (result.correct) return result.helped ? 'Correct, with a hint' : 'Correct!';
   return 'Not quite';
 }
@@ -72,7 +75,7 @@ export function FeedbackBar({ exercise, result, onContinue, flags, onMore }: Fee
             <span className={state === 'correct' ? 'feedback-icon burst' : 'feedback-icon'}>
               <FeedbackIcon correct={state === 'correct'} />
             </span>
-            {titleFor(result)}
+            {titleFor(result, exercise)}
           </p>
         )}
         {state === 'wrong' && (

@@ -1,14 +1,317 @@
-/* SpeakControls: self-grading buttons for the speaking exercises. */
+/* SpeakControls: the mic, listening, feedback, explanation and errors for speaking answers. */
 
 .speak-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.speak-start,
+.speak-listening {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+/* The big round mic: at least 64 px (spec §3.6.8). */
+.speak-mic {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  min-width: 64px;
+  min-height: 64px;
+  border-radius: 50%;
+  border: none;
+  background: var(--accent);
+  color: var(--accent-text);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.speak-mic:disabled {
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  cursor: default;
+}
+
+.speak-mic.listening {
+  background: var(--bad);
+  color: #fff;
+}
+
+.speak-mic.listening.waiting {
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
+.speak-listening.compact .speak-mic {
+  width: 52px;
+  height: 52px;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+/* A thin ring that shows the time left while listening. */
+.speak-ring {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 3px solid var(--bad);
+  opacity: 0.35;
+}
+
+.speak-mic-label,
+.speak-status-text,
+.speak-try {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+.speak-try {
+  font-weight: 700;
+}
+
+/* Live interim text: Hangul as recognised, 16 px or more. */
+.speak-interim {
+  margin: 0;
+  min-height: 1.5em;
+  font-family: var(--font-ko);
+  font-size: 1.05rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+.speak-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.speak-spinner {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+}
+
+.speak-verdict {
+  margin: 0;
+  font-weight: 700;
+}
+
+.speak-verdict.close {
+  color: var(--almost);
+}
+
+.speak-verdict.wrong {
+  color: var(--bad);
+}
+
+.speak-verdict.correct {
+  color: var(--good);
+}
+
+.speak-heard,
+.speak-say {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.speak-label {
+  color: var(--muted);
+}
+
+.speak-heard-text,
+.speak-diff {
+  font-family: var(--font-ko);
+  font-size: 1.15rem;
+  word-break: keep-all;
+}
+
+.speak-diff mark {
+  padding: 0 2px;
+  border-radius: 4px;
+  color: inherit;
+}
+
+.speak-wrong {
+  background: color-mix(in srgb, var(--bad) 22%, transparent);
+  text-decoration: underline wavy var(--bad);
+  text-underline-offset: 3px;
+}
+
+.speak-missing {
+  background: color-mix(in srgb, var(--almost) 25%, transparent);
+  text-decoration: underline dotted var(--almost);
+  text-underline-offset: 3px;
+}
+
+.speak-extra {
+  color: var(--bad);
+}
+
+.speak-explain {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.speak-controls-note {
+.speak-lines,
+.speak-tips {
   margin: 0;
-  font-size: 0.9rem;
+  padding-left: 1.2em;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 1rem;
+}
+
+.speak-tips {
   color: var(--muted);
-  text-align: center;
+}
+
+/* Hangul letters and syllables inside the English explanation and messages. */
+.speak-controls .ko {
+  font-family: var(--font-ko);
+}
+
+/* Play buttons are disabled while the mic is open or Gemini is checking: make it visible. */
+.audio-button:disabled,
+.dialogue-play:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.speak-listen-note {
+  margin: 0;
+  color: var(--muted);
+}
+
+.speak-play,
+.speak-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+.speak-actions .button {
+  flex: 1 1 auto;
+  min-height: var(--tap);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.speak-error {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.speak-error-title {
+  margin: 0;
+  font-weight: 700;
+}
+
+.speak-error-body,
+.speak-hint,
+.speak-manual,
+.speak-done-note {
+  margin: 0;
+  color: var(--muted);
+}
+
+.speak-done {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.speak-done.correct .speak-label:first-child {
+  color: var(--good);
+}
+
+/* Practice variant (dialogue "say it" step): compact and inline. */
+.speak-controls.practice {
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.speak-practice-mic {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap);
+}
+
+.speak-practice-result {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.speak-practice-result.correct {
+  flex-direction: row;
+  color: var(--good);
+  font-weight: 700;
+}
+
+/* Motion only when the learner hasn't asked for less (spec §3.6.8). */
+@media (prefers-reduced-motion: no-preference) {
+  .speak-mic.listening:not(.waiting) {
+    animation: speak-pulse 1.2s ease-in-out infinite;
+  }
+
+  .speak-ring {
+    animation: speak-countdown var(--listen-ms, 10s) linear forwards;
+  }
+
+  .speak-spinner {
+    animation: speak-spin 0.9s linear infinite;
+  }
+}
+
+@keyframes speak-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes speak-countdown {
+  from {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes speak-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }

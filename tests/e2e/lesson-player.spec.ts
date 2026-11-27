@@ -143,19 +143,63 @@ async function installAudioSpies(page: Page) {
         return orig(c);
       };
     }
+    // A minimal recogniser: each session hears the next text queued with
+    // sayNext() (a final result, then end); with nothing queued it listens
+    // until stopped or aborted.
+    const toSay: string[] = [];
+    (window as unknown as { __sayNext: (t: string) => void }).__sayNext = (t: string) => {
+      toSay.push(t);
+    };
+    type Handler = ((e: unknown) => void) | null;
     class FakeRecognition {
       lang = '';
+      continuous = false;
+      interimResults = false;
+      maxAlternatives = 1;
+      onresult: Handler = null;
+      onerror: Handler = null;
+      onend: Handler = null;
+      onstart: Handler = null;
+      onspeechstart: Handler = null;
+      private live = false;
       start() {
         mic.push({ kind: 'recognition.start', afterGesture: gesture });
+        this.live = true;
+        setTimeout(() => {
+          if (!this.live) return;
+          this.onstart?.(new Event('start'));
+          const text = toSay.shift();
+          if (text === undefined) return;
+          const result = Object.assign([{ transcript: text, confidence: 0.9 }], { isFinal: true });
+          this.onresult?.({ resultIndex: 0, results: [result] });
+          this.live = false;
+          this.onend?.(new Event('end'));
+        }, 30);
       }
-      stop() {}
-      abort() {}
+      stop() {
+        if (!this.live) return;
+        this.live = false;
+        setTimeout(() => this.onend?.(new Event('end')), 0);
+      }
+      abort() {
+        if (!this.live) return;
+        this.live = false;
+        setTimeout(() => {
+          this.onerror?.({ error: 'aborted' });
+          this.onend?.(new Event('end'));
+        }, 0);
+      }
       addEventListener() {}
       removeEventListener() {}
     }
     Object.defineProperty(window, 'webkitSpeechRecognition', { configurable: true, writable: true, value: FakeRecognition });
     Object.defineProperty(window, 'SpeechRecognition', { configurable: true, writable: true, value: FakeRecognition });
   });
+}
+
+/** The next recognition session hears `text`. */
+function sayNext(page: Page, text: string): Promise<void> {
+  return page.evaluate((t) => (window as unknown as { __sayNext: (t: string) => void }).__sayNext(t), text);
 }
 
 function speechCalls(page: Page): Promise<SpeechCall[]> {
@@ -448,10 +492,11 @@ test.describe('lesson player (demo lesson)', () => {
     await continueOn(page);
     await expect(progressBar(page)).toHaveAttribute('aria-valuemax', '17');
 
-    // e03 speak_repeat: self-graded right
+    // e03 speak_repeat: said right (the recogniser hears it)
     await checkScreen(page, 'e03 speak_repeat', problems);
     await expect(exercise(page).locator('.ko-big')).toHaveText('안녕하세요. 반가워요.');
-    await exercise(page).getByRole('button', { name: 'I said it' }).click();
+    await sayNext(page, '안녕하세요 반가워요');
+    await exercise(page).getByRole('button', { name: 'Tap and say it' }).click();
     await expectFeedback(page, true);
     await continueOn(page);
 
@@ -545,7 +590,8 @@ test.describe('lesson player (demo lesson)', () => {
     await checkScreen(page, 'e14 speak_respond', problems);
     await exercise(page).getByRole('button', { name: 'Show an example answer' }).click();
     await expect(exercise(page).locator('.speak-respond-model')).toContainText('아니요, 저는 회사원이에요.');
-    await exercise(page).getByRole('button', { name: 'I said it' }).click();
+    await sayNext(page, '아니요 저는 회사원이에요');
+    await exercise(page).getByRole('button', { name: 'Tap and say it' }).click();
     await expectFeedback(page, true);
     await continueOn(page);
 
@@ -992,8 +1038,9 @@ test.describe('lesson player with a keyboard (desktop)', () => {
     await page.keyboard.press('Enter');
     await expect(feedback(page)).toHaveCount(0);
 
-    // e03 speak_repeat
-    await tabTo(page, 'I said it');
+    // e03 speak_repeat: the mic by keyboard, the recogniser hears it
+    await sayNext(page, '안녕하세요 반가워요');
+    await tabTo(page, 'Tap and say it');
     await page.keyboard.press('Enter');
     await expectFeedback(page, true);
     await page.keyboard.press('Enter');
