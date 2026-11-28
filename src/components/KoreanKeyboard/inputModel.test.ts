@@ -3,8 +3,10 @@ import { codeToJamo } from '../../lib/hangul/index.ts';
 import {
   applyKey,
   commitSession,
+  exceedsMaxLength,
   isComposingIn,
   isInSync,
+  minimalEdit,
   sessionFromField,
   type FieldState,
   type InputSession,
@@ -150,5 +152,86 @@ describe('sync helpers', () => {
     expect(isInSync(null, s.field)).toBe(false);
     expect(isComposingIn(commitSession(s.session), s.field)).toBe(false);
     expect(commitSession(null)).toBeNull();
+  });
+});
+
+describe('minimalEdit', () => {
+  const apply = (before: string, e: { start: number; end: number; insert: string }) =>
+    before.slice(0, e.start) + e.insert + before.slice(e.end);
+
+  it('replaces only the syllable that changed', () => {
+    expect(minimalEdit('한그', '한글')).toEqual({ start: 1, end: 2, insert: '글' });
+    expect(minimalEdit('저는 학생', '저는 학생이')).toEqual({ start: 5, end: 5, insert: '이' });
+    expect(minimalEdit('각 말', '가가 말')).toEqual({ start: 0, end: 1, insert: '가가' });
+    expect(minimalEdit('한글', '한')).toEqual({ start: 1, end: 2, insert: '' });
+    expect(minimalEdit('', 'ㅎ')).toEqual({ start: 0, end: 0, insert: 'ㅎ' });
+  });
+
+  it('never splits a surrogate pair', () => {
+    const e = minimalEdit('😀', '😁');
+    expect(e).toEqual({ start: 0, end: 2, insert: '😁' });
+    const f = minimalEdit('a😀b', 'a😃b');
+    expect(f.start).toBe(1);
+    expect(f.end).toBe(3);
+    expect(f.insert).toBe('😃');
+  });
+
+  it('always rebuilds the new text', () => {
+    const alphabet = ['가', '각', 'ㄱ', ' ', 'a', '😀', '나', '\n'];
+    let seed = 7;
+    const rnd = (n: number) => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return seed % n;
+    };
+    const word = () => Array.from({ length: rnd(6) }, () => alphabet[rnd(alphabet.length)]).join('');
+    for (let i = 0; i < 2000; i++) {
+      const a = word();
+      const b = word();
+      expect(apply(a, minimalEdit(a, b))).toBe(b);
+    }
+  });
+});
+
+describe('applyKey: typing in the middle of a sentence', () => {
+  it('composes at the caret and keeps the rest', () => {
+    // "저는 | 이에요" with the caret after the space: type 학생.
+    let f = { value: '저는 이에요', selectionStart: 3, selectionEnd: 3 };
+    let s: InputSession | null = null;
+    for (const j of ['ㅎ', 'ㅏ', 'ㄱ', 'ㅅ', 'ㅐ', 'ㅇ']) {
+      const r = applyKey(s, f, { type: 'jamo', jamo: j });
+      s = r.session;
+      f = { value: r.value, selectionStart: r.caret, selectionEnd: r.caret };
+    }
+    expect(f.value).toBe('저는 학생이에요');
+    expect(f.selectionStart).toBe(5);
+    // Backspace one jamo at a time, still in the middle.
+    const b = applyKey(s, f, { type: 'backspace' });
+    expect(b.value).toBe('저는 학새이에요');
+  });
+});
+
+describe('exceedsMaxLength: the field maxlength (the More sheet note has 1000)', () => {
+  it('stops a key that would make the text longer than the limit', () => {
+    // 각 + ㅏ → 가가 needs one more character: refused at the limit.
+    const f = { value: 'ab각', selectionStart: 3, selectionEnd: 3 };
+    let s: InputSession | null = applyKey(null, { value: 'ab', selectionStart: 2, selectionEnd: 2 }, { type: 'jamo', jamo: 'ㄱ' }).session;
+    s = applyKey(s, { value: 'abㄱ', selectionStart: 3, selectionEnd: 3 }, { type: 'jamo', jamo: 'ㅏ' }).session;
+    s = applyKey(s, { value: 'ab가', selectionStart: 3, selectionEnd: 3 }, { type: 'jamo', jamo: 'ㄱ' }).session;
+    const r = applyKey(s, f, { type: 'jamo', jamo: 'ㅏ' });
+    expect(r.value).toBe('ab가가');
+    expect(exceedsMaxLength(f.value, r.value, 3)).toBe(true);
+    expect(exceedsMaxLength(f.value, r.value, 4)).toBe(false);
+  });
+
+  it('allows edits inside the last syllable and Backspace at the limit', () => {
+    expect(exceedsMaxLength('ab가', 'ab각', 3)).toBe(false);
+    expect(exceedsMaxLength('ab각', 'ab가', 3)).toBe(false);
+    // Already over the limit (set some other way): a shorter or same-length edit is fine.
+    expect(exceedsMaxLength('abcd', 'abc', 3)).toBe(false);
+    expect(exceedsMaxLength('abcd', 'abcde', 3)).toBe(true);
+  });
+
+  it('no limit when maxlength is not set (-1)', () => {
+    expect(exceedsMaxLength('a'.repeat(5000), 'a'.repeat(5001), -1)).toBe(false);
   });
 });

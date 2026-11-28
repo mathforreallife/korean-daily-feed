@@ -49,6 +49,15 @@ export interface ApplyResult {
   caret: number;
 }
 
+/**
+ * True when a key's result would go past the field's maxlength (-1 = none).
+ * The key then does nothing, like a native maxlength. An edit that doesn't
+ * make the text longer (각 → 갂, Backspace) is always allowed.
+ */
+export function exceedsMaxLength(before: string, after: string, maxLength: number): boolean {
+  return maxLength >= 0 && after.length > maxLength && after.length > before.length;
+}
+
 /** The whole text a session stands for. */
 export function sessionValue(s: InputSession): string {
   return composerText(s.composer) + s.suffix;
@@ -115,4 +124,46 @@ export function applyKey(prev: InputSession | null, f: FieldState, action: KeyAc
 /** Ends the syllable being composed, keeping the text. Null stays null. */
 export function commitSession(s: InputSession | null): InputSession | null {
   return s ? { ...s, composer: commit(s.composer) } : null;
+}
+
+/** One replace operation that turns `before` into `after`. */
+export interface TextEdit {
+  /** Start of the replaced range in `before`. */
+  start: number;
+  /** End of the replaced range in `before`. */
+  end: number;
+  /** The text that goes in its place. */
+  insert: string;
+}
+
+const isHigh = (s: string, i: number) => {
+  const c = s.charCodeAt(i);
+  return c >= 0xd800 && c <= 0xdbff;
+};
+const isLow = (s: string, i: number) => {
+  const c = s.charCodeAt(i);
+  return c >= 0xdc00 && c <= 0xdfff;
+};
+
+/**
+ * The smallest single replacement from `before` to `after` (common prefix and
+ * suffix kept), never splitting a surrogate pair. Applying it through the
+ * browser's own editing (insertText) keeps native undo working.
+ */
+export function minimalEdit(before: string, after: string): TextEdit {
+  let start = 0;
+  const max = Math.min(before.length, after.length);
+  while (start < max && before[start] === after[start]) start++;
+  if (start > 0 && isHigh(before, start - 1)) start--;
+  let endB = before.length;
+  let endA = after.length;
+  while (endB > start && endA > start && before[endB - 1] === after[endA - 1]) {
+    endB--;
+    endA--;
+  }
+  if (endB < before.length && isLow(before, endB)) {
+    endB++;
+    endA++;
+  }
+  return { start, end: endB, insert: after.slice(start, endA) };
 }

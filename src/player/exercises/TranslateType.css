@@ -64,3 +64,11 @@
   color: var(--muted);
   font-weight: 600;
 }
+
+/* The Almost box, the field, the PC keyboard and Check: one block, so it can be
+   kept above the iPhone keyboard as a whole. Same spacing as .exercise. */
+.translate-type-work {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}

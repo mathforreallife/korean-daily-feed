@@ -12,3 +12,17 @@ export {
   RIPPLE_HOST_CLASS,
   type RippleGeometry,
 } from './press.ts';
+export {
+  KEEP_MARGIN,
+  MIN_KEYBOARD_HEIGHT,
+  keepAboveKeyboard,
+  keepInWindow,
+  keyboardInset,
+  readKeyboardBox,
+  scrollDeltaToFit,
+  setKeyboardInsetVar,
+  useKeepAboveKeyboard,
+  useKeyboardBox,
+  type KeyboardBox,
+  type ViewportLike,
+} from './keyboardViewport.ts';

@@ -81,6 +81,14 @@ body {
   overflow-x: hidden;
 }
 
+/* Room for the iPhone keyboard while a text field is focused, so the page can
+   scroll the field and its button above it (src/lib/ui/keyboardViewport.ts). */
+body::after {
+  content: '';
+  display: block;
+  height: var(--kb-inset, 0px);
+}
+
 [lang='ko'],
 .ko {
   font-family: var(--font-ko);

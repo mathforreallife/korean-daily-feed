@@ -196,16 +196,16 @@ The browser uses the anon key and her login. The generator uses the service-role
 ## 13. Build steps (stop for her OK at each ✅ checkpoint)
 1. [x] **Scaffold:** Vite + React + TS, linting, Vitest, Playwright (WebKit iPhone and Chromium desktop), folder structure, `.env.example`, `.gitignore` (no keys). ✅ Runs locally.
 2. [x] **Supabase:** guide her through creating the free project. Then migrations, RLS, email+password login and the env setup. ✅ He can log in on iPhone Safari and on PC.
-3. **Curriculum and data** (`curriculum-planner` agent):
+3. [x] **Curriculum and data** (`curriculum-planner` agent):
    - research the sources in §7.1
    - write `curriculum.json`, `grammar.json`, `words.json` (needs her free KRDict key) and `hangul.json`
    - write `docs/curriculum-sources.md`
    - seed the database
    - ✅ He approves the course outline (unit titles and goals).
-4. **Core logic and tests:** Hangul composer, normaliser, grader, jamo similarity, review scheduler, lesson JSON Schema and rule validator (`npm run validate:lesson`).
-5. **Lesson player:** all exercise types, flag buttons, tips, saving attempts, offline queue. `app-tester` checks it. ✅ He plays a hand-made demo lesson on her iPhone.
+4. [x] **Core logic and tests:** Hangul composer, normaliser, grader, jamo similarity, review scheduler, lesson JSON Schema and rule validator (`npm run validate:lesson`).
+5. [x] **Lesson player:** all exercise types, flag buttons, tips, saving attempts, offline queue. `app-tester` checks it. ✅ He plays a hand-made demo lesson on her iPhone.
 6. **Audio and speech:** TTS, Safari recognition, Gemini fallback, Settings page. `app-tester` checks it.
-7. **Korean input:** IME-safe inputs on iPhone, and the on-screen keyboard plus key mapping on PC. `app-tester` checks it.
+7. [x] **Korean input:** IME-safe inputs on iPhone, and the on-screen keyboard plus key mapping on PC. `app-tester` checks it.
 8. **Extra screens:** Home (with "Daily Duolingo" and the check-in, §19), Vocab review, Flashcards, Hangul chart, My words, Progress. `app-tester` checks them.
 9. **Generator pipeline:** `gen:context` (including `duolingo_recent` and recent patterns, §19), `validate:lesson` and `gen:save` scripts, plus the `daily-lesson` skill. Do a local dry run.
 10. **Sample lessons:** generate Day 1 (with the placement check) and a simulated Day 2–3 (using made-up results), each passing the validator and `korean-checker`. ✅ He reviews the samples and plays Day 1. Fix anything he flags.

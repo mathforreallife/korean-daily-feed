@@ -35,6 +35,17 @@ describe('keyToJamo', () => {
     expect(typeKeys('dlTdjdy')).toBe('있어요');
     expect(typeKeys('rhoscksgdkdy')).toBe('괜찮아요');
   });
+  it('splits compound finals and moves finals when a vowel follows (lesson words)', () => {
+    expect(typeKeys('dlfrdjdy')).toBe('읽어요'); // ㄺ + ㅓ → 일거
+    expect(typeKeys('dlfrdjdy'.slice(0, 4))).toBe('읽');
+    expect(typeKeys('dkswdkdy')).toBe('앉아요'); // ㄵ + ㅏ → 안자
+    expect(typeKeys('ekfr')).toBe('닭');
+    expect(typeKeys('ekfrdl')).toBe('닭이');
+    expect(typeKeys('ekfrl')).toBe('달기');
+    expect(typeKeys('rkqtdl')).toBe('값이');
+    expect(typeKeys('rkqtl')).toBe('갑시');
+    expect(typeKeys('dnlrhk')).toBe('위과'); // 윅 + ㅗ → 위고, then ㅏ → 위과
+  });
 });
 
 describe('codeToJamo', () => {
@@ -50,6 +61,10 @@ describe('codeToJamo', () => {
     expect(codeToJamo('Space', false)).toBeNull();
     expect(codeToJamo('Keyr', false)).toBeNull();
     expect(codeToJamo('ShiftLeft', true)).toBeNull();
+    for (const code of ['Numpad1', 'Minus', 'BracketLeft', 'Semicolon', 'Quote', 'Comma', 'Backquote', 'IntlBackslash', 'Lang1', 'KeyAA', '']) {
+      expect(codeToJamo(code, false)).toBeNull();
+      expect(codeToJamo(code, true)).toBeNull();
+    }
   });
 });
 

@@ -12,6 +12,8 @@ function fakeApi(patch: Partial<KoreanInputApi> = {}): KoreanInputApi {
     backspace: noop,
     space: noop,
     enter: noop,
+    commit: noop,
+    isComposing: () => false,
     mappingAvailable: true,
     mappingOn: true,
     setMappingOn: noop,
@@ -67,5 +69,21 @@ describe('isPcKeyboardDevice', () => {
 
   it('is false without matchMedia (server, old browsers)', () => {
     expect(isPcKeyboardDevice()).toBe(false);
+  });
+});
+
+describe('the 한/EN chip without a mouse', () => {
+  it('names its Ctrl+Space shortcut and stays out of the Tab order', () => {
+    const html = renderToStaticMarkup(<KoreanKeyboard input={fakeApi()} />);
+    const chip = /<button[^>]*class="kk-chip[^"]*"[^>]*>/.exec(html)?.[0] ?? '';
+    expect(chip).toContain('aria-keyshortcuts="Control+Space"');
+    expect(chip).toContain('tabindex="-1"');
+    expect(html).toContain('<kbd>Ctrl</kbd>+<kbd>Space</kbd>');
+  });
+
+  it('has no chip or hint when the mapping is off in Settings', () => {
+    const html = renderToStaticMarkup(<KoreanKeyboard input={fakeApi({ mappingAvailable: false })} />);
+    expect(html).not.toContain('kk-chip');
+    expect(html).not.toContain('Ctrl');
   });
 });

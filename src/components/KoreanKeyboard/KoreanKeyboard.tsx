@@ -1,7 +1,7 @@
 // The on-screen 2-beolsik keyboard for PCs (PLAN §6). Purely presentational:
 // it sends keys to a KoreanInputApi from useKoreanInput.
-// Keys never take focus (tabIndex -1, mousedown default prevented), so the
-// caret stays in the text field.
+// Keys never take focus (tabIndex -1, mousedown default prevented on the whole
+// keyboard), so the caret stays in the text field.
 import { useState, type MouseEvent } from 'react';
 import { KEYBOARD_ROWS, type KeyboardKey } from '../../lib/hangul/index.ts';
 import { SHIFT_OFF, afterKey, isShifted, jamoFor, tapShift, type ShiftState } from './shift.ts';
@@ -63,7 +63,15 @@ export function KoreanKeyboard({ input }: KoreanKeyboardProps) {
   const shiftLabel = shift.mode === 'locked' ? 'Shift (locked)' : 'Shift';
 
   return (
-    <div className="korean-keyboard" role="group" aria-label="Korean keyboard" data-shift={shift.mode}>
+    // mousedown anywhere on the keyboard (a gap between keys, the padding) must not blur the field
+    // and end the syllable being composed.
+    <div
+      className="korean-keyboard"
+      role="group"
+      aria-label="Korean keyboard"
+      data-shift={shift.mode}
+      onMouseDown={keepFocus}
+    >
       <div className="kk-rows" lang="ko">
         {KEYBOARD_ROWS.map((row, i) => (
           <div className="kk-row" key={i}>
@@ -139,25 +147,56 @@ export function KoreanKeyboard({ input }: KoreanKeyboardProps) {
       </div>
       {input.mappingAvailable && (
         <div className="kk-footer">
-          <button
-            type="button"
-            className={input.mappingOn ? 'kk-chip on' : 'kk-chip'}
-            tabIndex={-1}
-            aria-pressed={input.mappingOn}
-            aria-label="Computer keys type Korean"
-            title={input.mappingOn ? 'Your keyboard types Korean. Click to type English.' : 'Your keyboard types English. Click to type Korean.'}
-            onMouseDown={keepFocus}
-            onClick={() => input.setMappingOn(!input.mappingOn)}
-          >
-            <span className="kk-chip-ko">한</span>
-            <span className="kk-chip-sep" aria-hidden="true">
-              /
-            </span>
-            <span className="kk-chip-en">EN</span>
-          </button>
-          <span className="kk-footer-note">{input.mappingOn ? 'Keyboard keys type Korean' : 'Keyboard keys type English'}</span>
+          <MappingChip input={input} />
         </div>
       )}
+    </div>
+  );
+}
+
+/**
+ * The 한/EN chip: whether the computer's own keys type Korean. Shown in the
+ * keyboard's footer, or alone under the field when the on-screen keyboard is
+ * turned off in Settings but the mapping is still on. Ctrl+Space in the field
+ * flips it too (useKoreanInput).
+ */
+export function MappingChip({ input, alone = false }: { input: KoreanInputApi; alone?: boolean }) {
+  const chip = (
+    <>
+      <button
+        type="button"
+        className={input.mappingOn ? 'kk-chip on' : 'kk-chip'}
+        tabIndex={-1}
+        aria-pressed={input.mappingOn}
+        aria-label="Computer keys type Korean"
+        aria-keyshortcuts="Control+Space"
+        title={
+          input.mappingOn
+            ? 'Your keyboard types Korean. Click (or Ctrl+Space) to type English.'
+            : 'Your keyboard types English. Click (or Ctrl+Space) to type Korean.'
+        }
+        onMouseDown={keepFocus}
+        onClick={() => input.setMappingOn(!input.mappingOn)}
+      >
+        <span className="kk-chip-ko">한</span>
+        <span className="kk-chip-sep" aria-hidden="true">
+          /
+        </span>
+        <span className="kk-chip-en">EN</span>
+      </button>
+      <span className="kk-footer-note" aria-live="polite">
+        {input.mappingOn ? 'Keyboard keys type Korean' : 'Keyboard keys type English'}
+      </span>
+      {/* The chip isn't a Tab stop (Tab goes from the field to Check): this switches it without a mouse. */}
+      <span className="kk-shortcut" aria-hidden="true">
+        <kbd>Ctrl</kbd>+<kbd>Space</kbd>
+      </span>
+    </>
+  );
+  if (!alone) return chip;
+  return (
+    <div className="kk-footer kk-chip-alone" onMouseDown={keepFocus}>
+      {chip}
     </div>
   );
 }

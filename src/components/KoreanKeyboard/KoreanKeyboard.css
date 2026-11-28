@@ -132,8 +132,9 @@
 
 .kk-footer {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 4px 10px;
   padding-top: 2px;
 }
 
@@ -174,6 +175,23 @@
 .kk-footer-note {
   color: var(--muted);
   font-size: 0.9rem;
+}
+
+/* The Ctrl+Space hint, at the right end of the footer. */
+.kk-shortcut {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.kk-shortcut kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  font-family: inherit;
+  font-size: 0.8rem;
 }
 
 .kk-key:focus-visible,
@@ -222,4 +240,9 @@
   .kk-key-flash {
     border-color: var(--accent);
   }
+}
+
+/* The chip on its own, when the on-screen keyboard is off in Settings. */
+.kk-chip-alone {
+  padding-top: 0;
 }

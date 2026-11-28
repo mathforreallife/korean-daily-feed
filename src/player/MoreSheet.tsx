@@ -6,6 +6,8 @@ import { createPortal } from 'react-dom';
 import type { Exercise } from '../lib/lesson/types.ts';
 import { speak } from '../lib/audio/speak.ts';
 import { MAX_NOTE_LENGTH, recordNote } from '../lib/sync/index.ts';
+import { useKeyboardBox } from '../lib/ui/index.ts';
+import { KoreanTextArea } from '../components/KoreanKeyboard/index.ts';
 import { loadBank, type Bank } from './bank.ts';
 import { breakdownExercise, grammarNotes, mainKorean, wordRefsOf } from './breakdown.ts';
 import { langParts } from './hints.ts';
@@ -80,6 +82,8 @@ export function MoreSheet({
   const titleId = useId();
   const bank = useBank(view === 'explain' || view === 'not_needed');
   const speaking = useRef(0);
+  // With the iPhone keyboard open, the sheet sits in the part of the screen above it.
+  const kb = useKeyboardBox();
 
   // Remember what had focus, and give it back on close.
   useEffect(() => {
@@ -114,7 +118,8 @@ export function MoreSheet({
       if (e.key !== 'Tab') return;
       const sheet = sheetRef.current;
       if (!sheet) return;
-      const items = [...sheet.querySelectorAll<HTMLElement>(FOCUSABLE)];
+      // The PC keyboard's keys are buttons with tabIndex -1: not Tab stops.
+      const items = [...sheet.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => el.tabIndex >= 0);
       const first = items[0];
       const last = items[items.length - 1];
       if (!first || !last) return;
@@ -142,9 +147,19 @@ export function MoreSheet({
   const canGoBack = !only && view !== 'menu';
 
   return createPortal(
-    <div className="more-layer">
+    <div
+      className={kb ? 'more-layer above-keyboard' : 'more-layer'}
+      style={kb ? { top: kb.top, height: kb.height, bottom: 'auto' } : undefined}
+    >
       <div className="more-backdrop" aria-hidden="true" onClick={onClose} />
-      <div ref={sheetRef} className="more-sheet" role="dialog" aria-modal="true" aria-labelledby={titleId}>
+      <div
+        ref={sheetRef}
+        className="more-sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        style={kb ? { maxHeight: kb.height } : undefined}
+      >
         <div className="more-head">
           {canGoBack ? (
             <button type="button" className="more-icon-button" aria-label="Back" onClick={() => setView('menu')}>
@@ -329,6 +344,13 @@ function NoteView({ kind, exercise, lessonId }: NoteViewProps) {
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
   const fieldId = useId();
   const statusRef = useRef<HTMLParagraphElement>(null);
+  const sendRef = useRef<HTMLButtonElement>(null);
+  const kb = useKeyboardBox();
+
+  // The iPhone keyboard opened (or moved): keep Send in view inside the sheet.
+  useEffect(() => {
+    if (kb && document.activeElement?.closest('.more-note')) sendRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [kb]);
 
   // Send is replaced by the status: move focus there so it stays in the sheet.
   useEffect(() => {
@@ -339,7 +361,7 @@ function NoteView({ kind, exercise, lessonId }: NoteViewProps) {
     if (!text.trim() || state === 'sending') return;
     setState('sending');
     try {
-      await recordNote({ lessonId, exerciseId: exercise.id, refs: exercise.refs, kind, text });
+      await recordNote({ lessonId, exerciseId: exercise.id, refs: exercise.refs, kind, text: text.normalize('NFC') });
       setState('sent');
     } catch {
       setState('error');
@@ -367,16 +389,23 @@ function NoteView({ kind, exercise, lessonId }: NoteViewProps) {
       <label htmlFor={fieldId} className="more-muted">
         {kind === 'question' ? 'What would you like to know about this exercise?' : 'What’s wrong with this exercise?'}
       </label>
-      <textarea
+      {/* Mostly English with some Korean: autocorrect stays on, and on a PC the
+          computer's keys start in English (the 한/EN chip or the on-screen keys type Hangul). */}
+      <KoreanTextArea
         id={fieldId}
         className="more-textarea"
         rows={4}
         maxLength={MAX_NOTE_LENGTH}
         value={text}
+        mixed
+        defaultMapping="en"
+        mappingKey="note"
+        keepInView={false}
         onChange={(e) => setText(e.target.value)}
+        onSubmit={() => void send()}
       />
       {state === 'error' && <p className="more-error">Couldn’t save it. Please try again.</p>}
-      <button type="submit" className="button primary" disabled={!text.trim() || state === 'sending'}>
+      <button ref={sendRef} type="submit" className="button primary" disabled={!text.trim() || state === 'sending'}>
         {kind === 'question' ? 'Send question' : 'Send report'}
       </button>
     </form>
