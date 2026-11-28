@@ -542,7 +542,10 @@ test.describe('lesson player (demo lesson)', () => {
 
     // e10 tile_build ko→en: right
     await checkScreen(page, 'e10 tile_build', problems);
+    const beforeEnTiles = (await speechCalls(page)).length;
     await buildTiles(page, ["I'm", 'not', 'Korean']);
+    // English tiles are not read aloud.
+    expect((await speechCalls(page)).slice(beforeEnTiles).filter((c) => /[A-Za-z]/.test(c.text))).toEqual([]);
     await expectFeedback(page, true);
     await continueOn(page);
 
@@ -954,8 +957,12 @@ test.describe('lesson player (demo lesson)', () => {
     await settleAnimations(page); // measure layout, not the exercise's entrance animation
     const otherBox = await other.boundingBox();
 
+    const beforeTap = (await speechCalls(page)).length;
     await bank.getByRole('button', { name: '뭐이에요', exact: true }).click();
     await expect(answer.getByRole('button')).toHaveText(['뭐이에요']);
+    // Every tap on a Korean tile reads it aloud, from inside the tap.
+    await expect.poll(async () => (await speechCalls(page)).slice(beforeTap).map((c) => c.text)).toEqual(['뭐이에요']);
+    expect((await speechCalls(page)).at(-1)).toMatchObject({ lang: 'ko-KR', afterGesture: true });
     await expect(bank.getByRole('button', { name: '뭐이에요', exact: true })).toHaveCount(0);
     await settleAnimations(page);
     expect.soft(await other.boundingBox(), 'bank tiles should not move when a tile is placed').toEqual(otherBox);
@@ -963,6 +970,10 @@ test.describe('lesson player (demo lesson)', () => {
 
     await answer.getByRole('button', { name: '뭐이에요', exact: true }).click();
     await expect(answer.getByRole('button')).toHaveCount(0);
+    await expect.poll(async () => (await speechCalls(page)).slice(beforeTap).map((c) => c.text)).toEqual([
+      '뭐이에요',
+      '뭐이에요',
+    ]);
     await expect(bank.getByRole('button', { name: '뭐이에요', exact: true })).toBeVisible();
 
     // The look-alike fails; the answer is then read-only.

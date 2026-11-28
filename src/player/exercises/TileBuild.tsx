@@ -4,11 +4,14 @@
 // answer_tiles in order.
 // Word marking (PLAN §17): while it is on, tapping a Korean tile opens the
 // word card instead of moving the tile.
+// Every tap on a Korean tile (into the answer or back) reads it aloud.
+// English tiles (ko_to_en) stay silent.
 import { useState } from 'react';
 import { DEFAULT_INSTRUCTIONS, type ExerciseProps } from '../contract.ts';
 import type { TileBuildExercise } from '../../lib/lesson/types.ts';
 import { speak } from '../../lib/audio/speak.ts';
 import { playSfx } from '../../lib/audio/sfx.ts';
+import { isPaused } from '../../lib/settings/index.ts';
 import { useHighlight } from '../words/context.ts';
 import { KoText } from '../words/KoText.tsx';
 import { checkTiles, initTiles, placeTile, returnTile, type TileState } from './tiles.ts';
@@ -41,6 +44,12 @@ export function TileBuild({ exercise, onAnswer, answered, result }: ExerciseProp
   /** Korean tiles open the word card instead of moving. */
   const marking = !!hl?.marking && !koToEn;
 
+  /** Reads a Korean tile aloud on every tap; a new tap cuts off the last one. Silent while "Can't listen now" is on. */
+  function sayTile(text: string | undefined) {
+    if (koToEn || !text || isPaused('listening')) return;
+    void speak(text);
+  }
+
   function place(bankIndex: number, el: HTMLElement) {
     if (marking) {
       hl?.openWord(tiles.bank[bankIndex] ?? '', el);
@@ -48,17 +57,19 @@ export function TileBuild({ exercise, onAnswer, answered, result }: ExerciseProp
     }
     if (answered) return;
     playSfx('tap');
+    sayTile(tiles.bank[bankIndex]);
     setTiles((s) => placeTile(s, bankIndex));
   }
 
   function unplace(position: number, el: HTMLElement) {
+    const bankIndex = tiles.placed[position];
     if (marking) {
-      const bankIndex = tiles.placed[position];
       if (bankIndex !== undefined) hl?.openWord(tiles.bank[bankIndex] ?? '', el);
       return;
     }
     if (answered) return;
     playSfx('tap');
+    if (bankIndex !== undefined) sayTile(tiles.bank[bankIndex]);
     setTiles((s) => returnTile(s, position));
   }
 
