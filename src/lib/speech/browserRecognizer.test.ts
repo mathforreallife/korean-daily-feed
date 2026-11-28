@@ -279,4 +279,31 @@ describe('startBrowserRecognition', () => {
     vi.advanceTimersByTime(500 + END_GRACE_MS);
     expect(await s.result).toEqual({ ok: false, error: 'timeout' });
   });
+
+  it('a fresh recogniser on every start, and the last one is aborted first (WebKit 326069)', async () => {
+    const a = startBrowserRecognition(FakeRecognition, { timers: timers() });
+    const recA = last();
+    recA.emitResult([[true, '안녕하세요']]);
+    recA.emitEnd();
+    expect(await a.result).toMatchObject({ ok: true });
+    expect(recA.calls).toEqual(['start']);
+
+    const b = startBrowserRecognition(FakeRecognition, { timers: timers() });
+    const recB = last();
+    expect(recB).not.toBe(recA);
+    // The ended one is aborted (a no-op by the spec) before the new one starts.
+    expect(recA.calls).toEqual(['start', 'abort']);
+    expect(recB.calls).toEqual(['start']);
+
+    // A still-running one is aborted too, and resolves as ours (never shown).
+    const c = startBrowserRecognition(FakeRecognition, { timers: timers() });
+    expect(recB.calls).toEqual(['start', 'abort']);
+    expect(await b.result).toEqual({ ok: false, error: 'aborted', byUs: true });
+    c.abort();
+    // Each recogniser is aborted once at most.
+    startBrowserRecognition(FakeRecognition, { timers: timers() }).abort();
+    expect(recA.calls).toEqual(['start', 'abort']);
+    expect(recB.calls).toEqual(['start', 'abort']);
+    expect(FakeRecognition.instances).toHaveLength(4);
+  });
 });

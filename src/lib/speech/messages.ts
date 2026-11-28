@@ -6,13 +6,25 @@ import type { SpeechErrorCode } from './types.ts';
 export interface MessageContext {
   /** Running as a Home Screen web app. */
   standalone: boolean;
-  /** A Gemini key is saved. */
+  /** A Gemini key is saved (and Gemini can be used: callers pass false once it can't). */
   hasKey: boolean;
   /** iPhone or iPad (the mic and Dictation steps differ from a PC). */
   isIOS: boolean;
   /** The Gemini model from Settings, for the "model not found" text. */
   model?: string;
+  /** The engine that failed. Default 'browser'. A failed Gemini path never suggests Gemini. */
+  engine?: 'browser' | 'gemini';
+  /** The browser has a speech recogniser here (so "open the app in Safari" wouldn't help). */
+  browserAvailable?: boolean;
+  /**
+   * Home Screen app: several browser sessions in a row heard nothing at all
+   * (machine.ts `stuck`), so a no-speech or timeout is the recogniser, not the voice.
+   */
+  stuck?: boolean;
 }
+
+/** no-speech or timeout when the Home Screen app's recogniser has stopped responding. */
+const STUCK_TITLE = "Safari's speech recognition didn't respond in the Home Screen app.";
 
 export interface SpeechMessage {
   title: string;
@@ -30,7 +42,15 @@ export const GEMINI_REFUSED_HINT =
 export const SELF_GRADE_LABEL = 'Skip, I said it';
 
 export function messageFor(code: SpeechErrorCode, ctx: MessageContext): SpeechMessage {
-  const geminiOr = (withKey: string, withoutKey: string) => (ctx.hasKey ? withKey : withoutKey);
+  const viaGemini = ctx.engine === 'gemini';
+  // Never suggest Gemini right after Gemini itself failed.
+  const geminiOr = (withKey: string, withoutKey: string) => (ctx.hasKey && !viaGemini ? withKey : withoutKey);
+  if (ctx.stuck && ctx.standalone && !viaGemini && (code === 'no-speech' || code === 'timeout')) {
+    return {
+      title: STUCK_TITLE,
+      body: geminiOr('Use Gemini to check your speaking instead.', 'Try again, open the app in Safari, or skip this one.'),
+    };
+  }
   switch (code) {
     case 'no-speech':
       return { title: "I didn't hear anything.", body: 'Tap Try again, then speak a little louder and closer.' };
@@ -55,6 +75,16 @@ export function messageFor(code: SpeechErrorCode, ctx: MessageContext): SpeechMe
               : 'Click the mic or lock icon in the address bar and allow the microphone.',
       };
     case 'service-not-allowed':
+      if (ctx.isIOS && ctx.standalone) {
+        // Apple doesn't document recognition in Home Screen apps: it may simply be refused there.
+        return {
+          title: "Safari's speech recognition didn't work in the Home Screen app.",
+          body: geminiOr(
+            'Use Gemini to check your speaking instead.',
+            'Check that Dictation is on (Settings → General → Keyboard → Enable Dictation), then try again.',
+          ),
+        };
+      }
       return {
         title: ctx.isIOS ? "Safari's speech recognition is off." : "This browser's speech recognition is off.",
         body: ctx.isIOS
@@ -62,10 +92,27 @@ export function messageFor(code: SpeechErrorCode, ctx: MessageContext): SpeechMe
           : 'Turn on Dictation (on a Mac) or allow speech recognition in the browser, then try again.',
       };
     case 'unsupported':
+      if (viaGemini) {
+        // The recorder: no MediaRecorder, or no format Gemini takes.
+        return {
+          title: "This page can't record audio.",
+          body: ctx.standalone ? 'Close the app and open it again, or skip this one.' : 'You can skip this one for now.',
+        };
+      }
+      if (ctx.standalone && ctx.browserAvailable) {
+        // A recogniser exists but wouldn't start: opening Safari isn't the fix.
+        return {
+          title: "Speech checking didn't start in the Home Screen app.",
+          body: geminiOr('Use Gemini to check your speaking instead.', 'You can skip this one for now.'),
+        };
+      }
       if (ctx.standalone) {
         return {
-          title: "Speech checking doesn't work in the Home Screen app.",
-          body: geminiOr('Open the app in Safari to use it, or use Gemini.', 'Open the app in Safari to use it.'),
+          title: "Speech checking isn't available in the Home Screen app.",
+          body: geminiOr(
+            'Use Gemini to check your speaking instead.',
+            'Add a free Gemini key in Settings → Speech recognition, or open the app in Safari.',
+          ),
         };
       }
       return {

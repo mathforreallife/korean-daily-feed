@@ -13,8 +13,14 @@
 //   Gemini request and ignores any late result;
 // - after the second miss it explains the mistake and plays the right
 //   sentence, normal then slow (PLAN §18), unless listening is paused.
+// - the audio session goes to 'play-and-record' only for the Gemini recorder,
+//   never before the browser's recogniser (on iOS 27.2 that made every
+//   recognition session deaf), and back to 'auto' once the mic is released;
+// - in the Home Screen app, browser sessions that hear nothing at all twice in
+//   a row make Gemini the engine for the page load when a key is usable
+//   (WebKit 321436: the recogniser can start and never give a result).
 // Hangul only: what was heard is shown as recognised, with lang="ko".
-import { useContext, useEffect, useReducer, useRef, type ReactNode } from 'react';
+import { useContext, useEffect, useReducer, useRef, type MouseEvent, type ReactNode } from 'react';
 import { playbackToken, speak, stopSpeaking } from '../../lib/audio/speak.ts';
 import type { SpokenGrade } from '../../lib/grading/spoken.ts';
 import { isPaused, useSettings } from '../../lib/settings/index.ts';
@@ -32,6 +38,7 @@ import {
   engineForTap,
   initialSpeakState,
   isBusy,
+  isSilentFailure,
   MAX_SPEAK_TRIES,
   resultFor,
   speakReducer,
@@ -54,10 +61,13 @@ import {
   isGeminiBlocked,
   isRecordingBroken,
   markRecordingBroken,
+  noteBrowserSilence,
+  resetBrowserSilence,
   setSessionEngine,
+  SILENT_SWITCH_AFTER,
 } from '../../lib/speech/sessionEngine.ts';
 import type { SpeechErrorCode } from '../../lib/speech/types.ts';
-import type { ExerciseResult } from '../contract.ts';
+import { LEAVE_LESSON_CONFIRM, type ExerciseResult } from '../contract.ts';
 import './SpeakControls.css';
 
 const NORMAL_RATE = 0.9;
@@ -120,6 +130,8 @@ export function SpeakControls({
       hasKey,
       keyRefused,
       standalone: env.isStandalone(),
+      isIOS: env.isIOS?.() ?? false,
+      recordingBroken: isRecordingBroken(),
       sessionEngine: getSessionEngine(),
       disabled,
     }),
@@ -264,6 +276,26 @@ export function SpeakControls({
     if (clearsGeminiSession(code) && getSessionEngine() === 'gemini') setSessionEngine(null);
   }
 
+  /**
+   * A browser-path error. In the Home Screen app, two sessions in a row that
+   * heard nothing at all make Gemini the engine for the rest of the page load
+   * (when a key is usable): the recogniser may be the kind that starts and
+   * never gives a result. Returns the silent run so far (0 when this one
+   * heard something or failed another way, or outside the Home Screen app).
+   */
+  function noteBrowserError(code: SpeechErrorCode, heardSomething: boolean): number {
+    if (!isSilentFailure(code, heardSomething)) {
+      resetBrowserSilence();
+      return 0;
+    }
+    if (!env.isStandalone()) return 0;
+    const silent = noteBrowserSilence();
+    // Switching starts a new silent run (sessionEngine.ts), so after a later
+    // reset it again takes SILENT_SWITCH_AFTER in a row.
+    if (silent >= SILENT_SWITCH_AFTER && hasKey && canRecord(env) && !isRecordingBroken()) setSessionEngine('gemini');
+    return silent;
+  }
+
   /** Opens the mic. Must run synchronously inside the tap handler. */
   function startMic(engine: ActiveEngine | null) {
     if (engine === null || running.current) return;
@@ -275,18 +307,22 @@ export function SpeakControls({
     const stale = () => generation.current !== mine;
     // One mic at a time: abort any other session before this one starts.
     release.current = claimMic(preempted);
-    env.setAudioSession?.('play-and-record');
 
     if (engine === 'browser') {
+      // Never 'play-and-record' here (iOS 27.2: the recogniser hears nothing).
+      env.setAudioSession?.('auto');
       const ctor = env.recognitionCtor();
       if (!ctor) {
         releaseMic();
         return;
       }
+      let heardSomething = false;
+      // A fresh recogniser on every tap; the last one is aborted first (browserRecognizer.ts).
       const session = startBrowserRecognition(ctor, {
         maxMs: DEFAULT_RECOGNITION_MAX_MS,
         timers: env,
         onInterim: (text) => {
+          heardSomething = true;
           if (!stale()) dispatch({ type: 'INTERIM', text });
         },
       });
@@ -295,14 +331,22 @@ export function SpeakControls({
       void session.result.then((t) => {
         if (stale()) return;
         finishSession();
-        if (t.ok) dispatch({ type: 'RESULT', engine, transcripts: t.transcripts });
-        else dispatch({ type: 'ERROR', engine, error: t.error, byUs: t.byUs });
+        if (t.ok) {
+          resetBrowserSilence();
+          dispatch({ type: 'RESULT', engine, transcripts: t.transcripts });
+          return;
+        }
+        const silentRun = t.byUs ? 0 : noteBrowserError(t.error, heardSomething);
+        dispatch({ type: 'ERROR', engine, error: t.error, byUs: t.byUs, heard: heardSomething, silentRun });
       });
       return;
     }
 
     // Gemini: record, release the mic, then upload. Gemini becomes the
-    // page's engine only once it has worked (sessionEngine.ts).
+    // page's engine once it has worked (sessionEngine.ts), or after the
+    // browser heard nothing twice in a row in the Home Screen app.
+    // 'play-and-record' for the recording only; releaseMic() sets 'auto'.
+    env.setAudioSession?.('play-and-record');
     const recording = startRecording(env, {
       maxMs: DEFAULT_RECORDING_MAX_MS,
       onStarted: () => {
@@ -557,14 +601,71 @@ function MissDetails({ state, play, explain }: { state: SpeakState; play: Ui['pl
   );
 }
 
-function manualText(reason: ManualReason): string {
+/** Where the Gemini key goes. */
+const SETTINGS_HREF = '#/settings';
+
+/**
+ * "Open Settings": a real link (hash routing), styled as a button so it has a
+ * 44 px target of its own instead of an inline link inside a sentence.
+ * Settings is outside the lesson, so it asks first, like the lesson's close
+ * button: leaving drops the lesson's place (the answers so far are saved).
+ */
+function SettingsLink() {
+  function leave(e: MouseEvent<HTMLAnchorElement>) {
+    if (!window.confirm(LEAVE_LESSON_CONFIRM)) {
+      e.preventDefault();
+      return;
+    }
+    stopSpeaking();
+  }
+  return (
+    <a className="button speak-settings-link" href={SETTINGS_HREF} onClick={leave}>
+      Open Settings
+    </a>
+  );
+}
+
+/** The text sends the learner to this app's Settings (not the iPhone's). */
+function pointsToAppSettings(text: string): boolean {
+  return text.includes('Settings → Speech recognition') || text.endsWith('in Settings.');
+}
+
+/** Manual-mode reasons whose fix is in Settings (add or check the key). */
+const SETTINGS_REASONS: readonly ManualReason[] = ['home-screen', 'no-recognition', 'key-refused'];
+
+/**
+ * Why speech can't be checked (manual mode), leading with what works. Only
+ * the reasons with no key saved suggest adding one.
+ */
+function manualText(reason: ManualReason, standalone: boolean): string {
+  const reopen = standalone ? 'Close the app and open it again.' : 'Reload the page to try again.';
   switch (reason) {
     case 'home-screen':
-      return 'the Home Screen app can’t use Safari’s speech recognition (open the app in Safari to use it)';
-    case 'no-engine':
-      return 'this browser can’t recognise speech or record audio';
+      return 'Speech checking isn’t available in the Home Screen app on this iPhone. Add a free Gemini key in Settings → Speech recognition, or open the app in Safari.';
     case 'no-recognition':
-      return 'this browser can’t recognise speech';
+      return 'Speech checking isn’t available in this browser. Add a free Gemini key in Settings → Speech recognition to check your speaking.';
+    case 'no-engine':
+      return 'Speech checking isn’t available here: this browser can’t recognise speech or record audio.';
+    case 'key-refused':
+      return 'Gemini didn’t accept your saved key or model. Check them in Settings → Speech recognition.';
+    case 'gemini-off':
+      return `Gemini is off after an error. ${reopen}`;
+    case 'recording-broken':
+      return `This page can’t record right now. ${reopen}`;
+  }
+}
+
+/** One short line for the dialogue's practice mic in manual mode (under "Say it out loud."). */
+function practiceManualText(reason: ManualReason): string {
+  switch (reason) {
+    case 'home-screen':
+      return 'It can’t be checked in the Home Screen app. Add a Gemini key in Settings to check it.';
+    case 'no-recognition':
+      return 'It can’t be checked in this browser. Add a Gemini key in Settings to check it.';
+    case 'key-refused':
+      return 'It can’t be checked: Gemini didn’t accept your saved key or model.';
+    default:
+      return 'It can’t be checked here right now.';
   }
 }
 
@@ -626,11 +727,17 @@ function ErrorBox(props: Ui & { compact?: boolean }) {
   if (!state.error) return null;
   const msg = messageFor(state.error, {
     standalone: env.isStandalone(),
-    hasKey,
+    // Only suggest Gemini when it can actually be used now.
+    hasKey: hasKey && state.canRecord && !state.geminiOff,
     isIOS: env.isIOS?.() ?? false,
     model,
+    engine: state.listeningEngine ?? 'browser',
+    browserAvailable: env.recognitionCtor() !== null,
+    stuck: state.stuck,
   });
   const retry = engineForTap(state);
+  const settingsLink =
+    !compact && (state.offer === 'no-key' || state.offer === 'key-refused' || pointsToAppSettings(msg.body));
   return (
     <div className="speak-error" role="alert">
       <p className="speak-error-title">{msg.title}</p>
@@ -639,8 +746,12 @@ function ErrorBox(props: Ui & { compact?: boolean }) {
           <KoRuns text={msg.body} />
         </p>
       )}
-      {state.offer === 'no-key' && !compact && <p className="speak-hint">{GEMINI_NO_KEY_HINT}</p>}
-      {state.offer === 'key-refused' && !compact && <p className="speak-hint">{GEMINI_REFUSED_HINT}</p>}
+      {state.offer === 'no-key' && !compact && (
+        <p className="speak-hint">{GEMINI_NO_KEY_HINT}</p>
+      )}
+      {state.offer === 'key-refused' && !compact && (
+        <p className="speak-hint">{GEMINI_REFUSED_HINT}</p>
+      )}
       <div className="speak-actions">
         {canUseGemini(state) && (
           <button type="button" className="button primary" onClick={() => startMic('gemini')}>
@@ -656,6 +767,7 @@ function ErrorBox(props: Ui & { compact?: boolean }) {
             {retryLabel(state)}
           </button>
         )}
+        {settingsLink && <SettingsLink />}
       </div>
     </div>
   );
@@ -751,13 +863,12 @@ function AnswerView(ui: Ui) {
     case 'manual':
       body = (
         <>
-          <p className="speak-manual">
-            Speech checking isn’t available here: {manualText(state.manualReason ?? 'no-recognition')}.
-            {state.manualReason !== 'no-engine' &&
-              (state.keyRefused
-                ? ' Gemini didn’t accept your saved key or model: check them in Settings → Speech recognition.'
-                : ' Add a free Gemini key in Settings → Speech recognition to check your speaking.')}
-          </p>
+          <p className="speak-manual">{manualText(state.manualReason ?? 'no-recognition', state.standalone)}</p>
+          {SETTINGS_REASONS.includes(state.manualReason ?? 'no-recognition') && (
+            <div className="speak-actions">
+              <SettingsLink />
+            </div>
+          )}
           <div className="action-bar">
             <button type="button" className="button" onClick={() => self(false)}>
               I couldn't
@@ -831,7 +942,15 @@ function MicButton({ engine, onTap }: { engine: ActiveEngine | null; onTap: () =
 function PracticeView(ui: Ui) {
   const { state, startMic } = ui;
   const tapEngine = engineForTap(state);
-  if (state.phase === 'manual' || state.phase === 'done') return null;
+  if (state.phase === 'done') return null;
+  if (state.phase === 'manual') {
+    // Nothing can check speech: one short line instead of the mic.
+    return (
+      <div className="speak-controls practice phase-manual" data-phase="manual">
+        <p className="speak-practice-note">{practiceManualText(state.manualReason ?? 'no-recognition')}</p>
+      </div>
+    );
+  }
   let body: ReactNode = null;
   if (isBusy(state)) body = <ListeningView {...ui} compact />;
   else if (state.phase === 'error') body = <ErrorBox {...ui} compact />;

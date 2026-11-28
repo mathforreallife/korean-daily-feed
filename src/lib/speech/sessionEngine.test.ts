@@ -5,7 +5,10 @@ import {
   getSessionEngine,
   isGeminiBlocked,
   isRecordingBroken,
+  browserSilenceCount,
   markRecordingBroken,
+  noteBrowserSilence,
+  resetBrowserSilence,
   setSessionEngine,
 } from './sessionEngine.ts';
 
@@ -45,5 +48,40 @@ describe('sessionEngine (memory only, per page load)', () => {
     expect(getSessionEngine()).toBeNull();
     __resetForTests();
     expect(isRecordingBroken()).toBe(false);
+  });
+
+  it('counts browser sessions in a row that heard nothing, until something is heard', () => {
+    expect(browserSilenceCount()).toBe(0);
+    expect(noteBrowserSilence()).toBe(1);
+    expect(noteBrowserSilence()).toBe(2);
+    resetBrowserSilence();
+    expect(browserSilenceCount()).toBe(0);
+    noteBrowserSilence();
+    __resetForTests();
+    expect(browserSilenceCount()).toBe(0);
+  });
+
+  it('starts a new silent run whenever the page engine changes, so the switch rule is always 2 in a row', () => {
+    noteBrowserSilence();
+    noteBrowserSilence();
+    setSessionEngine('gemini'); // the silent rule switched
+    expect(browserSilenceCount()).toBe(0);
+    noteBrowserSilence();
+    setSessionEngine('gemini'); // no change: the run goes on
+    expect(browserSilenceCount()).toBe(1);
+    setSessionEngine(null); // e.g. gemini-quota cleared it
+    expect(browserSilenceCount()).toBe(0);
+    expect(noteBrowserSilence()).toBe(1); // one silent try no longer switches again
+
+    setSessionEngine('gemini');
+    noteBrowserSilence();
+    blockGemini('k', 'm');
+    expect(getSessionEngine()).toBeNull();
+    expect(browserSilenceCount()).toBe(0);
+
+    setSessionEngine('gemini');
+    noteBrowserSilence();
+    markRecordingBroken();
+    expect(browserSilenceCount()).toBe(0);
   });
 });

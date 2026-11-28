@@ -13,7 +13,13 @@ import type {
 } from '../../lib/lesson/types.ts';
 import { __resetSettingsForTests, updateSettings } from '../../lib/settings/index.ts';
 import { SpeechEnvContext, type SpeechEnv } from '../../lib/speech/env.ts';
-import { __resetForTests as resetSessionEngine, setSessionEngine } from '../../lib/speech/sessionEngine.ts';
+import { DEFAULT_GEMINI_MODEL } from '../../lib/speech/gemini.ts';
+import {
+  blockGemini,
+  markRecordingBroken,
+  __resetForTests as resetSessionEngine,
+  setSessionEngine,
+} from '../../lib/speech/sessionEngine.ts';
 import type { RecognitionCtor } from '../../lib/speech/types.ts';
 import { findRomanization } from '../../lib/text.ts';
 import { FeedbackBar } from '../FeedbackBar.tsx';
@@ -138,13 +144,53 @@ describe('SpeakControls', () => {
     expect(disabledButtons(html)).toBe(0);
   });
 
-  it('explains the Home Screen app and points to a Gemini key', () => {
+  it('Home Screen app without a recogniser: leads with the key, links to Settings, then Safari', () => {
     const html = withEnv(
       fakeEnv({ record: true, standalone: true }),
       <SpeakControls expected={['학생']} onResult={noop} disabled={false} />,
     );
-    expect(html).toContain('the Home Screen app can’t use Safari’s speech recognition');
-    expect(html).toContain('Add a free Gemini key in Settings → Speech recognition');
+    expect(html).toContain(
+      'Speech checking isn’t available in the Home Screen app on this iPhone. Add a free Gemini key in Settings → Speech recognition, or open the app in Safari.',
+    );
+    expect(html).toContain('<a class="button speak-settings-link" href="#/settings">Open Settings</a>');
+    expect(html).toContain('I said it');
+  });
+
+  it('Home Screen app with a recogniser: the browser mic, even with a key', () => {
+    updateSettings({ geminiApiKey: 'test-gemini-key' });
+    const html = withEnv(
+      fakeEnv({ recognition: true, record: true, standalone: true }),
+      <SpeakControls expected={['학생']} onResult={noop} disabled={false} />,
+    );
+    expect(html).toContain('aria-label="Tap and say it"');
+  });
+
+  it('a saved key Gemini refused: says so, never "add a key"', () => {
+    updateSettings({ geminiApiKey: 'test-gemini-key', speechModel: DEFAULT_GEMINI_MODEL });
+    blockGemini('test-gemini-key', DEFAULT_GEMINI_MODEL);
+    const html = withEnv(
+      fakeEnv({ record: true, standalone: true }),
+      <SpeakControls expected={['학생']} onResult={noop} disabled={false} />,
+    );
+    expect(html).toContain('data-phase="manual"');
+    expect(html).toContain('Gemini didn’t accept your saved key or model. Check them in Settings → Speech recognition.');
+    expect(html).not.toContain('refused the key'); // it may be the model, not the key
+    expect(html).toContain('href="#/settings"');
+    expect(html).not.toContain('Add a free Gemini key');
+    expect(html).not.toContain('test-gemini-key');
+  });
+
+  it('a saved key but recording broke on this page load: says to reopen the app', () => {
+    updateSettings({ geminiApiKey: 'test-gemini-key' });
+    markRecordingBroken();
+    const html = withEnv(
+      fakeEnv({ record: true, standalone: true }),
+      <SpeakControls expected={['학생']} onResult={noop} disabled={false} />,
+    );
+    expect(html).toContain('data-phase="manual"');
+    expect(html).toContain('This page can’t record right now. Close the app and open it again.');
+    expect(html).not.toContain('Add a free Gemini key');
+    expect(html).not.toContain('Open Settings'); // a key won't fix it
   });
 
   it('is read-only when disabled', () => {
@@ -154,7 +200,7 @@ describe('SpeakControls', () => {
     expect(html).not.toContain('Tap and say it');
   });
 
-  it('practice variant: a compact "Say it" button, and nothing at all without an engine', () => {
+  it('practice variant: a compact "Say it" button, and one short line without an engine', () => {
     const html = withEnv(
       fakeEnv({ recognition: true }),
       <SpeakControls variant="practice" expected={['학생']} onResult={noop} disabled={false} />,
@@ -163,7 +209,14 @@ describe('SpeakControls', () => {
     expect(html).toMatch(/<button[^>]*class="button speak-practice-mic"[^>]*>.*Say it<\/button>/);
     expect(html).not.toContain('I said it');
     const none = withEnv(fakeEnv(), <SpeakControls variant="practice" expected={['학생']} onResult={noop} disabled={false} />);
-    expect(none).toBe('');
+    expect(none).toContain('data-phase="manual"');
+    expect(none).toContain('<p class="speak-practice-note">It can’t be checked here right now.</p>');
+    expect(none).not.toContain('<button');
+    const home = withEnv(
+      fakeEnv({ record: true, standalone: true }),
+      <SpeakControls variant="practice" expected={['학생']} onResult={noop} disabled={false} />,
+    );
+    expect(home).toContain('It can’t be checked in the Home Screen app. Add a Gemini key in Settings to check it.');
   });
 
   it('has no romanization in any starting state', () => {

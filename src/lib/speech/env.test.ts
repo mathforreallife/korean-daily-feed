@@ -34,20 +34,27 @@ describe('browserSpeechEnv', () => {
     expect(browserSpeechEnv(host({ webkitSpeechRecognition: 'nope' })).recognitionCtor()).toBeNull();
   });
 
-  it('no recogniser in the iPhone Home Screen app (navigator.standalone or display-mode)', () => {
+  it('feature-detects the recogniser in the iPhone Home Screen app too (WebKit 321436/326069, caniuse #7609)', () => {
+    // Home Screen app with webkitSpeechRecognition: it is used.
     const a = browserSpeechEnv(host({ webkitSpeechRecognition: FakeRec, nav: { userAgent: IPHONE_UA, standalone: true } }));
     expect(a.isStandalone()).toBe(true);
-    expect(a.recognitionCtor()).toBeNull();
-    expect(recognitionAvailability(a)).toBe('home-screen');
+    expect(a.recognitionCtor()).toBe(FakeRec);
+    expect(recognitionAvailability(a)).toBe('ok');
     const b = browserSpeechEnv(host({ webkitSpeechRecognition: FakeRec, standaloneMedia: true, nav: { userAgent: IPHONE_UA } }));
-    expect(b.recognitionCtor()).toBeNull();
+    expect(b.isStandalone()).toBe(true);
+    expect(b.recognitionCtor()).toBe(FakeRec);
+    // Home Screen app without one: 'home-screen' (for the Settings and manual-mode wording).
+    const none = browserSpeechEnv(host({ nav: { userAgent: IPHONE_UA, standalone: true } }));
+    expect(none.recognitionCtor()).toBeNull();
+    expect(recognitionAvailability(none)).toBe('home-screen');
     // Safari tab on iPhone: available.
     const c = browserSpeechEnv(host({ webkitSpeechRecognition: FakeRec, nav: { userAgent: IPHONE_UA } }));
     expect(c.recognitionCtor()).toBe(FakeRec);
     expect(recognitionAvailability(c)).toBe('ok');
-    // An installed Chrome app on a PC keeps recognition.
+    // An installed Chrome app on a PC keeps recognition; without one it is just 'unsupported'.
     const d = browserSpeechEnv(host({ webkitSpeechRecognition: FakeRec, standaloneMedia: true }));
     expect(d.recognitionCtor()).toBe(FakeRec);
+    expect(recognitionAvailability(browserSpeechEnv(host({ standaloneMedia: true })))).toBe('unsupported');
   });
 
   it('detects iOS, including iPadOS reporting as a Mac', () => {
@@ -142,6 +149,8 @@ describe('recognitionAvailability', () => {
   };
   it('ok / unsupported / home-screen, also for fakes without isIOS', () => {
     expect(recognitionAvailability({ ...base, recognitionCtor: () => FakeRec as never })).toBe('ok');
+    // A recogniser in the Home Screen app is 'ok' too.
+    expect(recognitionAvailability({ ...base, recognitionCtor: () => FakeRec as never, isStandalone: () => true, isIOS: () => true })).toBe('ok');
     expect(recognitionAvailability(base)).toBe('unsupported');
     expect(recognitionAvailability({ ...base, isStandalone: () => true })).toBe('home-screen');
     expect(recognitionAvailability({ ...base, isStandalone: () => true, isIOS: () => false })).toBe('unsupported');

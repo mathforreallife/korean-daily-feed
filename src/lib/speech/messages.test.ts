@@ -79,13 +79,61 @@ describe('messageFor', () => {
   });
 
   it('Home Screen app vs other unsupported browsers', () => {
+    // No recogniser in the Home Screen app: lead with Gemini when it can be used, else the key, then Safari.
     const home = messageFor('unsupported', { standalone: true, hasKey: true, isIOS: true });
-    expect(home.title).toBe("Speech checking doesn't work in the Home Screen app.");
-    expect(home.body).toBe('Open the app in Safari to use it, or use Gemini.');
-    expect(messageFor('unsupported', { standalone: true, hasKey: false, isIOS: true }).body).not.toContain('Gemini');
+    expect(home.title).toBe("Speech checking isn't available in the Home Screen app.");
+    expect(home.body).toBe('Use Gemini to check your speaking instead.');
+    const noKey = messageFor('unsupported', { standalone: true, hasKey: false, isIOS: true });
+    expect(noKey.body).toBe('Add a free Gemini key in Settings → Speech recognition, or open the app in Safari.');
     const other = messageFor('unsupported', { standalone: false, hasKey: false, isIOS: false });
     expect(other.title).toBe("This browser can't check speech.");
   });
+
+  it('a recogniser in the Home Screen app that would not start never says "open in Safari"', () => {
+    for (const hasKey of [false, true]) {
+      const m = messageFor('unsupported', { standalone: true, hasKey, isIOS: true, browserAvailable: true, engine: 'browser' });
+      expect(m.title).toBe("Speech checking didn't start in the Home Screen app.");
+      expect(m.body).not.toContain('Safari');
+      expect(m.body.includes('Gemini')).toBe(hasKey);
+    }
+  });
+
+  it('never suggests Gemini right after Gemini failed', () => {
+    for (const code of SPEECH_ERROR_CODES) {
+      for (const ctx of contexts) {
+        const m = messageFor(code, { ...ctx, hasKey: true, engine: 'gemini' });
+        expect(`${m.title} ${m.body}`, code).not.toMatch(/use Gemini/i);
+      }
+    }
+    const rec = messageFor('unsupported', { standalone: true, hasKey: true, isIOS: true, engine: 'gemini' });
+    expect(rec.title).toBe("This page can't record audio.");
+    expect(rec.body).not.toContain('Safari');
+  });
+
+  it('service-not-allowed in the Home Screen app: Gemini first with a key, else Dictation', () => {
+    const k = messageFor('service-not-allowed', { standalone: true, hasKey: true, isIOS: true });
+    expect(k.title).toBe("Safari's speech recognition didn't work in the Home Screen app.");
+    expect(k.body).toBe('Use Gemini to check your speaking instead.');
+    const n = messageFor('service-not-allowed', { standalone: true, hasKey: false, isIOS: true });
+    expect(n.body).toContain('Enable Dictation');
+    expect(n.body).not.toContain('Safari');
+  });
+
+  it.each(['no-speech', 'timeout'] as const)(
+    'Home Screen recogniser not responding (%s, stuck): names Safari, never blames the voice',
+    (code) => {
+      const home: MessageContext = { standalone: true, hasKey: false, isIOS: true, stuck: true };
+      const n = messageFor(code, home);
+      expect(n.title).toBe("Safari's speech recognition didn't respond in the Home Screen app.");
+      expect(n.body).toBe('Try again, open the app in Safari, or skip this one.');
+      expect(n.body).not.toContain('louder');
+      expect(messageFor(code, { ...home, hasKey: true }).body).toBe('Use Gemini to check your speaking instead.');
+      // Not stuck, outside the Home Screen app, or after Gemini: the usual text.
+      expect(messageFor(code, { ...home, stuck: false }).title).not.toContain('Home Screen');
+      expect(messageFor(code, { ...home, standalone: false }).title).not.toContain('Home Screen');
+      expect(messageFor(code, { ...home, engine: 'gemini' }).title).not.toContain('Home Screen');
+    },
+  );
 
   it('names the model when it was not found', () => {
     expect(messageFor('gemini-model', { standalone: false, hasKey: true, isIOS: false, model: 'gemini-9' }).title).toBe(

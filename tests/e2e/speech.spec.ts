@@ -510,7 +510,7 @@ test.describe('speaking answers', () => {
       exercises: [repeat('r1', '학교에 가요.', 'I go to school.'), repeat('r2', '물 주세요.', 'Water, please.')],
     });
     const c = controls(page);
-    await expect(c).toContainText('Speech checking isn’t available here');
+    await expect(c).toContainText('Speech checking isn’t available in this browser.');
     await expect(c).toContainText('Add a free Gemini key in Settings → Speech recognition');
     await c.getByRole('button', { name: 'I said it' }).click();
     await expectTitle(page, 'Marked as said');
@@ -526,11 +526,11 @@ test.describe('speaking answers', () => {
     expect((await fakeState(page)).mic).toEqual([]);
   });
 
-  test('Home Screen app with a key uses Gemini automatically', async ({ page }, info) => {
+  test('Home Screen app without a recogniser, with a key, uses Gemini automatically', async ({ page }, info) => {
     test.skip(!info.project.name.includes('webkit'), 'The Home Screen app is an iPhone thing');
     const { gemini } = await setup(page, info, {
       key: true,
-      fakes: { standalone: true },
+      fakes: { standalone: true, noRecognition: true },
       exercises: [repeat('r1', '학교에 가요.', 'I go to school.')],
     });
     await expect(micButton(page)).toHaveAccessibleName('Tap to record');
@@ -1001,7 +1001,7 @@ test.describe('step 6 screens and flows', () => {
       fakes: { noRecognition: true },
       exercises: [repeat('r1', '학교에 가요.', 'I go to school.')],
     });
-    await expect(controls(page)).toContainText('Speech checking isn’t available here');
+    await expect(controls(page)).toContainText('Speech checking isn’t available in this browser.');
     await checkScreen(page, exercise(page), 'manual');
     await snap(page, info, '15-manual');
     expect(errors).toEqual([]);
@@ -1051,6 +1051,250 @@ test.describe('step 6 screens and flows', () => {
     expect(errors).toEqual([]);
   });
 });
+
+// ── The iPhone Home Screen app (standalone) ──────────────────────────────────
+// Newer WebKit has webkitSpeechRecognition there (WebKit 321436/326069/331739,
+// caniuse #7609), so it is feature-detected and used, with quick fallbacks.
+
+test.describe('the Home Screen app (standalone)', () => {
+  test.skip(({ browserName }) => browserName !== 'webkit', 'The Home Screen app is an iPhone thing');
+
+  test('a recogniser there is used: from a tap, after TTS is cancelled, never under play-and-record, fresh each tap', async ({
+    page,
+  }, info) => {
+    const { writes, errors } = await setup(page, info, {
+      key: true,
+      fakes: { standalone: true },
+      exercises: [repeat('r1', '학교에 가요.', 'I go to school.'), repeat('r2', '물 주세요.', 'Water, please.')],
+    });
+    await expect(micButton(page)).toHaveAccessibleName('Tap and say it');
+    expect((await fakeState(page)).mic).toEqual([]);
+    await scriptRecognition(page, { final: ['학교에 가요'] });
+    await tapMic(page);
+    await expectTitle(page, 'Correct!');
+    await feedback(page).getByRole('button', { name: 'Continue' }).click();
+    await scriptRecognition(page, { final: ['물 주세요'] });
+    await tapMic(page);
+    await expectTitle(page, 'Correct!');
+
+    const st = await fakeState(page);
+    expect(st.mic.map((m) => m.kind)).toEqual(['recognition', 'recognition']);
+    for (const m of st.mic) {
+      expect(m).toMatchObject({ afterGesture: true, ttsCancelledBefore: true, lang: 'ko-KR', audioSession: 'auto' });
+    }
+    expect(st.log).not.toContain('audio:play-and-record');
+    // The first recogniser is aborted (it had ended) before the second is created.
+    expect(st.recStaleAborts).toBeGreaterThanOrEqual(1);
+    const second = st.log.lastIndexOf('rec.start');
+    expect(st.log.slice(0, second)).toContain('rec.abort-ended');
+    const rows = await attempts(writes, 2);
+    expect(rows.map((r) => r.detail)).toMatchObject([{ engine: 'browser' }, { engine: 'browser' }]);
+    await expectMicNeverOverlappedTts(page);
+    expect(errors).toEqual([]);
+  });
+
+  test('service-not-allowed with a key: Gemini offered at once and it works; the audio session only for recording', async ({
+    page,
+  }, info) => {
+    const { writes, gemini, errors } = await setup(page, info, {
+      key: true,
+      fakes: { standalone: true },
+      exercises: [repeat('r1', '학교에 가요.', 'I go to school.')],
+    });
+    const c = controls(page);
+    await scriptRecognition(page, { error: 'service-not-allowed' });
+    await tapMic(page);
+    const alert = c.getByRole('alert');
+    await expect(alert).toContainText("Safari's speech recognition didn't work in the Home Screen app.");
+    await expect(alert).toContainText('Use Gemini to check your speaking instead.');
+    await expect(alert).not.toContainText('open the app in Safari');
+    await expect(c.getByRole('button', { name: SKIP })).toBeVisible();
+    gemini.replies.push({ transcript: '학교에 가요' });
+    await alert.getByRole('button', { name: 'Check with Gemini instead' }).click();
+    await recordAndDone(page);
+    await expectTitle(page, 'Correct!');
+    const st = await fakeState(page);
+    const gum = st.mic.filter((m) => m.kind === 'getUserMedia');
+    expect(gum).toHaveLength(1);
+    expect(gum[0]).toMatchObject({ afterGesture: true, ttsCancelledBefore: true, audioSession: 'play-and-record' });
+    expect(st.audioSession).toBe('auto');
+    expect(st.mic.find((m) => m.kind === 'recognition')).toMatchObject({ audioSession: 'auto' });
+    const [row] = await attempts(writes, 1);
+    expect(row!.detail).toMatchObject({ engine: 'gemini', errors: ['service-not-allowed'] });
+    await expectMicNeverOverlappedTts(page);
+    expect(errors).toEqual([]);
+  });
+
+  test('service-not-allowed without a key: the add-a-key hint links to Settings; Skip stays', async ({ page }, info) => {
+    const { writes, errors } = await setup(page, info, {
+      fakes: { standalone: true },
+      exercises: [repeat('r1', '학교에 가요.', 'I go to school.')],
+    });
+    const c = controls(page);
+    await scriptRecognition(page, { error: 'service-not-allowed' });
+    await tapMic(page);
+    await expect(c.getByRole('alert')).toContainText("Safari's speech recognition didn't work in the Home Screen app.");
+    await expect(c.getByText('To check your speaking another way, add a free Gemini key in Settings → Speech recognition.')).toBeVisible();
+    const link = c.getByRole('link', { name: 'Open Settings' });
+    await expect(link).toHaveAttribute('href', '#/settings');
+    await expect(c.getByRole('button', { name: 'Check with Gemini instead' })).toHaveCount(0);
+    await expect(c.getByRole('button', { name: 'Try again' })).toBeVisible();
+    await checkScreen(page, exercise(page), 'home-screen-error');
+    await expectLinkTapArea(link);
+    await c.getByRole('button', { name: SKIP }).click();
+    await expectTitle(page, 'Marked as said');
+    const [row] = await attempts(writes, 1);
+    expect(row).toMatchObject({ correct: true, helped: true });
+    expect(errors).toEqual([]);
+  });
+
+  test('heard nothing at all: Gemini offered after the first; two in a row → Gemini for the next exercise', async ({
+    page,
+  }, info) => {
+    const { gemini, errors } = await setup(page, info, {
+      key: true,
+      fakes: { standalone: true },
+      exercises: [repeat('r1', '학교에 가요.', 'I go to school.'), repeat('r2', '물 주세요.', 'Water, please.')],
+    });
+    const c = controls(page);
+    await scriptRecognition(page, { error: 'no-speech' }, { error: 'no-speech' });
+    await tapMic(page);
+    await expect(c.getByRole('alert')).toContainText("I didn't hear anything.");
+    await expect(c.getByRole('button', { name: 'Check with Gemini instead' })).toBeVisible();
+    await expect(c.getByRole('button', { name: 'Try again' })).toBeVisible();
+    await expect(c.getByRole('button', { name: SKIP })).toBeVisible();
+    await tryAgain(page);
+    // The second silent one in a row: the recogniser, not the voice.
+    await expect(c.getByRole('alert')).toContainText("Safari's speech recognition didn't respond in the Home Screen app.");
+    await expect(c.getByRole('alert')).toContainText('Use Gemini to check your speaking instead.');
+    await expect(c.getByRole('alert')).not.toContainText('louder');
+    await c.getByRole('button', { name: SKIP }).click();
+    await expectTitle(page, 'Marked as said');
+    await feedback(page).getByRole('button', { name: 'Continue' }).click();
+    // The next exercise records for Gemini straight away.
+    await expect(micButton(page)).toHaveAccessibleName('Tap to record');
+    gemini.replies.push({ transcript: '물 주세요' });
+    await tapMic(page);
+    await recordAndDone(page);
+    await expectTitle(page, 'Correct!');
+    const st = await fakeState(page);
+    expect(st.mic.map((m) => m.kind)).toEqual(['recognition', 'recognition', 'getUserMedia']);
+    for (const m of st.mic) expect(m).toMatchObject({ afterGesture: true, ttsCancelledBefore: true });
+    await expectMicNeverOverlappedTts(page);
+    expect(errors).toEqual([]);
+  });
+
+  test('heard nothing without a key: the hint after 2 in a row, then at once on the next exercise; names Safari', async ({
+    page,
+  }, info) => {
+    const { errors } = await setup(page, info, {
+      fakes: { standalone: true },
+      exercises: [repeat('r1', '학교에 가요.', 'I go to school.'), repeat('r2', '물 주세요.', 'Water, please.')],
+    });
+    const c = controls(page);
+    await scriptRecognition(page, { error: 'no-speech' }, { error: 'no-speech' }, { error: 'no-speech' });
+    await tapMic(page);
+    await expect(c.getByRole('alert')).toContainText("I didn't hear anything.");
+    await expect(c.getByText(/add a free Gemini key/)).toHaveCount(0);
+    await tryAgain(page);
+    const stuck = "Safari's speech recognition didn't respond in the Home Screen app.";
+    await expect(c.getByRole('alert')).toContainText(stuck);
+    await expect(c.getByRole('alert')).toContainText('Try again, open the app in Safari, or skip this one.');
+    await expect(c.getByText(/add a free Gemini key/)).toBeVisible();
+    await c.getByRole('button', { name: SKIP }).click();
+    await feedback(page).getByRole('button', { name: 'Continue' }).click();
+    // A new exercise: the page's recogniser is still not responding, so the first silent try says so.
+    await tapMic(page);
+    await expect(c.getByRole('alert')).toContainText(stuck);
+    await expect(c.getByRole('alert')).not.toContainText('louder');
+    await expect(c.getByText(/add a free Gemini key/)).toBeVisible();
+    await expect(c.getByRole('link', { name: 'Open Settings' })).toBeVisible();
+    await expect(c.getByRole('button', { name: 'Try again' })).toBeVisible();
+    await expect(c.getByRole('button', { name: SKIP })).toBeVisible();
+    await checkScreen(page, exercise(page), 'home-screen-stuck');
+    expect(errors).toEqual([]);
+  });
+
+  test('a blocked mic without a key: says how to allow it, no add-a-key hint or Settings link', async ({ page }, info) => {
+    const { errors } = await setup(page, info, {
+      fakes: { standalone: true },
+      exercises: [repeat('r1', '학교에 가요.', 'I go to school.')],
+    });
+    const c = controls(page);
+    await scriptRecognition(page, { error: 'not-allowed' });
+    await tapMic(page);
+    await expect(c.getByRole('alert')).toContainText('The microphone is blocked for this site.');
+    await expect(c.getByText(/Gemini key/)).toHaveCount(0);
+    await expect(c.getByRole('link', { name: 'Open Settings' })).toHaveCount(0);
+    await expect(c.getByRole('button', { name: SKIP })).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('no recogniser and no key: leads with the key, links to Settings, then Safari; self-grading works', async ({
+    page,
+  }, info) => {
+    const { writes, errors } = await setup(page, info, {
+      fakes: { standalone: true, noRecognition: true },
+      exercises: [repeat('r1', '학교에 가요.', 'I go to school.'), DIALOGUE],
+    });
+    const c = controls(page);
+    await expect(c).toContainText(
+      'Speech checking isn’t available in the Home Screen app on this iPhone. Add a free Gemini key in Settings → Speech recognition, or open the app in Safari.',
+    );
+    const link = c.getByRole('link', { name: 'Open Settings' });
+    await expect(link).toHaveAttribute('href', '#/settings');
+    await checkScreen(page, exercise(page), 'home-screen-manual');
+    await expectLinkTapArea(link);
+    await snap(page, info, '28-home-screen-manual');
+    await c.getByRole('button', { name: 'I said it' }).click();
+    await expectTitle(page, 'Marked as said');
+    await attempts(writes, 1);
+
+    // The dialogue's practice mic: one short line instead of nothing.
+    await feedback(page).getByRole('button', { name: 'Continue' }).click();
+    const e = exercise(page);
+    await e.getByRole('radio', { name: '안녕하세요. 반가워요.', exact: true }).click();
+    await e.getByRole('button', { name: 'Check' }).click();
+    await expect(e.locator('.speak-controls.practice .speak-practice-note').first()).toHaveText(
+      'It can’t be checked in the Home Screen app. Add a Gemini key in Settings to check it.',
+    );
+    expect((await fakeState(page)).mic).toEqual([]);
+
+    // The link asks first, like the lesson's close button; "Cancel" stays on the same exercise.
+    await page.goto('./#/');
+    await page.goto('./#/lesson');
+    await page.getByRole('button', { name: 'Start', exact: true }).click();
+    const asked: string[] = [];
+    page.once('dialog', (d) => {
+      asked.push(d.message());
+      void d.dismiss();
+    });
+    await controls(page).getByRole('link', { name: 'Open Settings' }).click();
+    await expect.poll(() => asked).toEqual(['Leave this lesson? Your answers so far are saved.']);
+    await expect(page).toHaveURL(/#\/lesson$/);
+    await expect(controls(page).getByRole('button', { name: 'I said it' })).toBeVisible();
+    // "OK" opens Settings.
+    page.once('dialog', (d) => {
+      asked.push(d.message());
+      void d.accept();
+    });
+    await controls(page).getByRole('link', { name: 'Open Settings' }).click();
+    await expect(page).toHaveURL(/#\/settings$/);
+    expect(asked).toHaveLength(2);
+    await expect(page.locator('section[aria-labelledby="settings-speech"]')).toContainText(
+      'Add a Gemini key below to check speaking, or open the app in Safari.',
+    );
+    expect(errors).toEqual([]);
+  });
+});
+
+/** The "Open Settings" link: a 44 px target of its own, not covered by anything. */
+async function expectLinkTapArea(link: Locator) {
+  const bb = (await link.boundingBox())!;
+  expect.soft(bb.height, 'Open Settings height').toBeGreaterThanOrEqual(44);
+  expect.soft(bb.width, 'Open Settings width').toBeGreaterThanOrEqual(44);
+  await expectReachable(link, 'Open Settings');
+}
 
 test.describe('PC keyboard', () => {
   test.beforeEach(({ isMobile }) => {
@@ -1276,11 +1520,31 @@ test.describe('Settings: speech recognition', () => {
     await expect(section.getByRole('button', { name: 'Test speech recognition' })).toHaveCount(0);
   });
 
-  test('Home Screen app: says to open in Safari', async ({ page }, info) => {
+  test('Home Screen app without a recogniser: leads with a Gemini key, then Safari; no test button', async ({
+    page,
+  }, info) => {
     test.skip(!info.project.name.includes('webkit'), 'The Home Screen app is an iPhone thing');
-    const { section } = await openSettings(page, info, { key: true, fakes: { standalone: true } });
-    await expect(section).toContainText('Speech checking: not available here (Home Screen app: open in Safari)');
+    const { section } = await openSettings(page, info, { fakes: { standalone: true, noRecognition: true } });
+    await expect(section).toContainText('Speech checking: not available in the Home Screen app');
+    await expect(section).toContainText(
+      'Safari’s speech recognition isn’t available in the Home Screen app here. Add a Gemini key below to check speaking, or open the app in Safari.',
+    );
+    await expect(section.getByRole('button', { name: 'Test speech recognition' })).toHaveCount(0);
     await snap(page, info, '27-settings-home-screen');
+  });
+
+  test('Home Screen app with a recogniser: the normal status, and the test works from a tap', async ({ page }, info) => {
+    test.skip(!info.project.name.includes('webkit'), 'The Home Screen app is an iPhone thing');
+    const { section, errors } = await openSettings(page, info, { fakes: { standalone: true } });
+    await expect(section).toContainText('Speech checking: Safari’s Korean recognition');
+    await expect(section).not.toContainText('Home Screen app');
+    await scriptRecognition(page, { final: ['안녕하세요'] });
+    await section.getByRole('button', { name: 'Test speech recognition' }).click();
+    await expect(section.locator('.settings-status [lang="ko"]')).toHaveText('«안녕하세요»');
+    const st = await fakeState(page);
+    expect(st.mic).toHaveLength(1);
+    expect(st.mic[0]).toMatchObject({ kind: 'recognition', afterGesture: true, ttsCancelledBefore: true, audioSession: 'auto' });
+    expect(errors).toEqual([]);
   });
 
   test('keyboard (PC): Tab reaches the recognition test and Enter starts it', async ({ page, isMobile }, info) => {

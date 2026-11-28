@@ -10,7 +10,10 @@ import { stopSpeaking } from '../audio/speak.ts';
 import type { RecognitionCtor } from './types.ts';
 
 export interface SpeechEnv {
-  /** window.SpeechRecognition ?? window.webkitSpeechRecognition ?? null; null in the iPhone Home Screen app. */
+  /**
+   * window.SpeechRecognition ?? window.webkitSpeechRecognition ?? null. Feature
+   * detection only: the iPhone Home Screen app gets it too when WebKit has it.
+   */
   recognitionCtor(): RecognitionCtor | null;
   getUserMedia: ((c: MediaStreamConstraints) => Promise<MediaStream>) | null;
   MediaRecorder: typeof MediaRecorder | null;
@@ -25,9 +28,11 @@ export interface SpeechEnv {
   /** iPhone / iPad (including iPadOS that reports itself as a Mac). Optional so older fakes still fit. */
   isIOS?(): boolean;
   /**
-   * Safari 16.4+ (navigator.audioSession): 'play-and-record' before the mic
-   * opens, 'auto' once it is released, so speech afterwards comes out of the
-   * loudspeaker again rather than the earpiece. A no-op elsewhere.
+   * Safari 16.4+ (navigator.audioSession): 'play-and-record' before the Gemini
+   * recorder opens the mic, 'auto' once it is released, so speech afterwards
+   * comes out of the loudspeaker again rather than the earpiece. A no-op
+   * elsewhere. Never set before the browser's own recogniser starts: on
+   * iOS 27.2 that made every recognition session deaf.
    */
   setAudioSession?(type: AudioSessionKind): void;
 }
@@ -90,8 +95,13 @@ export function browserSpeechEnv(host?: SpeechHost | (() => SpeechHost | null)):
     recognitionCtor(): RecognitionCtor | null {
       const w = h();
       if (!w) return null;
-      // WebKit bug 225298: no speech recognition in Home Screen web apps.
-      if (isStandalone() && isIOS()) return null;
+      // Feature detection only, also in the iPhone Home Screen app. WebKit bug
+      // 225298 (2021, "RESOLVED LATER") said Home Screen web apps had no
+      // recognition, but newer reports (WebKit 321436, 326069, 331739; caniuse
+      // PR #7609) show webkitSpeechRecognition there returning results on
+      // iOS 26.6 and 27, ko-KR included. Apple doesn't document it, so the
+      // speaking exercises fall back to Gemini or self-grading when it fails
+      // (machine.ts).
       const ctor = w.SpeechRecognition ?? w.webkitSpeechRecognition;
       return typeof ctor === 'function' ? (ctor as RecognitionCtor) : null;
     },
@@ -141,7 +151,11 @@ export function browserSpeechEnv(host?: SpeechHost | (() => SpeechHost | null)):
 
 export type RecognitionAvailability = 'ok' | 'unsupported' | 'home-screen';
 
-/** For Settings: can this device use the browser's speech recognition? */
+/**
+ * For Settings: can this device use the browser's speech recognition? 'ok'
+ * whenever a recogniser exists (the Home Screen app included); 'home-screen'
+ * only for the iPhone Home Screen app without one.
+ */
 export function recognitionAvailability(env: SpeechEnv): RecognitionAvailability {
   if (env.recognitionCtor()) return 'ok';
   if (env.isStandalone() && (env.isIOS?.() ?? true)) return 'home-screen';

@@ -65,7 +65,7 @@ Status: spec only. No source files were edited and Playwright was not run. Base 
 
 *Speech recognition in browsers*
 - Safari (macOS 14.1+, iOS 14.5+, up to iOS 27.x per caniuse) has "partial" support through `webkitSpeechRecognition`. It uses Apple's speech service and **needs Siri or Dictation turned on**, otherwise it returns `service-not-allowed`.
-- **Web apps added to the Home Screen do not support it.** WebKit bug 225298 is "RESOLVED LATER", with no change through 2025. iOS 26 opens Home Screen sites as web apps by default.
+- **Web apps added to the Home Screen:** WebKit bug 225298 (2021, "RESOLVED LATER") said they had no recognition. **Update (Nov 2026):** newer WebKit bugs (321436, 326069, 331739) and caniuse PR #7609 show `webkitSpeechRecognition` present and returning results there on iOS 26.6 and 27 (one report with ko-KR). Apple doesn't document it, so the app feature-detects it and falls back fast. Known bugs: on 26.6 it can start and never fire `result` after audio or TTS played (321436); on 27 often only the first session per tab works, and a fresh instance after `abort()` helped (326069); on 27.2 setting `navigator.audioSession.type = 'play-and-record'` before `start()` made every session deaf; the mic permission lasts only for the current launch (327237). iOS 26 opens Home Screen sites as web apps by default.
 - Interim results and `isFinal` are unreliable in WebKit (WebKit Documentation issue #120, still open). `continuous` is buggy on iOS.
 - Error codes: `no-speech`, `aborted`, `audio-capture`, `network`, `not-allowed`, `service-not-allowed`, `language-not-supported`, `phrases-not-supported`. `bad-grammar` is obsolete.
 - Chrome desktop recognises speech on Google's servers by default (`webkitSpeechRecognition`). On-device recognition (`processLocally`, `SpeechRecognition.available()` and `install()`) shipped in Chrome 139, but a Korean language pack is not guaranteed.
@@ -336,12 +336,12 @@ Counters in the state: `engine`, `tries` (graded, at most 3), `errStreak` (in a 
 **Offering Gemini**, PLAN §5: "after 2 failures in a row" means `errStreak ≥ 2` on the browser engine.
 - **Proposed refinement:** errors that retrying can't fix offer the fallback on the **first** occurrence. These are `service-not-allowed`, `language-not-supported` and `unsupported` (which includes the Home Screen app). See open question 5.
 - Key set → a primary button **"Check with Gemini instead"**. Tapping it is itself the gesture: it calls `startRecording` synchronously, sets `sessionEngine='gemini'` and goes to `listening`.
-- No key → the text "To check your speaking another way, add a free Gemini key in Settings → Speech recognition." There is no link, because leaving would interrupt the lesson. **Skip, I said it** is shown.
+- No key → the text "To check your speaking another way, add a free Gemini key in Settings → Speech recognition.", with an **Open Settings** button. Settings is outside the lesson, so the button first asks "Leave this lesson? Your answers so far are saved." (the same confirm as the lesson's close button); Cancel stays on the exercise. **Skip, I said it** is shown.
 - No MediaRecorder or no getUserMedia → no offer, only Skip.
 
 **On the Gemini engine:** 2 errors in a row → offer only **Skip, I said it**, plus **Try again**. `gemini-key`, `gemini-model` and `gemini-region` disable Gemini for the session (`sessionEngine=null`). The message points to Settings.
 
-**`not-allowed`:** Gemini needs the same mic permission, so offer it only if the browser `not-allowed` came from recognition while `getUserMedia` might still be allowed. On iOS, Safari can deny speech while allowing the mic. If `getUserMedia` then also fails with `not-allowed`, show the mic-blocked message and stop offering.
+**`not-allowed`:** Gemini needs the same mic permission, so offer it only if the browser `not-allowed` came from recognition while `getUserMedia` might still be allowed. On iOS, Safari can deny speech while allowing the mic. If `getUserMedia` then also fails with `not-allowed`, show the mic-blocked message and stop offering. Without a key, a browser `not-allowed` never shows the add-a-key hint (or the Settings button): a key can't unblock the mic, and the message already says how to allow it.
 
 ### 3.3 Friendly messages (`messages.ts`)
 - **no-speech:** "I didn't hear anything." / "Tap the mic, then speak a little louder and closer."
@@ -357,7 +357,7 @@ Counters in the state: `engine`, `tries` (graded, at most 3), `errStreak` (in a 
   - Title: "Safari's speech recognition is off."
   - Body: "Turn on Dictation (Settings → General → Keyboard → Enable Dictation) or Siri, then try again."
   - Plus the Gemini offer.
-- **unsupported, Home Screen:** "Speech checking doesn't work in the Home Screen app." / "Open the app in Safari to use it, or use Gemini."
+- **unsupported, Home Screen, no recogniser:** "Speech checking isn't available in the Home Screen app." / "Use Gemini to check your speaking instead." (with a key) or "Add a free Gemini key in Settings → Speech recognition, or open the app in Safari." A recogniser that wouldn't start: "Speech checking didn't start in the Home Screen app." (never "open in Safari"). Right after Gemini failed, no text suggests Gemini.
 - **unsupported, other:** "This browser can't check speech." / Gemini offer or Skip.
 - **language-not-supported:** "This browser can't recognise Korean." / Gemini offer.
 - **timeout:** "That took too long." / "Tap the mic and say it again."
@@ -403,8 +403,8 @@ Counters in the state: `engine`, `tries` (graded, at most 3), `errStreak` (in a 
 3. Release the mic as soon as speech ends, before the play button or any TTS is enabled: on `end`, `stop`, an error or unmount. With Gemini, the tracks are stopped **before** the upload.
 4. While `listening` or `processing`, the exercise's own play and slow buttons are disabled. Tapping one first aborts listening.
 5. Keep `echoCancellation: true`. With it off, iOS routes output to the quiet earpiece (WebKit 326286).
-6. Optional and feature-detected: if `navigator.audioSession` exists (WebKit's Audio Session API, Safari 16.4+, **verify on the device**), set `type = 'play-and-record'` before recording and `'auto'` after the release, so TTS returns to the loudspeaker.
-7. The Home Screen app never offers browser recognition (WebKit 225298).
+6. Optional and feature-detected: if `navigator.audioSession` exists (WebKit's Audio Session API, Safari 16.4+, **verify on the device**), set `type = 'play-and-record'` before the **Gemini recording** and `'auto'` after the release, so TTS returns to the loudspeaker. Never before the browser's recogniser (iOS 27.2 deafness); it starts under `'auto'`.
+7. The Home Screen app uses the browser recogniser when it exists (feature detection only). There, a session that heard nothing at all offers Gemini after the first one (with a key), `audio-capture` offers it at once, and two silent sessions in a row make Gemini the engine for the page load (any change of the page's engine starts a new run, so it is always two in a row). From the second silent session in a row on the page load (also on a later exercise), no-speech and timeout say "Safari's speech recognition didn't respond in the Home Screen app." / "Use Gemini to check your speaking instead." (with a key) or "Try again, open the app in Safari, or skip this one." plus the add-a-key hint at once (without a key). Every tap creates a fresh recogniser and aborts the previous one first.
 8. Tap targets are at least 44 px and the mic at least 64 px. Interim and heard text use 16 px or more. Pulsing animations are off under `prefers-reduced-motion`.
 
 ## 4. Settings
@@ -424,7 +424,7 @@ update public.settings set speech_model = 'gemini-3.5-flash-lite' where speech_m
 **`SettingsScreen` SpeechSection**
 1. **Status line** for this device:
    - "Speech checking: Safari's Korean recognition ✓"
-   - or "Not available here (Home Screen app: open in Safari)"
+   - or "not available in the Home Screen app" (only when there is no recogniser), with "Add a Gemini key below to check speaking, or open the app in Safari."
    - or "Not available in this browser"
    
    Then "Gemini fallback: key saved ✓ / no key".
@@ -568,7 +568,7 @@ Scenarios:
 5. **When to offer Gemini:** PLAN says after 2 failures in a row. **Default:** keep that for most errors, but offer it after the **first** error that can't be fixed by trying again (speech recognition off, Home Screen app, Korean not supported).
 6. **Gemini model:** `gemini-2.5-flash` is retired on 1 Dec 2026. **Default:** `gemini-3.5-flash-lite`, with saved settings moved over automatically. Alternative: `gemini-3.5-transcribe`, a dedicated speech-to-text model that keeps mistakes verbatim, but it uses Google's newer Interactions API, which we have only tested with fakes.
 7. **Show what was heard even when correct?** **Default:** yes, small, in Hangul.
-8. **Home Screen icon:** Safari's recognition doesn't work there. **Default:** use Gemini automatically there if a key is set, otherwise say "open in Safari".
+8. **Home Screen icon:** Safari's recognition is undocumented there (see §0). **Default:** use it when it exists, with quick Gemini fallbacks; without it, use Gemini automatically if a key is set, otherwise lead with "add a free Gemini key", then "open in Safari".
 9. **Remember Gemini for the rest of the session once chosen:** **Default:** yes, until the page reloads. Nothing is saved.
 10. **Data-use note:** Settings uses Europe/Madrid. Under Google's terms, EEA users get paid-tier data terms even for free quota. The terms also require users to be 18 or older. **Default:** the one-line note in §4. Confirm she is in Spain or elsewhere in the EEA.
 11. **Listen-and-repeat chains:** **Default:** keep them hands-free and self-graded, with no mic.

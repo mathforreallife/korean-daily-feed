@@ -28,6 +28,8 @@ export interface MicCall {
   interimResults?: boolean;
   continuous?: boolean;
   constraints?: unknown;
+  /** navigator.audioSession.type when the mic call was made. */
+  audioSession?: string;
 }
 
 export interface SpokenCall {
@@ -47,8 +49,13 @@ export interface FakeState {
   live: number;
   /** A recognition session is running (started, not ended or aborted). */
   recActive: boolean;
+  /** abort() on a running recognition session. */
   recAborts: number;
+  /** abort() on a recognition that had already ended (the app retires the last one before a new one). */
+  recStaleAborts: number;
   recStops: number;
+  /** navigator.audioSession.type now, and every change to it. */
+  audioSession: string;
   /** TTS that started while the mic was open (recognition running or tracks live). Must stay empty. */
   ttsWhileMicOpen: string[];
 }
@@ -86,7 +93,9 @@ export async function installSpeechFakes(page: Page, opts: SpeechFakeOptions): P
       live: 0,
       recActive: false,
       recAborts: 0,
+      recStaleAborts: 0,
       recStops: 0,
+      audioSession: 'auto',
       ttsWhileMicOpen: [],
     };
     w.__sf = sf;
@@ -98,6 +107,18 @@ export async function installSpeechFakes(page: Page, opts: SpeechFakeOptions): P
     for (const t of ['pointerdown', 'mousedown', 'touchstart', 'keydown', 'click']) {
       window.addEventListener(t, mark, true);
     }
+
+    // ── navigator.audioSession (Safari 16.4+): logs every change ──
+    const audioSession = {
+      get type() {
+        return sf.audioSession;
+      },
+      set type(v: string) {
+        sf.audioSession = v;
+        sf.log.push(`audio:${v}`);
+      },
+    };
+    Object.defineProperty(navigator, 'audioSession', { configurable: true, get: () => audioSession });
 
     // ── speechSynthesis ──
     class FakeUtterance {
@@ -201,6 +222,7 @@ export async function installSpeechFakes(page: Page, opts: SpeechFakeOptions): P
           maxAlternatives: this.maxAlternatives,
           interimResults: this.interimResults,
           continuous: this.continuous,
+          audioSession: sf.audioSession,
         });
         sf.log.push('rec.start');
         sf.recActive = true;
@@ -229,6 +251,11 @@ export async function installSpeechFakes(page: Page, opts: SpeechFakeOptions): P
         this.later(30, () => this.fire('end', new Event('end')));
       }
       abort() {
+        if (this.ended) {
+          sf.recStaleAborts++;
+          sf.log.push('rec.abort-ended');
+          return;
+        }
         sf.recAborts++;
         sf.log.push('rec.abort');
         for (const t of this.timers) clearTimeout(t);
@@ -257,7 +284,13 @@ export async function installSpeechFakes(page: Page, opts: SpeechFakeOptions): P
 
     // ── getUserMedia ──
     const getUserMedia = (constraints: MediaStreamConstraints): Promise<MediaStream> => {
-      sf.mic.push({ kind: 'getUserMedia', afterGesture: gesture, ttsCancelledBefore: lastTts === 'cancel', constraints });
+      sf.mic.push({
+        kind: 'getUserMedia',
+        afterGesture: gesture,
+        ttsCancelledBefore: lastTts === 'cancel',
+        constraints,
+        audioSession: sf.audioSession,
+      });
       sf.log.push('gum');
       const reject = sf.gumQueue.shift() ?? null;
       if (reject) return Promise.reject(new DOMException('denied', reject));

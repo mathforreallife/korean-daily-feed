@@ -233,9 +233,15 @@
 .speak-error-body,
 .speak-hint,
 .speak-manual,
-.speak-done-note {
+.speak-done-note,
+.speak-practice-note {
   margin: 0;
   color: var(--muted);
+}
+
+/* "Open Settings": a link that looks like the other buttons (44 px tall from .button). */
+.speak-settings-link {
+  touch-action: manipulation;
 }
 
 .speak-done {

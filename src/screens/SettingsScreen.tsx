@@ -349,7 +349,13 @@ function SpeechSection({ settings, update }: SectionProps) {
       setKeyTest({ phase: 'ok', model });
       return;
     }
-    const m = messageFor(r.error, { standalone: env.isStandalone(), hasKey: true, isIOS: env.isIOS?.() ?? false, model });
+    const m = messageFor(r.error, {
+      standalone: env.isStandalone(),
+      hasKey: true,
+      isIOS: env.isIOS?.() ?? false,
+      model,
+      engine: 'gemini',
+    });
     // We're already in Settings, so don't send the learner here again.
     const body = r.error === 'gemini-key' ? 'Check that you copied the whole key, with nothing extra.' : m.body;
     setKeyTest({ phase: 'error', title: m.title, body });
@@ -545,7 +551,13 @@ function SpeechStatus({ hasKey }: { hasKey: boolean }) {
     } else if (r.byUs) {
       setMic({ phase: 'idle' });
     } else {
-      const m = messageFor(r.error, { standalone: env.isStandalone(), hasKey, isIOS });
+      const m = messageFor(r.error, {
+        standalone: env.isStandalone(),
+        hasKey,
+        isIOS,
+        engine: 'browser',
+        browserAvailable: true,
+      });
       setMic({ phase: 'error', title: m.title, body: m.body });
     }
   }
@@ -561,7 +573,7 @@ function SpeechStatus({ hasKey }: { hasKey: boolean }) {
               {engine} <span aria-hidden="true">✓</span>
             </strong>
           ) : availability === 'home-screen' ? (
-            <strong>not available here (Home Screen app: open in Safari)</strong>
+            <strong>not available in the Home Screen app</strong>
           ) : (
             <strong>not available in this browser</strong>
           )}
@@ -577,6 +589,13 @@ function SpeechStatus({ hasKey }: { hasKey: boolean }) {
           )}
         </li>
       </ul>
+      {availability === 'home-screen' && (
+        <p className="muted settings-note settings-home-screen-note">
+          {hasKey
+            ? 'Safari’s speech recognition isn’t available in the Home Screen app here, so Gemini checks your speaking.'
+            : 'Safari’s speech recognition isn’t available in the Home Screen app here. Add a Gemini key below to check speaking, or open the app in Safari.'}
+        </p>
+      )}
       {availability === 'ok' && (
         <>
           <div className="settings-actions">

@@ -10,7 +10,9 @@ import {
   engineForTap,
   GEMINI_DISABLING_CODES,
   IMMEDIATE_OFFER_CODES,
+  IMMEDIATE_OFFER_CODES_IOS,
   initialSpeakState,
+  isSilentFailure,
   isBusy,
   MAX_DETAIL_ERRORS,
   MAX_SPEAK_TRIES,
@@ -352,7 +354,8 @@ describe('errors and the Gemini offer (spec §3.2, PLAN §18)', () => {
     expect(s.offer).toBe('gemini');
     expect(canUseGemini(s)).toBe(true);
     const n = fail(initialSpeakState(ctx()), code);
-    expect(n.offer).toBe('no-key');
+    // A blocked mic: a key can't help (Gemini records with the same permission).
+    expect(n.offer).toBe(code === 'not-allowed' ? null : 'no-key');
   });
 
   it('a browser that cannot recognise Korean (or at all) leaves Gemini, not Try again', () => {
@@ -494,6 +497,158 @@ describe('errors and the Gemini offer (spec §3.2, PLAN §18)', () => {
     s = speakReducer(s, { type: 'SELF', said: true });
     expect(s.errors).toHaveLength(7);
     expect(resultFor(s)!.detail.errors).toHaveLength(MAX_DETAIL_ERRORS);
+  });
+});
+
+describe('the Home Screen app with a recogniser (WebKit 321436/326069)', () => {
+  const home = (over: Partial<SpeakContext> = {}) => initialSpeakState(ctx({ standalone: true, isIOS: true, ...over }));
+
+  it('uses the browser recogniser when there is one, also with a key', () => {
+    expect(home().engine).toBe('browser');
+    expect(home({ hasKey: true }).engine).toBe('browser');
+  });
+
+  it.each(['service-not-allowed', 'language-not-supported', 'unsupported', 'audio-capture'] as const)(
+    '%s offers Gemini at once with a key, else the add-a-key hint; Skip stays',
+    (code) => {
+      const k = fail(home({ hasKey: true }), code);
+      expect(k.offer).toBe('gemini');
+      expect(canUseGemini(k)).toBe(true);
+      expect(canSkip(k)).toBe(true);
+      const n = fail(home(), code);
+      expect(n.offer).toBe('no-key');
+      expect(canSkip(n)).toBe(true);
+    },
+  );
+
+  it('not-allowed (a blocked mic): Gemini with a key (Safari may refuse only speech), but no add-a-key hint', () => {
+    const k = fail(home({ hasKey: true }), 'not-allowed');
+    expect(k.offer).toBe('gemini');
+    // Gemini records with the same mic permission: a key can't unblock it.
+    for (const s of [home(), home({ keyRefused: true }), initialSpeakState(ctx()), initialSpeakState(ctx({ isIOS: true }))]) {
+      const once = fail(s, 'not-allowed');
+      expect(once.offer).toBeNull();
+      expect(canSkip(once)).toBe(true);
+      expect(fail(once, 'not-allowed').offer).toBeNull(); // not after 2 in a row either
+    }
+    // The key removed while the Gemini offer shows: no add-a-key hint instead.
+    expect(speakReducer(k, { type: 'CONTEXT', hasKey: false }).offer).toBeNull();
+    // Other errors still get the hint after 2 in a row.
+    expect(fail(fail(initialSpeakState(ctx()), 'network'), 'network').offer).toBe('no-key');
+  });
+
+  it('audio-capture offers at once only in the Home Screen app or on an iPhone', () => {
+    expect(IMMEDIATE_OFFER_CODES).not.toContain('audio-capture');
+    expect(IMMEDIATE_OFFER_CODES_IOS).toContain('audio-capture');
+    expect(fail(initialSpeakState(ctx({ hasKey: true })), 'audio-capture').offer).toBeNull();
+    expect(fail(initialSpeakState(ctx({ hasKey: true, isIOS: true })), 'audio-capture').offer).toBe('gemini');
+  });
+
+  it.each(['no-speech', 'timeout'] as const)('heard nothing at all (%s): Gemini after the first one with a key', (code) => {
+    const s = fail(home({ hasKey: true }), code);
+    expect(s.offer).toBe('gemini');
+    expect(engineForTap(s)).toBe('browser'); // Try again stays
+    expect(canSkip(s)).toBe(true);
+    // Without a key it is still 2 in a row for the hint.
+    const n = fail(home(), code);
+    expect(n.offer).toBeNull();
+    expect(fail(n, code).offer).toBe('no-key');
+    // Outside the Home Screen app it is still 2 in a row.
+    expect(fail(initialSpeakState(ctx({ hasKey: true, isIOS: true })), code).offer).toBeNull();
+  });
+
+  it('something was heard (interim text, or a transcript that graded empty): not a silent failure', () => {
+    let s = run(home({ hasKey: true }), start(), { type: 'INTERIM', text: '학교' }, err('no-speech'));
+    expect(s.offer).toBeNull();
+    s = run(home({ hasKey: true }), start(), { type: 'ERROR', engine: 'browser', error: 'no-speech', heard: true });
+    expect(s.offer).toBeNull();
+    s = run(home({ hasKey: true }), start(), heard('   '));
+    expect(s.error).toBe('no-speech');
+    expect(s.offer).toBeNull();
+    expect(isSilentFailure('no-speech')).toBe(true);
+    expect(isSilentFailure('timeout')).toBe(true);
+    expect(isSilentFailure('no-speech', true)).toBe(false);
+    expect(isSilentFailure('network')).toBe(false);
+  });
+
+  const silent = (code: SpeechErrorCode, silentRun: number): SpeakEvent => ({
+    type: 'ERROR',
+    engine: 'browser',
+    error: code,
+    silentRun,
+  });
+
+  it.each(['no-speech', 'timeout'] as const)(
+    'the recogniser stopped responding (%s, 2+ silent in a row on the page): says so, and the hint comes at once without a key',
+    (code) => {
+      // A new exercise (errStreak 0), but the page has had silent sessions already.
+      const n = run(home(), start(), silent(code, 2));
+      expect(n.stuck).toBe(true);
+      expect(n.offer).toBe('no-key');
+      expect(canSkip(n)).toBe(true);
+      expect(engineForTap(n)).toBe('browser'); // Try again stays
+      expect(run(home({ keyRefused: true }), start(), silent(code, 3)).offer).toBe('key-refused');
+      // With a key: Gemini.
+      expect(run(home({ hasKey: true }), start(), silent(code, 2))).toMatchObject({ stuck: true, offer: 'gemini' });
+      // The first silent one on the page: the usual text, no hint yet without a key.
+      expect(run(home(), start(), silent(code, 1))).toMatchObject({ stuck: false, offer: null });
+      // Outside the Home Screen app it never counts.
+      expect(run(initialSpeakState(ctx({ isIOS: true })), start(), silent(code, 5))).toMatchObject({ stuck: false, offer: null });
+      // Something heard: not stuck.
+      expect(run(home(), start(), { ...silent(code, 2), heard: true } as SpeakEvent).stuck).toBe(false);
+    },
+  );
+
+  it('stuck clears on the next result or a different error', () => {
+    const stuck = run(home(), start(), silent('no-speech', 2));
+    expect(run(stuck, start(), heard('학교에 가요')).stuck).toBe(false);
+    expect(run(stuck, start(), err('network')).stuck).toBe(false);
+  });
+
+  it('a Gemini session engine chosen after silent failures is used by the next exercise', () => {
+    expect(home({ hasKey: true, sessionEngine: 'gemini' }).engine).toBe('gemini');
+  });
+});
+
+describe('manual mode reasons never say "add a key" when one is saved', () => {
+  it('no recogniser in the Home Screen app and no key: home-screen', () => {
+    expect(initialSpeakState(ctx({ browserOk: false, standalone: true })).manualReason).toBe('home-screen');
+  });
+
+  it('a key Gemini refused: key-refused', () => {
+    const s = initialSpeakState(ctx({ browserOk: false, standalone: true, keyRefused: true }));
+    expect(s.phase).toBe('manual');
+    expect(s.manualReason).toBe('key-refused');
+  });
+
+  it('recording broke earlier on this page load: recording-broken', () => {
+    const s = initialSpeakState(ctx({ browserOk: false, standalone: true, hasKey: true, canRecord: false, recordingBroken: true }));
+    expect(s.phase).toBe('manual');
+    expect(s.manualReason).toBe('recording-broken');
+  });
+
+  it('Gemini turned off after an error with no browser: the error and Skip stay, not manual mode', () => {
+    let s = initialSpeakState(ctx({ browserOk: false, standalone: true, hasKey: true }));
+    s = fail(s, 'not-allowed');
+    expect(s.geminiOff).toBe(true);
+    expect(s.phase).toBe('error');
+    expect(engineForTap(s)).toBeNull();
+    expect(canSkip(s)).toBe(true);
+  });
+
+  it('no-mic while recording marks recording broken; a later rest says so', () => {
+    let s = initialSpeakState(ctx({ browserOk: false, standalone: true, hasKey: true }));
+    s = fail(s, 'no-mic');
+    expect(s.recordingBroken).toBe(true);
+    expect(s.canRecord).toBe(false);
+  });
+
+  it('the reason follows a key change while in manual mode', () => {
+    let s = initialSpeakState(ctx({ browserOk: false, standalone: true }));
+    expect(s.manualReason).toBe('home-screen');
+    s = speakReducer(s, { type: 'CONTEXT', hasKey: false, keyRefused: true });
+    expect(s.phase).toBe('manual');
+    expect(s.manualReason).toBe('key-refused');
   });
 });
 

@@ -21,7 +21,7 @@ import {
 } from '../lib/sync/index.ts';
 import { cancelNote, undoNotNeededText } from '../lib/sync/notes.ts';
 import { href } from '../app/routes.ts';
-import type { ExerciseComponent, ExerciseResult } from './contract.ts';
+import { LEAVE_LESSON_CONFIRM, type ExerciseComponent, type ExerciseResult } from './contract.ts';
 import { EXERCISES } from './exercises/index.ts';
 import { FeedbackBar } from './FeedbackBar.tsx';
 import { FlagButtons, type Flag } from './FlagButtons.tsx';
@@ -460,7 +460,7 @@ function PlayerBody({ lesson, lessonId }: LessonPlayerProps) {
   }
 
   function close() {
-    if (!window.confirm('Leave this lesson? Your answers so far are saved.')) return;
+    if (!window.confirm(LEAVE_LESSON_CONFIRM)) return;
     stopSpeaking();
     window.location.hash = href('home');
   }

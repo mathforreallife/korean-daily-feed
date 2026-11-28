@@ -11,8 +11,19 @@
 // - "Skip, I said it" counts like a helped answer (helped, detail.self_graded).
 // Spec §3.2: Gemini is offered after 2 errors in a row on the browser engine,
 // or at once for errors that retrying can't fix.
+//
+// The iPhone Home Screen app (standalone): Safari's recogniser is used when it
+// exists (env.ts), but it is undocumented there, so it gets a quicker way out:
+// - audio-capture also offers Gemini at once there (and on any iPhone);
+// - a session that heard nothing at all (no-speech or timeout, no interim
+//   text: WebKit 321436, it can start and never give a result) offers Gemini
+//   after the FIRST one when a key is usable, not after 2;
+// - once SILENT_SWITCH_AFTER sessions in a row on the page load heard nothing
+//   (`stuck`), the error says the recogniser didn't respond (not "speak
+//   louder") and the add-a-key hint comes at once, also on a new exercise.
 
 import { gradeSpoken, SPOKEN_MAX_CHARS, type SpokenBand, type SpokenGrade } from '../grading/spoken.ts';
+import { SILENT_SWITCH_AFTER } from './sessionEngine.ts';
 import type { Engine, SpeechErrorCode } from './types.ts';
 
 export type SpeakVariant = 'answer' | 'practice';
@@ -38,12 +49,18 @@ export type SpeakPhase =
 
 /** Why there is no engine (manual mode). */
 export type ManualReason =
-  /** The iPhone Home Screen app (WebKit 225298) and no usable Gemini key. */
+  /** The iPhone Home Screen app without a recogniser, and no Gemini key saved. */
   | 'home-screen'
-  /** No speech recognition here, and no usable Gemini key. */
+  /** No speech recognition here, and no Gemini key saved. */
   | 'no-recognition'
   /** No speech recognition and no way to record audio. */
-  | 'no-engine';
+  | 'no-engine'
+  /** No speech recognition, and Gemini refused the saved key (or model, or region) on this page load. */
+  | 'key-refused'
+  /** No speech recognition, a key is saved, but Gemini was turned off after an error (the mic was blocked). */
+  | 'gemini-off'
+  /** No speech recognition, and recording failed on this page load in a way retrying can't fix. */
+  | 'recording-broken';
 
 /**
  * What the error screen offers besides Try again and Skip (spec §3.2):
@@ -64,6 +81,10 @@ export const IMMEDIATE_OFFER_CODES: readonly SpeechErrorCode[] = [
   'unsupported',
   'not-allowed',
 ];
+/** Also offered at once in the Home Screen app and on any iPhone (the recogniser's own mic failed). */
+export const IMMEDIATE_OFFER_CODES_IOS: readonly SpeechErrorCode[] = [...IMMEDIATE_OFFER_CODES, 'audio-capture'];
+/** Browser errors that mean nothing was heard at all (when no interim text came either). */
+export const SILENT_CODES: readonly SpeechErrorCode[] = ['no-speech', 'timeout'];
 /** Gemini errors that turn Gemini off for the session (spec §3.2). */
 export const GEMINI_DISABLING_CODES: readonly SpeechErrorCode[] = ['gemini-key', 'gemini-model', 'gemini-region'];
 /** Recording errors that mean this page can't record at all (no mic, no recorder). */
@@ -83,7 +104,7 @@ export interface SpeakContext {
   /** Every accepted answer. */
   expected: readonly string[];
   variant?: SpeakVariant;
-  /** The browser has a speech recogniser here (null in the iPhone Home Screen app). */
+  /** The browser has a speech recogniser here. */
   browserOk: boolean;
   /** getUserMedia and MediaRecorder exist (needed for Gemini). */
   canRecord: boolean;
@@ -93,6 +114,10 @@ export interface SpeakContext {
   keyRefused?: boolean;
   /** Running as a Home Screen web app. */
   standalone: boolean;
+  /** iPhone or iPad. */
+  isIOS?: boolean;
+  /** Recording failed earlier on this page load in a way retrying can't fix (sessionEngine.ts). */
+  recordingBroken?: boolean;
   /** The engine chosen earlier on this page load (sessionEngine.ts). */
   sessionEngine: ActiveEngine | null;
   /** Already answered when shown: read-only from the start. */
@@ -114,6 +139,9 @@ export interface SpeakState {
   hasKey: boolean;
   keyRefused: boolean;
   standalone: boolean;
+  isIOS: boolean;
+  /** Recording can't work on this page load (no mic, no usable recorder). */
+  recordingBroken: boolean;
   /** Gemini refused the key/model/region, or the mic was blocked for recording. */
   geminiOff: boolean;
   /** The engine the next mic tap uses; null when none can be used. */
@@ -130,6 +158,12 @@ export interface SpeakState {
   errors: SpeechErrorCode[];
   /** The error being shown. */
   error: SpeechErrorCode | null;
+  /**
+   * Home Screen app: the error shown is the SILENT_SWITCH_AFTER-th (or later)
+   * browser session in a row on this page load that heard nothing at all, so
+   * the recogniser itself is likely not responding (WebKit 321436/326069).
+   */
+  stuck: boolean;
   offer: FallbackOffer;
   /** Live text while listening. */
   interim: string;
@@ -161,7 +195,19 @@ export type SpeakEvent =
    */
   | { type: 'CANCEL' }
   | { type: 'RESULT'; engine: ActiveEngine; transcripts: readonly string[] }
-  | { type: 'ERROR'; engine: ActiveEngine; error: SpeechErrorCode; byUs?: boolean }
+  /**
+   * heard: something came back (interim text, or a transcript that graded
+   * empty), so a no-speech/timeout is not a "heard nothing at all" failure.
+   */
+  | {
+      type: 'ERROR';
+      engine: ActiveEngine;
+      error: SpeechErrorCode;
+      byUs?: boolean;
+      heard?: boolean;
+      /** Browser sessions in a row on this page load that heard nothing at all, this one included (sessionEngine.ts). */
+      silentRun?: number;
+    }
   /** "Skip, I said it" / "I said it" (said: true) or "I couldn't" (said: false). */
   | { type: 'SELF'; said: boolean }
   /** Settings changed while shown (a key was added or removed). */
@@ -208,9 +254,18 @@ function pickEngine(
   return null;
 }
 
-function manualReasonOf(s: Pick<SpeakState, 'browserOk' | 'canRecord' | 'standalone'>): ManualReason {
-  if (s.standalone && !s.browserOk) return 'home-screen';
-  if (!s.browserOk && !s.canRecord) return 'no-engine';
+/**
+ * Why there is no engine. Only 'home-screen' and 'no-recognition' suggest
+ * adding a key, so it never says "add a key" when one is saved.
+ */
+function manualReasonOf(
+  s: Pick<SpeakState, 'canRecord' | 'recordingBroken' | 'hasKey' | 'keyRefused' | 'geminiOff' | 'standalone'>,
+): ManualReason {
+  if (s.recordingBroken) return 'recording-broken';
+  if (!s.canRecord) return 'no-engine';
+  if (s.keyRefused) return 'key-refused';
+  if (s.hasKey && s.geminiOff) return 'gemini-off';
+  if (s.standalone) return 'home-screen';
   return 'no-recognition';
 }
 
@@ -240,6 +295,8 @@ export function initialSpeakState(ctx: SpeakContext): SpeakState {
     hasKey: ctx.hasKey,
     keyRefused: ctx.keyRefused === true && !ctx.hasKey,
     standalone: ctx.standalone,
+    isIOS: ctx.isIOS === true,
+    recordingBroken: ctx.recordingBroken === true,
     geminiOff: false,
     engine: null,
     listeningEngine: null,
@@ -248,6 +305,7 @@ export function initialSpeakState(ctx: SpeakContext): SpeakState {
     errStreak: 0,
     errors: [],
     error: null,
+    stuck: false,
     offer: null,
     interim: '',
     stopping: false,
@@ -286,6 +344,19 @@ export function canSkip(s: SpeakState): boolean {
   return s.phase === 'idle' && (s.tries > 0 || s.errors.length > 0);
 }
 
+/**
+ * True when a browser session heard nothing at all: no-speech or timeout,
+ * with no interim text and nothing that graded empty.
+ */
+export function isSilentFailure(code: SpeechErrorCode, heard = false): boolean {
+  return !heard && SILENT_CODES.includes(code);
+}
+
+/** True when this browser error offers Gemini at once (it can't be fixed by trying again). */
+export function offersAtOnce(code: SpeechErrorCode, s: Pick<SpeakState, 'standalone' | 'isIOS'>): boolean {
+  return (s.standalone || s.isIOS ? IMMEDIATE_OFFER_CODES_IOS : IMMEDIATE_OFFER_CODES).includes(code);
+}
+
 /** True when this error should switch Gemini off for the session. */
 export function disablesGemini(code: SpeechErrorCode): boolean {
   return GEMINI_DISABLING_CODES.includes(code);
@@ -303,6 +374,15 @@ export function breaksRecording(code: SpeechErrorCode): boolean {
  */
 export function clearsGeminiSession(code: SpeechErrorCode): boolean {
   return GEMINI_SESSION_CLEARING_CODES.includes(code);
+}
+
+/**
+ * The add-a-key (or check-your-key) hint can help with this browser error.
+ * Not for a blocked mic: Gemini records with the same mic permission, and the
+ * fix is to allow it (the message says how).
+ */
+function keyHintHelps(code: SpeechErrorCode): boolean {
+  return code !== 'not-allowed';
 }
 
 function noKeyOffer(s: Pick<SpeakState, 'keyRefused'>): FallbackOffer {
@@ -365,7 +445,7 @@ export function speakReducer(s: SpeakState, ev: SpeakEvent): SpeakState {
       if (!isBusy(s) || ev.engine !== s.listeningEngine) return s;
       const grade = gradeSpoken(ev.transcripts, s.expected);
       if (grade.band === 'empty') {
-        return speakReducer(s, { type: 'ERROR', engine: ev.engine, error: 'no-speech' });
+        return speakReducer(s, { type: 'ERROR', engine: ev.engine, error: 'no-speech', heard: true });
       }
       const attempt: SpeakTry = { engine: ev.engine, grade };
       const tries = s.tries + 1;
@@ -380,6 +460,7 @@ export function speakReducer(s: SpeakState, ev: SpeakEvent): SpeakState {
         waitingForMic: false,
         last: attempt,
         best: better(s.best, attempt),
+        stuck: false,
       };
       if (s.variant === 'practice') return { ...heard, phase: 'feedback' };
       if (grade.band === 'correct') return { ...heard, phase: 'done', outcome: 'correct' };
@@ -394,13 +475,16 @@ export function speakReducer(s: SpeakState, ev: SpeakEvent): SpeakState {
       const code = ev.error;
       const errors = [...s.errors, code].slice(-MAX_KEPT_ERRORS);
       const errStreak = s.errStreak + 1;
-      let { browserOk, canRecord, geminiOff } = s;
+      let { browserOk, canRecord, geminiOff, recordingBroken } = s;
       if (ev.engine === 'browser' && (code === 'unsupported' || code === 'language-not-supported')) {
         browserOk = false; // retrying the browser can't help
       }
       if (ev.engine === 'gemini') {
         if (disablesGemini(code) || code === 'not-allowed') geminiOff = true;
-        if (code === 'no-mic' || code === 'unsupported') canRecord = false;
+        if (code === 'no-mic' || code === 'unsupported') {
+          canRecord = false;
+          recordingBroken = true;
+        }
       }
       let next: SpeakState = {
         ...s,
@@ -415,6 +499,8 @@ export function speakReducer(s: SpeakState, ev: SpeakEvent): SpeakState {
         browserOk,
         canRecord,
         geminiOff,
+        recordingBroken,
+        stuck: false,
         offer: null,
       };
       // A browser that stopped working (no recogniser, no Korean) leaves no
@@ -427,10 +513,17 @@ export function speakReducer(s: SpeakState, ev: SpeakEvent): SpeakState {
       else engine = geminiReady(next) ? 'gemini' : browserOk ? 'browser' : null;
       next = { ...next, engine };
       if (ev.engine === 'browser') {
-        const offerNow = IMMEDIATE_OFFER_CODES.includes(code) || errStreak >= OFFER_AFTER_ERRORS;
-        if (offerNow) {
-          if (geminiReady(next)) next = { ...next, offer: 'gemini' };
-          else if (!next.hasKey && next.canRecord && !next.geminiOff) next = { ...next, offer: noKeyOffer(next) };
+        // Home Screen app: a session that heard nothing at all may be the
+        // "starts but never gives a result" bug, so Gemini comes at once.
+        const silentHere = s.standalone && isSilentFailure(code, ev.heard === true || s.interim !== '');
+        // Silent again and again on this page load: the recogniser isn't
+        // responding, so the way out comes at once, also without a key.
+        const stuck = silentHere && (ev.silentRun ?? 0) >= SILENT_SWITCH_AFTER;
+        const offerNow = offersAtOnce(code, s) || errStreak >= OFFER_AFTER_ERRORS || stuck;
+        next = { ...next, stuck };
+        if (geminiReady(next) && (offerNow || silentHere)) next = { ...next, offer: 'gemini' };
+        else if (offerNow && keyHintHelps(code) && !next.hasKey && next.canRecord && !next.geminiOff) {
+          next = { ...next, offer: noKeyOffer(next) };
         }
       }
       return next;
@@ -447,12 +540,18 @@ export function speakReducer(s: SpeakState, ev: SpeakEvent): SpeakState {
       const next: SpeakState = { ...s, hasKey: ev.hasKey, keyRefused };
       if (isBusy(s)) return next;
       const engine = pickEngine(next, s.engine);
-      if (s.phase === 'manual') return engine === null ? next : { ...next, engine, phase: 'idle', manualReason: null };
+      if (s.phase === 'manual') {
+        return engine === null
+          ? { ...next, manualReason: manualReasonOf(next) }
+          : { ...next, engine, phase: 'idle', manualReason: null };
+      }
       // Only the plain mic screen turns into manual mode; an error or a miss stays
       // on screen (with Skip) when no engine is left.
       if (s.phase === 'idle' && engine === null) return restingPhase({ ...next, engine });
       let offer = next.offer;
-      if (s.phase === 'error' && offer === 'gemini' && !geminiReady(next)) offer = next.canRecord ? noKeyOffer(next) : null;
+      if (s.phase === 'error' && offer === 'gemini' && !geminiReady(next)) {
+        offer = next.canRecord && (s.error === null || keyHintHelps(s.error)) ? noKeyOffer(next) : null;
+      }
       else if (s.phase === 'error' && (offer === 'no-key' || offer === 'key-refused')) {
         offer = geminiReady(next) ? 'gemini' : noKeyOffer(next);
       }

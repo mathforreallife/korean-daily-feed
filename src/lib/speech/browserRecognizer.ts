@@ -9,6 +9,10 @@
 //   last interim text is used.
 // - `end` sometimes never arrives after stop() or an error, so a 1500 ms grace
 //   timer aborts and resolves with what we have.
+// - Every tap creates a fresh recogniser, and the previous one is aborted
+//   first (even if it has ended; abort() is then a no-op by the spec). On
+//   iOS 27 often only the first session in a tab worked, and a fresh instance
+//   after abort() helped (WebKit 326069).
 
 import type { RecognitionCtor, RecognitionLike, Session, SpeechErrorCode, SpeechTimers, Transcription } from './types.ts';
 import { cleanTranscript, cleanTranscripts } from './types.ts';
@@ -77,6 +81,15 @@ function liveText(slots: Slot[]): string {
   return cleanTranscript(slots.map((s) => s?.alternatives[0] ?? '').join(' '));
 }
 
+/** The latest session's recogniser: retired (aborted) before the next one is created. */
+let latest: { retire(): void } | null = null;
+
+function retirePrevious(): void {
+  const p = latest;
+  latest = null;
+  p?.retire();
+}
+
 /** Transcripts from final results only: the joined primary, plus alternatives when there is a single result. */
 function finalTranscripts(slots: Slot[]): string[] {
   const finals = slots.filter((s) => s?.final);
@@ -99,6 +112,18 @@ export function startBrowserRecognition(ctor: RecognitionCtor, opts: BrowserReco
   let maxTimer: ReturnType<typeof setTimeout> | undefined;
   let graceTimer: ReturnType<typeof setTimeout> | undefined;
   let rec: RecognitionLike | null = null;
+  let aborted = false;
+
+  /** rec.abort(), once. */
+  const abortRec = () => {
+    if (aborted || !rec) return;
+    aborted = true;
+    try {
+      rec.abort();
+    } catch {
+      /* already ended */
+    }
+  };
 
   const clearTimers = () => {
     if (maxTimer !== undefined) timers.clearTimeout(maxTimer);
@@ -138,14 +163,20 @@ export function startBrowserRecognition(ctor: RecognitionCtor, opts: BrowserReco
     graceTimer = timers.setTimeout(() => {
       graceTimer = undefined;
       if (settled) return;
-      try {
-        rec?.abort();
-      } catch {
-        /* already ended */
-      }
+      abortRec();
       settle(outcome(fallback));
     }, END_GRACE_MS);
   };
+
+  // One recogniser at a time, and never reuse one: abort the last before creating the next.
+  retirePrevious();
+  const self = {
+    retire() {
+      if (!settled) settle({ ok: false, error: 'aborted', byUs: true });
+      abortRec();
+    },
+  };
+  latest = self;
 
   try {
     rec = new ctor();
@@ -184,11 +215,7 @@ export function startBrowserRecognition(ctor: RecognitionCtor, opts: BrowserReco
     rec.start();
   } catch (err) {
     const code = mapStartException(err);
-    try {
-      rec?.abort();
-    } catch {
-      /* never started */
-    }
+    abortRec();
     settle({ ok: false, error: code });
     return { result, stop() {}, abort() {} };
   }
@@ -224,11 +251,7 @@ export function startBrowserRecognition(ctor: RecognitionCtor, opts: BrowserReco
     abort() {
       if (settled) return;
       settle({ ok: false, error: 'aborted', byUs: true });
-      try {
-        rec?.abort();
-      } catch {
-        /* already ended */
-      }
+      abortRec();
     },
   };
 }

@@ -2,6 +2,9 @@
 // Every exercise component has the same props and reports one result.
 import type { Exercise, ExerciseType } from '../lib/lesson/types.ts';
 
+/** Asked before anything leaves a running lesson (the close button, a link to Settings). */
+export const LEAVE_LESSON_CONFIRM = 'Leave this lesson? Your answers so far are saved.';
+
 /** What an exercise reports when the learner has answered. */
 export interface ExerciseResult {
   correct: boolean;

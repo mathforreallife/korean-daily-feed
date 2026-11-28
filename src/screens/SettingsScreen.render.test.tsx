@@ -116,12 +116,28 @@ describe('SettingsScreen', () => {
       expect(html).not.toContain('Listening');
     });
 
-    it('says the Home Screen app has no recognition and offers no mic test', () => {
+    it('Home Screen app without a recogniser: says so, leads with a Gemini key, offers no mic test', () => {
       __resetSettingsForTests(null);
       const html = speechSection(renderWith(fakeEnv({ standalone: true, ios: true })));
-      expect(html).toContain('not available here (Home Screen app: open in Safari)');
+      expect(html).toContain('Speech checking: <strong>not available in the Home Screen app</strong>');
+      expect(html).toContain(
+        'Safari’s speech recognition isn’t available in the Home Screen app here. Add a Gemini key below to check speaking, or open the app in Safari.',
+      );
       expect(html).toMatch(/Gemini fallback: <strong>no key</);
       expect(html).not.toContain('Test speech recognition');
+      // With a key saved it doesn't ask for one.
+      updateSettings({ geminiApiKey: 'secret-key' });
+      const k = speechSection(renderWith(fakeEnv({ standalone: true, ios: true })));
+      expect(k).toContain('so Gemini checks your speaking.');
+      expect(k).not.toContain('Add a Gemini key below');
+    });
+
+    it('Home Screen app with a recogniser: the normal status and the tap-to-test button', () => {
+      __resetSettingsForTests(null);
+      const html = speechSection(renderWith(fakeEnv({ recognition: true, standalone: true, ios: true })));
+      expect(html).toContain('Safari’s Korean recognition');
+      expect(html).toContain('>Test speech recognition</button>');
+      expect(html).not.toContain('Home Screen app');
     });
 
     it('says when this browser has no recognition (the server render too)', () => {
